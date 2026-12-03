@@ -4,7 +4,7 @@ const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.
 const sidebar=html.slice(html.indexOf('<aside class="app-sidebar"'),html.indexOf('</aside>'));
 assert.doesNotMatch(sidebar,/<select id="filter-assignment"/,'class selector is not in the vertical menu');
 assert.match(html,/id="class-context-menu" class="class-context-picker class-context-more"[\s\S]*id="change-class-context"[\s\S]*id="filter-assignment"/,'change class opens the teacher-home context picker');
-assert.match(sidebar,/Apariencia[\s\S]*id="theme-toggle"/,'appearance is a vertical menu section');
+assert.match(html,/<details class="sidebar-group appearance-group"><summary>[\s\S]*Apariencia[\s\S]*id="theme-toggle"/,'appearance controls stay grouped in the account menu');
 assert.match(html,/id="mobile-class-route"/,'mobile bar has a class route next to Menu');
 assert.match(app,/function renderClassContext\([\s\S]*mobile-class-route/,'active class route is updated from class context');
 assert.match(css,/\.app-main #sync-button,\.app-main #refresh\{min-width:142px;min-height:44px/,'sync and refresh controls have equal dimensions');

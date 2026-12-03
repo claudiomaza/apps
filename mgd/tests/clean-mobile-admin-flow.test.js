@@ -17,5 +17,5 @@ assert.match(app,/function exportAdminWorkbookOnly\(\)/,'admin has a dedicated e
 assert.match(app,/ID:r\.id/,'separate entity sheets retain stable record IDs');
 assert.match(app,/Version:Number\(r\.expectedVersion\|\|0\)/,'entity sheets retain concurrency versions');
 assert.match(app,/validateImportRelationships\(changes\.map/,'Excel imports validate relation references before draft preparation');
-assert.match(app,/if\(currentRole!=='admin'&&!\['grade','attendance','observation','topic'\]\.includes\(type\)\)/,'student creation remains admin-only');
+assert.match(app,/const scopedTypes=\['grade','attendance','observation','topic','assessment','subgroup','cutoff','scale'\];if\(currentRole!=='admin'&&!scopedTypes\.includes\(type\)\)/,'teachers may create only scoped classroom records; student records remain admin-only');
 console.log('Clean mobile navigation, readable records, admin steps and relationship-safe Excel contracts PASS');

@@ -13,7 +13,7 @@ assert.match(app,/if\(!book\.Sheets\.Pertenencias\)/,'dedicated export includes 
 assert.match(lazy,/#export-xlsx,#export-admin-xlsx,#import-admin-xlsx/,'lazy Excel loader intercepts the admin controls');
 assert.match(app,/validateRecord\(item\)/,'imported rows pass canonical record validation');
 assert.match(app,/saveRecords\(changes\)/,'imports are staged, not automatically synchronized');
-assert.match(app,/if\(currentRole!==\x27admin\x27&&!\[\x27grade\x27,\x27attendance\x27,\x27observation\x27,\x27topic\x27\]\.includes\(type\)\)/,'student creation remains admin-only');
+assert.match(app,/const scopedTypes=\['grade','attendance','observation','topic','assessment','subgroup','cutoff','scale'\];if\(currentRole!==\x27admin\x27&&!scopedTypes\.includes\(type\)\)/,'teachers may create only scoped classroom records; student records remain admin-only');
 for(const pair of ["school:'Escuelas'","course:'Cursos'","division:'Divisiones'","subject:'Materias'","subgroup:'Subgrupos'","student:'Estudiantes'","membership:'Pertenencias'","assessment:'Evaluaciones'","schedule:'Horarios'","attendance:'Asistencia'","grade:'Calificaciones'","observation:'Observaciones'","topic:'Libro de tema'"])assert(app.includes(pair),`workbook sheet mapping ${pair}`);
 assert.match(app,/function importGenericSheets\(book,byId,rowItem\)/,'imports editable normalized entity sheets');
 assert.match(app,/importGenericSheets\(book,byId,rowItem\)/,'friendly sheets feed the same validated preview');

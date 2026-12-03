@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8');
+const path=require('node:path'),root=path.join(__dirname,'..'),app=fs.readFileSync(path.join(root,'app.js'),'utf8'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const start=app.indexOf('function trajectoryContexts('),end=app.indexOf('\nfunction renderTrajectory()',start);assert(start>=0&&end>start,'trajectory course-div option builder exists');
 const ctx={live:type=>({school:[{id:'s1',data:{name:'Origen'}},{id:'s2',data:{name:'Destino'}}],course:[{id:'c1',data:{schoolId:'s1'}},{id:'c2',data:{schoolId:'s2'}}],division:[{id:'d1',data:{schoolId:'s1',courseId:'c1'}},{id:'d2',data:{schoolId:'s2',courseId:'c2'}}]}[type]||[])};vm.runInNewContext(app.slice(start,end),ctx);
 assert.deepEqual(JSON.parse(JSON.stringify(ctx.trajectoryContexts('s1'))),[{schoolId:'s1',courseId:'c1',divisionId:'d1'}]);assert.deepEqual(JSON.parse(JSON.stringify(ctx.trajectoryContexts('s2'))),[{schoolId:'s2',courseId:'c2',divisionId:'d2'}]);

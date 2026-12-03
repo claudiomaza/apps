@@ -10,7 +10,7 @@ assert.match(html,/Nada se envía al editar/);assert.match(html,/conserva borrad
 assert.match(app,/StageStore\.replace\([\s\S]*stagedRecords\.values\(\)/);
 assert.match(app,/StageStore\.replace\(/);
 assert.match(app,/await loadRemote\(\);[\s\S]*for\(const r of stagedRecords\.values\(\)\)/);
-assert.match(html,/<form id="login-form">[\s\S]*?<input id="access-user"[^>]*required[\s\S]*?<input id="access-pass"[^>]*required[\s\S]*?<button id="login-button"[^>]*type="submit"/);
+assert.match(html,/<form id="login-form"[^>]*method="post"[^>]*>[\s\S]*?<input id="access-user"[^>]*required[\s\S]*?<input id="access-pass"[^>]*required[\s\S]*?<button id="login-button"[^>]*type="submit"/,'login form declares POST and validates required credentials');
 assert.match(html,/id="app-content" hidden/);assert.match(html,/stage-store\.js/);
 assert.match(html,/id="sync-button"/);
 assert.match(html,/id="sync-state"/);
