@@ -251,3 +251,7 @@ Claudio indicó como referencia visual `https://zapia-notas-nav-claudio-20261113
 - El manifest del proyecto vinculado incluye `script.container.ui` para el menú y diálogos HtmlService, además de los scopes backend Sheets/identidad ya necesarios.
 - Administración asigna `user`/`admin` y crea el perfil en estado pending (user predeterminado; los privilegios de administración requieren además ser dueño de la hoja), da Editor a esa cuenta y requiere que el mismo Google user confirme al abrir antes de activar ACL CRUD. `confirmAccess` toma identidad del servidor y conserva rol; usuarios antiguos `user1`/`user2` se interpretan como `user`. El admin comparte el enlace por su canal: la app no envía email. Cambiar rol no activa/revoca un perfil; solo la acción de invitación o baja cambia el estado.
 - Se publica un único proyecto Apps Script desde el script vinculado; Pages mantiene su propio `registro-unico/index.html` y se despliega aparte. No declarar E2E hasta comprobar UI/OAuth y permisos con una hoja sintética/autorizada. El enlace Pages al `/exec` espera que Claudio proporcione la URL del nuevo deployment vinculado.
+
+## MGD — cierre explícito de «Mi perfil» (2026-12-04)
+
+- El popover de «Mi perfil» tiene un botón visible `×` en la esquina superior derecha, con nombre accesible «Cerrar perfil», foco de teclado visible y área táctil mínima de 44×44 px. El botón cierra el popover sin cerrar sesión ni alterar el contexto actual.
