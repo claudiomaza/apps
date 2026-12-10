@@ -1,1 +1,17 @@
-aW1wb3J0IHRlc3QgZnJvbSAnbm9kZTp0ZXN0JzsKaW1wb3J0IGFzc2VydCBmcm9tICdub2RlOmFzc2VydC9zdHJpY3QnOwppbXBvcnQge3JlYWRGaWxlfSBmcm9tICdub2RlOmZzL3Byb21pc2VzJzsKY29uc3QgaHRtbD1hd2FpdCByZWFkRmlsZShuZXcgVVJMKCcuL2luZGV4Lmh0bWwnLGltcG9ydC5tZXRhLnVybCksJ3V0ZjgnKTsKY29uc3QganM9YXdhaXQgcmVhZEZpbGUobmV3IFVSTCgnLi9pbnRha2UuanMnLGltcG9ydC5tZXRhLnVybCksJ3V0ZjgnKTsKY29uc3QgY3NzPWF3YWl0IHJlYWRGaWxlKG5ldyBVUkwoJy4vaW50YWtlLmNzcycsaW1wb3J0Lm1ldGEudXJsKSwndXRmOCcpOwpjb25zdCBjcnlwdG89YXdhaXQgcmVhZEZpbGUobmV3IFVSTCgnLi9jcnlwdG8uanMnLGltcG9ydC5tZXRhLnVybCksJ3V0ZjgnKTsKY29uc3QgbGluaz1hd2FpdCByZWFkRmlsZShuZXcgVVJMKCcuL2xpbmsuanMnLGltcG9ydC5tZXRhLnVybCksJ3V0ZjgnKTsKdGVzdCgnc3RhbmRhbG9uZSAvYXBwcy9mb3JtIHJvdXRlIHJldXNlcyBzZWN1cmUgQnJva2VyIGludGFrZSBhbmQgZmFpbHMgY2xvc2VkIHVudGlsIGtleSBwaW4nLCgpPT57CiBhc3NlcnQubWF0Y2goaHRtbCwvPGZvcm0gaWQ9ImludGFrZS1mb3JtIiBoaWRkZW4vKTsKIGFzc2VydC5tYXRjaChodG1sLC9zcmM9ImludGFrZS5qcyIvKTsKIGFzc2VydC5tYXRjaChodG1sLC9ocmVmPSJiYXNlXC5jc3MiLyk7YXNzZXJ0Lm1hdGNoKGh0bWwsL2hyZWY9IlwvYXBwc1wvIi8pOwogYXNzZXJ0Lm1hdGNoKGpzLC9jb25zdCBLRVlfSUQgPSAnJztccypjb25zdCBQVUJMSUNfS0VZX1NQS0kgPSAnJzsvKTsKIGFzc2VydC5tYXRjaChqcywvaW1wb3J0UGlubmVkS2V5Lyk7YXNzZXJ0Lm1hdGNoKGNyeXB0bywvQUVTLUdDTS8pO2Fzc2VydC5tYXRjaChsaW5rLC90cnljbG91ZGZsYXJlLyk7YXNzZXJ0Lm9rKGNzcy5pbmNsdWRlcygnLmludGFrZS1jYXJkJykpOwogYXNzZXJ0Lm1hdGNoKGpzLC9oaXN0b3J5XC5yZXBsYWNlU3RhdGVcKG51bGwsICcnLCBsb2NhdGlvblwucGF0aG5hbWVcKS8pOwogYXNzZXJ0LmRvZXNOb3RNYXRjaChqcywvXGJjam1cYi9pKTthc3NlcnQuZG9lc05vdE1hdGNoKGh0bWwsL1wvYnJva2VyXC8vKTsKfSk7Cg==
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const html=await readFile(new URL('./index.html',import.meta.url),'utf8');
+const js=await readFile(new URL('./intake.js',import.meta.url),'utf8');
+const css=await readFile(new URL('./intake.css',import.meta.url),'utf8');
+const crypto=await readFile(new URL('./crypto.js',import.meta.url),'utf8');
+const link=await readFile(new URL('./link.js',import.meta.url),'utf8');
+test('standalone /apps/form route reuses secure Broker intake and fails closed until key pin',()=>{
+ assert.match(html,/<form id="intake-form" hidden/);
+ assert.match(html,/src="intake.js"/);
+ assert.match(html,/href="base\.css"/);assert.match(html,/href="\/apps\/"/);
+ assert.match(js,/const KEY_ID = '';\s*const PUBLIC_KEY_SPKI = '';/);
+ assert.match(js,/importPinnedKey/);assert.match(crypto,/AES-GCM/);assert.match(link,/trycloudflare/);assert.ok(css.includes('.intake-card'));
+ assert.match(js,/history\.replaceState\(null, '', location\.pathname\)/);
+ assert.doesNotMatch(js,/\bcjm\b/i);assert.doesNotMatch(html,/\/broker\//);
+});

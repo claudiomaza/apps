@@ -1,1 +1,53 @@
-aW1wb3J0IHtpbXBvcnRQaW5uZWRLZXksIGVuY3J5cHRQYXlsb2FkfSBmcm9tICcuL2NyeXB0by5qcyc7CmltcG9ydCB7cGFyc2VGcmFnbWVudH0gZnJvbSAnLi9saW5rLmpzJzsKCi8vIFBpbiBvbmx5IGFmdGVyIHByb3Zpc2lvbmluZyBhbmQgcmV2aWV3aW5nIHRoZSBtYXRjaGluZyBwcml2YXRlIGtleSBvbiBWTTEuCmNvbnN0IEtFWV9JRCA9ICcnOwpjb25zdCBQVUJMSUNfS0VZX1NQS0kgPSAnJzsKCmNvbnN0IGZvcm0gPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKCcjaW50YWtlLWZvcm0nKTsKY29uc3QgZmllbGRzUm9vdCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJyNmaWVsZHMnKTsKY29uc3Qgc3RhdGUgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKCcjc3RhdGUnKTsKY29uc3Qgc2NvcGVTdW1tYXJ5ID0gZG9jdW1lbnQucXVlcnlTZWxlY3RvcignI3Njb3BlJyk7CmNvbnN0IHN1Ym1pdCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJyNzdWJtaXQnKTsKCmZ1bmN0aW9uIHNldFN0YXRlKG1lc3NhZ2UsIGtpbmQgPSAnJykgewogIHN0YXRlLnRleHRDb250ZW50ID0gbWVzc2FnZTsKICBzdGF0ZS5kYXRhc2V0LmtpbmQgPSBraW5kOwp9CmFzeW5jIGZ1bmN0aW9uIGluaXQoKSB7CiAgaWYgKCFnbG9iYWxUaGlzLmlzU2VjdXJlQ29udGV4dCB8fCAhZ2xvYmFsVGhpcy5jcnlwdG8/LnN1YnRsZSkgdGhyb3cgbmV3IEVycm9yKCdFc3RlIG5hdmVnYWRvciBubyBvZnJlY2UgV2ViQ3J5cHRvIGVuIHVuIGNvbnRleHRvIHNlZ3Vyby4gTm8gaW5ncmVzZXMgY3JlZGVuY2lhbGVzLicpOwogIGNvbnN0IGZyYWdtZW50ID0gbG9jYXRpb24uaGFzaDsKICBoaXN0b3J5LnJlcGxhY2VTdGF0ZShudWxsLCAnJywgbG9jYXRpb24ucGF0aG5hbWUpOwogIGNvbnN0IGludGFrZSA9IHBhcnNlRnJhZ21lbnQoZnJhZ21lbnQpOwogIGNvbnN0IHB1YmxpY0tleSA9IGF3YWl0IGltcG9ydFBpbm5lZEtleShLRVlfSUQsUFVCTElDX0tFWV9TUEtJKTsKICBkb2N1bWVudC50aXRsZSA9IGBDYXJnYSAke2ludGFrZS5hbGlhc30gwrcgQnJva2VyYDsKICBzY29wZVN1bW1hcnkudGV4dENvbnRlbnQgPSBgQWxpYXM6ICR7aW50YWtlLmFsaWFzfSDCtyBBY2Npw7NuOiAke2ludGFrZS5tb2RlID09PSAnZWRpdCcgPyAnYWN0dWFsaXphcicgOiAnYWdyZWdhcid9IMK3IENhbXBvczogJHtpbnRha2UuZmllbGRzLm1hcChmaWVsZCA9PiBmaWVsZC5sYWJlbCB8fCBmaWVsZC5uYW1lKS5qb2luKCcsICcpfWA7CiAgc2NvcGVTdW1tYXJ5LmhpZGRlbiA9IGZhbHNlOwogIGZvciAoY29uc3QgZmllbGQgb2YgaW50YWtlLmZpZWxkcykgewogICAgY29uc3Qgd3JhcD1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdkaXYnKTsgd3JhcC5jbGFzc05hbWU9J2ludGFrZS1maWVsZCc7CiAgICBjb25zdCBsYWJlbD1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdsYWJlbCcpOyBjb25zdCBpbnB1dD1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdpbnB1dCcpOyBjb25zdCBpZD1gZmllbGQtJHtmaWVsZC5uYW1lfWA7CiAgICBsYWJlbC5odG1sRm9yPWlkOyBsYWJlbC50ZXh0Q29udGVudD1maWVsZC5sYWJlbHx8ZmllbGQubmFtZTsKICAgIGlucHV0LmlkPWlkOyBpbnB1dC5uYW1lPWZpZWxkLm5hbWU7IGlucHV0LnJlcXVpcmVkPXRydWU7IGlucHV0LmF1dG9jb21wbGV0ZT0nb2ZmJzsgaW5wdXQubWF4TGVuZ3RoPTIwNDg7IGlucHV0LnR5cGU9ZmllbGQudHlwZT09PSdzZWNyZXQnPydwYXNzd29yZCc6J3RleHQnOwogICAgd3JhcC5hcHBlbmQobGFiZWwsaW5wdXQpOyBmaWVsZHNSb290LmFwcGVuZCh3cmFwKTsKICB9CiAgZm9ybS5oaWRkZW49ZmFsc2U7CiAgc2V0U3RhdGUoYENhcmdhIHNvbGljaXRhZGEgcGFyYSAke2ludGFrZS5hbGlhc30uIEVsIEJyb2tlciB2YWxpZGFyw6EgZWwgYWxjYW5jZSBhbCByZWNpYmlybGEuIEVsIGPDs2RpZ28geSBsb3MgdmFsb3JlcyBzZSBjaWZyYXLDoW4gYW50ZXMgZGVsIGVudsOtby5gKTsKICBmb3JtLmFkZEV2ZW50TGlzdGVuZXIoJ3N1Ym1pdCcsYXN5bmMgZXZlbnQ9PnsKICAgIGV2ZW50LnByZXZlbnREZWZhdWx0KCk7IGlmKCFmb3JtLnJlcG9ydFZhbGlkaXR5KCkpIHJldHVybjsKICAgIGNvbnN0IGNvZGU9ZG9jdW1lbnQucXVlcnlTZWxlY3RvcignI2NvZGUnKS52YWx1ZS50cmltKCkudG9VcHBlckNhc2UoKTsKICAgIGlmKCEvXltBLVpdezN9JC91LnRlc3QoY29kZSkpe3NldFN0YXRlKCdFbCBjw7NkaWdvIGRlYmUgdGVuZXIgZXhhY3RhbWVudGUgdHJlcyBsZXRyYXMgbWF5w7pzY3VsYXMuJywnZXJyb3InKTtyZXR1cm47fQogICAgY29uc3QgaW5wdXRzPVsuLi5maWVsZHNSb290LnF1ZXJ5U2VsZWN0b3JBbGwoJ2lucHV0JyldOwogICAgY29uc3QgdmFsdWVzPWlucHV0cy5tYXAoaW5wdXQ9PmlucHV0LnZhbHVlKTsKICAgIHN1Ym1pdC5kaXNhYmxlZD10cnVlOyBzZXRTdGF0ZSgnQ2lmcmFuZG8gZW4gZXN0ZSBuYXZlZ2Fkb3IgeSBlbnZpYW5kbyBzb2xvIGNvbnRlbmlkbyBjaWZyYWRv4oCmJyk7CiAgICB0cnkgewogICAgICBjb25zdCBlbnZlbG9wZT1hd2FpdCBlbmNyeXB0UGF5bG9hZChwdWJsaWNLZXksS0VZX0lELGludGFrZSxjb2RlLHZhbHVlcyk7CiAgICAgIGNvbnN0IHJlc3BvbnNlPWF3YWl0IGZldGNoKGludGFrZS5lbmRwb2ludCx7bWV0aG9kOidQT1NUJyxtb2RlOidjb3JzJyxjcmVkZW50aWFsczonb21pdCcsY2FjaGU6J25vLXN0b3JlJyxyZWRpcmVjdDonZXJyb3InLHJlZmVycmVyUG9saWN5Oiduby1yZWZlcnJlcicsaGVhZGVyczp7J0NvbnRlbnQtVHlwZSc6J2FwcGxpY2F0aW9uL2pzb24nfSxib2R5OkpTT04uc3RyaW5naWZ5KGVudmVsb3BlKX0pOwogICAgICBpZighcmVzcG9uc2Uub2spIHRocm93IG5ldyBFcnJvcignRWwgQnJva2VyIHJlY2hhesOzIGxhIGNhcmdhLiBFbCBlbmxhY2UgcHVkbyB2ZW5jZXIgbyBhZ290YXJzZTsgc29saWNpdMOhIG90cm8gZGVzZGUgZWwgcGFuZWwgcHJpdmFkby4nKTsKICAgICAgZm9ybS5yZXNldCgpOyBmb3JtLmhpZGRlbj10cnVlOyBzZXRTdGF0ZSgnQ3JlZGVuY2lhbCBndWFyZGFkYS4gRXN0byBubyBhdXRvcml6YSBhY2Nlc29zIG5pIGluaWNpYSBzZXNpw7NuLiBDZXJyw6EgZXN0YSBwZXN0YcOxYS4nLCdzdWNjZXNzJyk7CiAgICB9IGNhdGNoKGVycm9yKSB7CiAgICAgIHNldFN0YXRlKGVycm9yIGluc3RhbmNlb2YgVHlwZUVycm9yPydObyBzZSBwdWRvIGNvbmVjdGFyIGNvbiBlbCByZWNlaXZlci4gTm8gcmVlbnbDrWVzIGxvcyB2YWxvcmVzOyByZXZpc8OhIGxhIGNvbmV4acOzbiB5IHBlZMOtIHVuIGVubGFjZSBudWV2byBzaSBoYWNlIGZhbHRhLic6ZXJyb3IubWVzc2FnZSwnZXJyb3InKTsgc3VibWl0LmRpc2FibGVkPWZhbHNlOwogICAgfQogIH0pOwp9CmluaXQoKS5jYXRjaChlcnJvcj0+c2V0U3RhdGUoZXJyb3IubWVzc2FnZXx8J05vIHNlIHB1ZG8gdmFsaWRhciBlbCBlbmxhY2UuIE5vIGluZ3Jlc2VzIGNyZWRlbmNpYWxlcy4nLCdlcnJvcicpKTsK
+import {importPinnedKey, encryptPayload} from './crypto.js';
+import {parseFragment} from './link.js';
+
+// Pin only after provisioning and reviewing the matching private key on VM1.
+const KEY_ID = '';
+const PUBLIC_KEY_SPKI = '';
+
+const form = document.querySelector('#intake-form');
+const fieldsRoot = document.querySelector('#fields');
+const state = document.querySelector('#state');
+const scopeSummary = document.querySelector('#scope');
+const submit = document.querySelector('#submit');
+
+function setState(message, kind = '') {
+  state.textContent = message;
+  state.dataset.kind = kind;
+}
+async function init() {
+  if (!globalThis.isSecureContext || !globalThis.crypto?.subtle) throw new Error('Este navegador no ofrece WebCrypto en un contexto seguro. No ingreses credenciales.');
+  const fragment = location.hash;
+  history.replaceState(null, '', location.pathname);
+  const intake = parseFragment(fragment);
+  const publicKey = await importPinnedKey(KEY_ID,PUBLIC_KEY_SPKI);
+  document.title = `Carga ${intake.alias} · Broker`;
+  scopeSummary.textContent = `Alias: ${intake.alias} · Acción: ${intake.mode === 'edit' ? 'actualizar' : 'agregar'} · Campos: ${intake.fields.map(field => field.label || field.name).join(', ')}`;
+  scopeSummary.hidden = false;
+  for (const field of intake.fields) {
+    const wrap=document.createElement('div'); wrap.className='intake-field';
+    const label=document.createElement('label'); const input=document.createElement('input'); const id=`field-${field.name}`;
+    label.htmlFor=id; label.textContent=field.label||field.name;
+    input.id=id; input.name=field.name; input.required=true; input.autocomplete='off'; input.maxLength=2048; input.type=field.type==='secret'?'password':'text';
+    wrap.append(label,input); fieldsRoot.append(wrap);
+  }
+  form.hidden=false;
+  setState(`Carga solicitada para ${intake.alias}. El Broker validará el alcance al recibirla. El código y los valores se cifrarán antes del envío.`);
+  form.addEventListener('submit',async event=>{
+    event.preventDefault(); if(!form.reportValidity()) return;
+    const code=document.querySelector('#code').value.trim().toUpperCase();
+    if(!/^[A-Z]{3}$/u.test(code)){setState('El código debe tener exactamente tres letras mayúsculas.','error');return;}
+    const inputs=[...fieldsRoot.querySelectorAll('input')];
+    const values=inputs.map(input=>input.value);
+    submit.disabled=true; setState('Cifrando en este navegador y enviando solo contenido cifrado…');
+    try {
+      const envelope=await encryptPayload(publicKey,KEY_ID,intake,code,values);
+      const response=await fetch(intake.endpoint,{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify(envelope)});
+      if(!response.ok) throw new Error('El Broker rechazó la carga. El enlace pudo vencer o agotarse; solicitá otro desde el panel privado.');
+      form.reset(); form.hidden=true; setState('Credencial guardada. Esto no autoriza accesos ni inicia sesión. Cerrá esta pestaña.','success');
+    } catch(error) {
+      setState(error instanceof TypeError?'No se pudo conectar con el receiver. No reenvíes los valores; revisá la conexión y pedí un enlace nuevo si hace falta.':error.message,'error'); submit.disabled=false;
+    }
+  });
+}
+init().catch(error=>setState(error.message||'No se pudo validar el enlace. No ingreses credenciales.','error'));

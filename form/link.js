@@ -1,1 +1,17 @@
-aW1wb3J0IHtkZWNvZGVCYXNlNjRVUkx9IGZyb20gJy4vY3J5cHRvLmpzJzsKCmV4cG9ydCBmdW5jdGlvbiBwYXJzZUZyYWdtZW50KGZyYWdtZW50KSB7CiAgY29uc3QgbWF0Y2ggPSBmcmFnbWVudC5tYXRjaCgvXiMoW0EtWmEtejAtOV8tXXszMiw2NH0pQChbYS16MC05LV0rXC50cnljbG91ZGZsYXJlXC5jb20pXC4oW0EtWmEtejAtOV8tXSspJC91KTsKICBpZiAoIW1hdGNoIHx8IG1hdGNoWzJdLnN0YXJ0c1dpdGgoJy0nKSB8fCBtYXRjaFsyXS5zcGxpdCgnLicpWzBdLmVuZHNXaXRoKCctJykgfHwgbWF0Y2hbMl0uc3BsaXQoJy4nKVswXS5sZW5ndGggPiA2MykgdGhyb3cgbmV3IEVycm9yKCdFbCBlbmxhY2Ugbm8gdGllbmUgZWwgZm9ybWF0byBkZSBjYXJnYSBlc3BlcmFkby4gQWJyw60gZWwgZW5sYWNlIG9yaWdpbmFsIGRlIFRlbGVncmFtLicpOwogIGxldCBzY29wZTsKICB0cnkgeyBzY29wZT1KU09OLnBhcnNlKG5ldyBUZXh0RGVjb2RlcigndXRmLTgnLHtmYXRhbDp0cnVlfSkuZGVjb2RlKGRlY29kZUJhc2U2NFVSTChtYXRjaFszXSkpKTsgfQogIGNhdGNoIHsgdGhyb3cgbmV3IEVycm9yKCdFbCBhbGNhbmNlIGRlbCBlbmxhY2Ugbm8gZXMgdsOhbGlkby4gUGVkw60gdW4gZW5sYWNlIG51ZXZvIGRlc2RlIGVsIEJyb2tlci4nKTsgfQogIGlmICghc2NvcGUgfHwgIS9eW0EtWmEtejAtOS5fLV17MSw2NH0kL3UudGVzdChzY29wZS5hbGlhcykgfHwgIVsnYWRkJywnZWRpdCddLmluY2x1ZGVzKHNjb3BlLm1vZGUpIHx8ICFBcnJheS5pc0FycmF5KHNjb3BlLmZpZWxkcykgfHwgc2NvcGUuZmllbGRzLmxlbmd0aCA8IDEgfHwgc2NvcGUuZmllbGRzLmxlbmd0aCA+IDgpIHRocm93IG5ldyBFcnJvcignRWwgYWxjYW5jZSBkZWwgZW5sYWNlIG5vIGVzIHbDoWxpZG8uIFBlZMOtIHVuIGVubGFjZSBudWV2byBkZXNkZSBlbCBCcm9rZXIuJyk7CiAgY29uc3Qgc2Vlbj1uZXcgU2V0KCk7CiAgZm9yIChjb25zdCBmaWVsZCBvZiBzY29wZS5maWVsZHMpIHsKICAgIGlmICghZmllbGQgfHwgIS9eW0EtWmEtejAtOS5fLV17MSw2NH0kL3UudGVzdChmaWVsZC5uYW1lKSB8fCAhWyd0ZXh0Jywnc2VjcmV0J10uaW5jbHVkZXMoZmllbGQudHlwZSkgfHwgdHlwZW9mIGZpZWxkLmxhYmVsICE9PSAnc3RyaW5nJyB8fCBuZXcgVGV4dEVuY29kZXIoKS5lbmNvZGUoZmllbGQubGFiZWwpLmxlbmd0aCA+IDgwIHx8IHNlZW4uaGFzKGZpZWxkLm5hbWUpKSB0aHJvdyBuZXcgRXJyb3IoJ0VsIGZvcm11bGFyaW8gcmVjaWJpZG8gbm8gZXMgdsOhbGlkby4gUGVkw60gdW4gZW5sYWNlIG51ZXZvLicpOwogICAgc2Vlbi5hZGQoZmllbGQubmFtZSk7CiAgfQogIC8vIElnbm9yZSBleHRyYSBmcmFnbWVudCBwcm9wZXJ0aWVzOyB0aGV5IG11c3QgbmV2ZXIgb3ZlcnJpZGUgdGhlIGNvbnN0cmFpbmVkIG9yaWdpbiBvciBjb250ZXh0LgogIHJldHVybiB7YWxpYXM6c2NvcGUuYWxpYXMsbW9kZTpzY29wZS5tb2RlLGZpZWxkczpzY29wZS5maWVsZHMubWFwKCh7bmFtZSxsYWJlbCx0eXBlfSk9Pih7bmFtZSxsYWJlbCx0eXBlfSkpLGNvbnRleHQ6bWF0Y2hbMV0sZW5kcG9pbnQ6YGh0dHBzOi8vJHttYXRjaFsyXX0vdjEvdXBsb2FkYH07Cn0K
+import {decodeBase64URL} from './crypto.js';
+
+export function parseFragment(fragment) {
+  const match = fragment.match(/^#([A-Za-z0-9_-]{32,64})@([a-z0-9-]+\.trycloudflare\.com)\.([A-Za-z0-9_-]+)$/u);
+  if (!match || match[2].startsWith('-') || match[2].split('.')[0].endsWith('-') || match[2].split('.')[0].length > 63) throw new Error('El enlace no tiene el formato de carga esperado. Abrí el enlace original de Telegram.');
+  let scope;
+  try { scope=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(decodeBase64URL(match[3]))); }
+  catch { throw new Error('El alcance del enlace no es válido. Pedí un enlace nuevo desde el Broker.'); }
+  if (!scope || !/^[A-Za-z0-9._-]{1,64}$/u.test(scope.alias) || !['add','edit'].includes(scope.mode) || !Array.isArray(scope.fields) || scope.fields.length < 1 || scope.fields.length > 8) throw new Error('El alcance del enlace no es válido. Pedí un enlace nuevo desde el Broker.');
+  const seen=new Set();
+  for (const field of scope.fields) {
+    if (!field || !/^[A-Za-z0-9._-]{1,64}$/u.test(field.name) || !['text','secret'].includes(field.type) || typeof field.label !== 'string' || new TextEncoder().encode(field.label).length > 80 || seen.has(field.name)) throw new Error('El formulario recibido no es válido. Pedí un enlace nuevo.');
+    seen.add(field.name);
+  }
+  // Ignore extra fragment properties; they must never override the constrained origin or context.
+  return {alias:scope.alias,mode:scope.mode,fields:scope.fields.map(({name,label,type})=>({name,label,type})),context:match[1],endpoint:`https://${match[2]}/v1/upload`};
+}
