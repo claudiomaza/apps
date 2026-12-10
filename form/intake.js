@@ -2,8 +2,8 @@ import {importPinnedKey, encryptPayload} from './crypto.js';
 import {parseFragment} from './link.js';
 
 // Pin only after provisioning and reviewing the matching private key on VM1.
-const KEY_ID = '';
-const PUBLIC_KEY_SPKI = '';
+const KEY_ID = 'd4ac6d29b0127e45382cd3f02e86469d';
+const PUBLIC_KEY_SPKI = 'MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtJx8jX14fzXfXwcQ1GtPXoWA0f_Qp9Cqn_TwHz-zsryG4Vd0AwwPyCOOommxOHm9brSAx5QtdIJIwWWlrAPQW14ktzFVqawX388EvSijzl4VmbvvyAryIGEE1eaY25PR2v5iXJkeEUj3yjnqdCnHA_vte6P9TH0gAmnM8I9KNqD2S2XG2XmATlwsEeuBA6-vqihzYvB5G49a0ZW7v4lhMI7CPkN87fl02NaM_25GRxB5OLQ65WNIHdsy73PXBRgquRiBlFdTBISqBebJ_ePQG3BpXiGoVS2w2k_W222PYAodEHamojfqTtR0b5S9KDviVNiShAm7uG4BoLNZAXm7NVNgCHoSPGWWM06tY6Xm0elA1iK_KlmN4xycH9GhBkHHZMzYu9-788zFiY3LPYNZKQoKUXpKeOuGaqkUcMBurdjc-48r3A1eKeqn4mbHEvmEOE2Eaa7MtM_VyP2KaySgjT7JGyMLGNtaZ1dnjpAdhvvhoGJA9E5wDSKS7G5SJNTNAgMBAAE';
 
 const form = document.querySelector('#intake-form');
 const fieldsRoot = document.querySelector('#fields');
