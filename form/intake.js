@@ -21,8 +21,13 @@ async function init() {
   history.replaceState(null, '', location.pathname);
   const intake = parseFragment(fragment);
   const publicKey = await importPinnedKey(KEY_ID,PUBLIC_KEY_SPKI);
+  const aliasGroup = document.querySelector('#alias-group');
+  const aliasInput = document.querySelector('#alias');
+  aliasGroup.hidden = intake.mode !== 'add';
+  aliasInput.required = intake.mode === 'add';
+  aliasInput.value = intake.alias;
   document.title = `Carga ${intake.alias} · Broker`;
-  scopeSummary.textContent = `Alias: ${intake.alias} · Acción: ${intake.mode === 'edit' ? 'actualizar' : 'agregar'} · Campos: ${intake.fields.map(field => field.label || field.name).join(', ')}`;
+  scopeSummary.textContent = `${intake.mode === 'edit' ? `Alias fijo: ${intake.alias}` : 'Elegí un alias nuevo'} · Campos: ${intake.fields.map(field => field.label || field.name).join(', ')}`;
   scopeSummary.hidden = false;
   for (const field of intake.fields) {
     const wrap=document.createElement('div'); wrap.className='intake-field';
@@ -33,17 +38,24 @@ async function init() {
   }
   form.hidden=false;
   setState(`Carga solicitada para ${intake.alias}. El Broker validará el alcance al recibirla. El código y los valores se cifrarán antes del envío.`);
+  aliasInput.addEventListener('input',()=>{
+    const alias=aliasInput.value.trim();
+    if(/^[A-Za-z0-9._-]{1,64}$/u.test(alias)) scopeSummary.textContent=`Alias elegido: ${alias} · Campos: ${intake.fields.map(field => field.label || field.name).join(', ')}`;
+  });
   form.addEventListener('submit',async event=>{
     event.preventDefault(); if(!form.reportValidity()) return;
     const code=document.querySelector('#code').value.trim().toUpperCase();
     if(!/^[A-Z]{3}$/u.test(code)){setState('El código debe tener exactamente tres letras mayúsculas.','error');return;}
+    const alias=intake.mode==='add'?aliasInput.value.trim():intake.alias;
+    if(!/^[A-Za-z0-9._-]{1,64}$/u.test(alias)){aliasInput.setCustomValidity('Usá entre 1 y 64 letras, números, puntos, guiones o guiones bajos.');aliasInput.reportValidity();aliasInput.setCustomValidity('');return;}
     const inputs=[...fieldsRoot.querySelectorAll('input')];
     const values=inputs.map(input=>input.value);
+    const submission={...intake,alias};
     submit.disabled=true; setState('Cifrando en este navegador y enviando solo contenido cifrado…');
     try {
-      const envelope=await encryptPayload(publicKey,KEY_ID,intake,code,values);
+      const envelope=await encryptPayload(publicKey,KEY_ID,submission,code,values);
       const response=await fetch(intake.endpoint,{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify(envelope)});
-      if(!response.ok) throw new Error('El Broker rechazó la carga. El enlace pudo vencer o agotarse; solicitá otro desde el panel privado.');
+      if(!response.ok) throw new Error(response.status===409?'Ese alias ya existe. Elegí otro alias; no se sobrescribió ninguna credencial.':'El Broker rechazó la carga. El enlace pudo vencer o agotarse; solicitá otro desde el panel privado.');
       form.reset(); form.hidden=true; setState('Credencial guardada. Esto no autoriza accesos ni inicia sesión. Cerrá esta pestaña.','success');
     } catch(error) {
       setState(error instanceof TypeError?'No se pudo conectar con el receiver. No reenvíes los valores; revisá la conexión y pedí un enlace nuevo si hace falta.':error.message,'error'); submit.disabled=false;

@@ -17,13 +17,18 @@
     <section class="intake-card" aria-labelledby="title">
       <p class="eyebrow"><span>FORMULARIO PRIVADO DE CARGA</span><span class="eyebrow-line" aria-hidden="true"></span><span>01 / 01</span></p>
       <h1 id="title">Guardar una<br><em>credencial.</em></h1>
-      <p class="intake-lede">Este formulario corresponde a un solo alias y a los campos definidos por el Broker. Los datos se cifran en este navegador antes de enviarse.</p>
+      <p class="intake-lede">El Broker define los campos. En una carga nueva podés elegir el alias; en una actualización queda fijado al solicitado. Los datos se cifran en este navegador antes de enviarse.</p>
       <div id="state" class="intake-state" role="status" aria-live="polite">Validando el enlace de carga…</div>
       <p class="intake-scope" id="scope" hidden></p>
       <form id="intake-form" hidden autocomplete="off">
         <label for="code">Código de un solo uso</label>
         <input id="code" name="code" type="text" minlength="3" maxlength="3" pattern="[A-Z]{3}" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="code-help">
         <small id="code-help">Ingresá las tres letras que recibiste por Telegram. No las compartas.</small>
+        <div id="alias-group" hidden>
+          <label for="alias">Alias para guardar la credencial</label>
+          <input id="alias" name="alias" type="text" minlength="1" maxlength="64" pattern="[A-Za-z0-9._-]{1,64}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="alias-help">
+          <small id="alias-help">Entre 1 y 64 letras, números, puntos, guiones o guiones bajos. El Broker no sobrescribe un alias existente.</small>
+        </div>
         <div id="fields"></div>
         <p class="intake-disclaimer"><strong>Importante:</strong> guardar solo almacena los valores. No autoriza accesos ni inicia sesión.</p>
         <button id="submit" class="button primary" type="submit">Cifrar y guardar <span aria-hidden="true">→</span></button>
