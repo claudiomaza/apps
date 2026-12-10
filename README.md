@@ -8,10 +8,11 @@ Repositorio público con las apps internas y sus contratos comunes. **GitHub es 
 - [`SETUP.md`](./SETUP.md): mapa operativo del repositorio, Sheets y despliegues separados.
 - [`mgd/`](./mgd/): frontend publicado de **MGD** y [`apps-script/`](./mgd/apps-script/) con backend, manifiesto e instalación. Su planilla vinculada se llama **MGD**; la ruta pública es `/apps/mgd/`.
 - [`registro-unico/`](./registro-unico/): landing publicada en `/apps/registro-unico/` y fuentes de **Registro Único** en un Apps Script vinculado a la planilla: `appscript/` incluye el web app, menú, barra lateral y vínculo de la hoja activa; no crea una pestaña auxiliar `Acceso`.
-- [`agenda/`](./agenda/): frontend publicado de **AGENDA** y [`apps-script/`](./agenda/apps-script/) con backend, manifiesto e instalación.
-- [`form/`](./form/): formulario fuente destinado a `/apps/form/` para carga cifrada del Broker; todavía no está desplegado y permanece cerrado hasta configurar la clave pública revisada.
+- [`agenda/`](./agenda/): frontend publicado de **AGENDA** y [`apps-script/`](./agenda/apps-script/) con backend, manifiesto e instalación. Su planilla vinculada se llama **AGENDA**; la ruta pública es `/apps/agenda/`. El único proyecto Apps Script vinculado contiene el backend [`Code.gs`](./agenda/apps-script/Code.gs), la interfaz [`Agenda.html`](./agenda/apps-script/Agenda.html) y un único manifiesto. `GET /exec` sirve el AIO; `POST /exec` conserva el API que consume Pages. Las instrucciones para desplegar ambos frontends están en [`agenda/apps-script/README.md`](./agenda/apps-script/README.md); la guía operativa está en [`agenda/agente/agent.md`](./agenda/agente/agent.md).
 
-La ruta prevista para el formulario de carga es `/apps/form/`; aún no está desplegada. GitHub Pages publica las interfaces actuales en `/apps/`, `/apps/mgd/`, `/apps/agenda/` y `/apps/registro-unico/`. `/apps/notas/` queda retirada junto con su redirect obsoleto: usá `/apps/mgd/`. Los cambios web se publican desde `main`; cada proyecto Apps Script se despliega por separado según su guía.
+- [`form/`](./form/): formulario de carga cifrada del Broker en `/apps/form/`; permanece cerrado hasta configurar la clave pública revisada.
+
+GitHub Pages publica las interfaces en `/apps/`, `/apps/form/`, `/apps/mgd/`, `/apps/agenda/` y `/apps/registro-unico/`. `/apps/notas/` queda retirada junto con su redirect obsoleto: usá `/apps/mgd/`. Los cambios web se publican desde `main`; cada proyecto Apps Script se despliega por separado según su guía.
 
 ## Hojas operativas
 
