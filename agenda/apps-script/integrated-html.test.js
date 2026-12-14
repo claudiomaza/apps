@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{execFileSync}=require('node:child_process');
+const dir=__dirname,htmlPath=path.join(dir,'Agenda.html'),html=fs.readFileSync(htmlPath,'utf8'),code=fs.readFileSync(path.join(dir,'Code.gs'),'utf8'),manifest=JSON.parse(fs.readFileSync(path.join(dir,'appsscript.json'),'utf8'));
+assert.match(code,/function doGet\(e\)[\s\S]*?createHtmlOutputFromFile\('Agenda'\)/);
+assert.match(code,/function doPost\(e\)/);
+assert.match(code,/function runAgendaApi\(request\)/);
+assert.match(code,/function runAgendaMaintenance\(action,payload\)/);
+assert.doesNotMatch(code,/AGENDA_AIO_WEB_APP_URL|UrlFetchApp\.fetch/);
+assert.match(html,/google\.script\.run[\s\S]*?runAgendaApi\(request\)/);
+assert.match(html,/\.runAgendaMaintenance\(action/);
+assert.match(html,/window\.AGENDA_APPS_SCRIPT_STANDALONE = true/);
+assert.doesNotMatch(html,/AGENDA_BACKEND_URL|script\.google\.com\/macros\/s\/|<script\s+src=|<link\s+rel="stylesheet"/);
+assert.ok(manifest.oauthScopes.includes('https://www.googleapis.com/auth/spreadsheets'));
+assert.ok(manifest.oauthScopes.includes('https://www.googleapis.com/auth/calendar.acls.readonly'));
+assert.ok(manifest.oauthScopes.includes('https://www.googleapis.com/auth/script.container.ui'));
+assert.ok(!manifest.oauthScopes.includes('https://www.googleapis.com/auth/script.external_request'));
+const embedded=html.match(/atob\('([A-Za-z0-9+/=]+)'\)/);assert.ok(embedded,'embedded workbook library exists');
+assert.deepEqual(Buffer.from(embedded[1],'base64'),fs.readFileSync(path.join(dir,'..','vendor','xlsx.full.min.js')));
+const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'agenda-unified-html-'));
+try{scripts.forEach((script,i)=>{const f=path.join(tmp,i+'.js');fs.writeFileSync(f,script);execFileSync(process.execPath,['--check',f],{stdio:'pipe'});});}finally{fs.rmSync(tmp,{recursive:true,force:true});}
+console.log('Agenda integrated HtmlService, shared backend RPC, Pages POST and single manifest PASS');

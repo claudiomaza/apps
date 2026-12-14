@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),app=fs.readFileSync(path.join(root,'app.js'),'utf8'),css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+const sidebar=html.slice(html.indexOf('<aside class="app-sidebar"'),html.indexOf('</aside>'));
+assert.doesNotMatch(sidebar,/<select id="filter-assignment"/,'class selector is not in the vertical menu');
+assert.match(html,/id="class-context-menu" class="class-context-picker class-context-more"[\s\S]*id="change-class-context"[\s\S]*id="filter-assignment"/,'change class opens the teacher-home context picker');
+assert.match(html,/<details class="sidebar-group appearance-group"><summary>[\s\S]*Apariencia[\s\S]*id="theme-toggle"/,'appearance controls stay grouped in the account menu');
+assert.match(html,/id="mobile-class-route"/,'mobile bar has a class route next to Menu');
+assert.match(app,/function renderClassContext\([\s\S]*mobile-class-route/,'active class route is updated from class context');
+assert.match(css,/\.app-main #sync-button,\.app-main #refresh\{min-width:142px;min-height:44px/,'sync and refresh controls have equal dimensions');
+assert.match(html,/id="sync-review-all" type="checkbox"[^>]*aria-label="Seleccionar todos los cambios"/,'sync review table can select all changes optionally');
+assert.match(html,/id="sync-refresh"[^>]*>[^<]*Actualizar/,'sync toolbar can refresh Sheets without sending drafts');
+assert.match(html,/id="sync-review-refresh"[^>]*>[^<]*Actualizar/,'review table can refresh Sheets before selection');
+assert.match(app,/data-sync-review-id/,'sync review presents individual changes');
+console.log('Class dropdown, appearance menu, mobile class route and selectable sync review PASS');
