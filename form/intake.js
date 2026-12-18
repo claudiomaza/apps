@@ -29,6 +29,7 @@ async function init() {
   document.title = intake.mode === 'edit' ? `Carga ${intake.alias} · Broker` : 'Carga nueva · Broker';
   scopeSummary.textContent = `${intake.mode === 'edit' ? `Alias fijo: ${intake.alias}` : 'Elegí un alias nuevo'} · Campos: ${intake.fields.map(field => field.label || field.name).join(', ')}`;
   scopeSummary.hidden = false;
+  intake.fields.sort((a,b)=>{const o={username:0,user:1,password:2,pass:3,clave:4};return (o[a.name]??50)-(o[b.name]??50);});
   for (const field of intake.fields) {
     const wrap=document.createElement('div'); wrap.className='intake-field';
     const label=document.createElement('label'); const input=document.createElement('input'); const id=`field-${field.name}`;
