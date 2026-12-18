@@ -37,7 +37,7 @@ async function init() {
     wrap.append(label,input); fieldsRoot.append(wrap);
   }
   form.hidden=false;
-  setState(`Carga solicitada para ${intake.alias}. El Broker validará el alcance al recibirla. El código y los valores se cifrarán antes del envío.`);
+  setState(intake.mode === 'edit' ? `Carga solicitada para ${intake.alias}. El Broker validará el alcance al recibirla. El código y los valores se cifrarán antes del envío.` : 'Enlace válido. Elegí un alias nuevo y completá los campos: el código y los valores se cifran en este navegador antes del envío.');
   aliasInput.addEventListener('input',()=>{
     const alias=aliasInput.value.trim();
     if(/^[A-Za-z0-9._-]{1,64}$/u.test(alias)) scopeSummary.textContent=`Alias elegido: ${alias} · Campos: ${intake.fields.map(field => field.label || field.name).join(', ')}`;
