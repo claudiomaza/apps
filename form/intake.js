@@ -34,7 +34,7 @@ async function init() {
     const wrap=document.createElement('div'); wrap.className='intake-field';
     const label=document.createElement('label'); const input=document.createElement('input'); const id=`field-${field.name}`;
     label.htmlFor=id; label.textContent=field.label||field.name;
-    input.id=id; input.name=field.name; input.required=true; input.autocomplete='off'; input.maxLength=2048; input.type=field.type==='secret'?'password':'text';
+    input.id=id; input.name=field.name; input.required=true; input.autocomplete='off'; input.maxLength=2048; input.type=field.type==='secret'?'password':'text'; const show=document.createElement('label'); show.className='intake-show'; const sbox=document.createElement('input'); sbox.type='checkbox'; sbox.setAttribute('aria-label','Mostrar '+id); const stx=document.createTextNode('Mostrar'); show.append(sbox,stx); sbox.addEventListener('change',()=>{input.type=sbox.checked?'text':(field.type==='secret'?'password':'text');}); wrap.append(show); 
     wrap.append(label,input); fieldsRoot.append(wrap);
   }
   form.hidden=false;
