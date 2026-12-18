@@ -26,7 +26,7 @@ async function init() {
   aliasGroup.hidden = intake.mode !== 'add';
   aliasInput.required = intake.mode === 'add';
   aliasInput.value = intake.alias;
-  document.title = `Carga ${intake.alias} · Broker`;
+  document.title = intake.mode === 'edit' ? `Carga ${intake.alias} · Broker` : 'Carga nueva · Broker';
   scopeSummary.textContent = `${intake.mode === 'edit' ? `Alias fijo: ${intake.alias}` : 'Elegí un alias nuevo'} · Campos: ${intake.fields.map(field => field.label || field.name).join(', ')}`;
   scopeSummary.hidden = false;
   for (const field of intake.fields) {
