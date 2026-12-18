@@ -63,5 +63,3 @@ async function init() {
   });
 }
 init().catch(error=>setState(error.message||'No se pudo validar el enlace. No ingreses credenciales.','error'));
-
-<<<END_EXTERNAL_UNTRUSTED_CONTENT id="5e60304eb5b5acd5">>>
