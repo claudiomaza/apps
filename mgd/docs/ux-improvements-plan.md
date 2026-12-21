@@ -335,3 +335,22 @@ apilan a todo ancho con su rótulo. El vertical (P5) no se tocó.
 Clave de caché `20261221-p6groups`.
 Test: `mgd/tests/ux-p6-horizontal-like-vertical.test.js`.
 
+## Fase 3 (octava) — P7: el horizontal, solapas de grupo arriba y opciones debajo (2026-12-21)
+
+Claudio corrigió P6: "la idea es que tenga en horizontal 'hoy' 'clase'
+'estudiantes' 'informes' 'administración' y que cuando seleccionas
+aparezcan las opciones debajo como hace en el menu vertical."
+P6 mostraba todo desplegado. P7 lo deja como el vertical:
+- Arriba, solapas de grupo: ≡ Hoy / ▦ Clase / 👥 Estudiantes / ▤ Informes /
+  Administración (`.mobile-nav-group-tab`).
+- Debajo, **un solo panel** (`.mobile-nav-panel`) con las opciones del grupo
+  seleccionado; los demás paneles quedan `hidden`. Al tocar una solapa se
+  abre su panel; al elegir una vista, `syncHorizontalNavGroup` deja abierto
+  el grupo de esa vista (como el `<details open>` del vertical:
+  attendance/grades/topic/observations/assessments→Clase, students→
+  Estudiantes, statistics/libreta→Informes, admin/users/trajectory/trash→
+  Administración, summary→Hoy/Inicio).
+- El hint "Hoy" abre Inicio. Botón de sincronizar intacto al final.
+El vertical (P5) no se tocó. Clave `20261221-p7tabs`.
+Tests: `ux-p7-horizontal-tabs` (nuevo) + `ux-p6-*` realineado al contrato P7.
+

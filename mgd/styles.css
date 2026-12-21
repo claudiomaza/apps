@@ -460,3 +460,15 @@ body.theme-dark .toast[data-state=error]{background:#8f3028!important;color:#fff
  body[data-mobile-nav="horizontal"] .mobile-nav-group{width:auto}
  body[data-mobile-nav="horizontal"] .mobile-nav-group .mobile-nav-item{flex:0 1 auto}
 }
+
+
+/* P7 · Claudio: horizontal con solapas de grupo (Hoy/Clase/Estudiantes/Informes/
+   Administración) arriba; al seleccionar, las opciones aparecen debajo, como el
+   acordeón del vertical. El grupo de la vista visible queda abierto (JS sync). */
+.mobile-nav-group-tabs{display:flex;flex-wrap:wrap;gap:.35rem .45rem;width:100%}
+.mobile-nav-group-tab{min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius-pill,999px);background:var(--card);color:var(--muted);font:650 .78rem system-ui,sans-serif;cursor:pointer}
+.mobile-nav-group-tab.active{background:var(--mint);border-color:#c8dacd;color:var(--green);font-weight:800}
+body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap:wrap;gap:.35rem .45rem}
+.mobile-nav-panel{display:flex;flex-wrap:wrap;gap:.35rem .45rem;width:100%;padding-top:.35rem}
+.mobile-nav-panel[hidden]{display:none!important}
+.mobile-nav-panel .mobile-nav-group-label{display:none}
