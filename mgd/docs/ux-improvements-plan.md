@@ -354,3 +354,16 @@ P6 mostraba todo desplegado. P7 lo deja como el vertical:
 El vertical (P5) no se tocó. Clave `20261221-p7tabs`.
 Tests: `ux-p7-horizontal-tabs` (nuevo) + `ux-p6-*` realineado al contrato P7.
 
+## Fase 3 (novena) — P8: el click en las solapas horizontales no abría nada (2026-12-21)
+
+Claudio: tras P7, "cuando hago clic en los botones no se despliega nada".
+Causa: el handler delegado de `.mobile-nav-group-tab` de P7 **nunca se
+insertó** (la guarda del implante no coincidía), así que las solapas no
+tenían listener: el panel solo se habría abierto por sincronización JS al
+cambiar de vista, nunca por click en la solapa.
+Fix: helper único `syncHorizontalGroups(group)` (marca solapa activa +
+`aria-expanded` y muestra solo su panel) usado por (a) el click delegado en
+la solapa y (b) `syncSidebarNavigation` vía `syncHorizontalNavGroup(tab)`.
+"Hoy" además navega a Inicio. Clave `20261221-p8click`.
+Test: `mgd/tests/ux-p8-group-click.test.js` (red: handler ausente → green).
+
