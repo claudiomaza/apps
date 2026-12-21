@@ -5,7 +5,7 @@ assert(start>=0&&end>start,'changePassword_ exists');
 assert.doesNotMatch(backend.slice(backend.indexOf('function authenticate_('),backend.indexOf('\nfunction requireSession_(')),/pass\.length>200/,'login must accept long passwords');
 assert.doesNotMatch(backend.slice(start,end),/next\.length>200/,'password changes must not cap password length');
 const app=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-assert.match(app,/apiRequest\('auth',\{user,pass:\$\('#access-pass'\)\.value/,'login sends the full password from the form');
+assert.match(app,/authWithRetry\(\{user,pass:\$\('#access-pass'\)\.value/,'login sends the full password from the form (via authWithRetry)');
 assert.match(app,/newPassword\.length<5\|\|newPassword===currentPassword/,'change password enforces the minimum, not a maximum');
 assert.match(backend,/function authenticate_\([^]*?if\(!user\|\|user\.length>254\|\|pass\.length<1\)/,'authentication has no arbitrary password maximum');
 assert.match(backend,/function changePassword_\([^]*?next\.length<5\|\|next===current/,'password update has no arbitrary maximum');
