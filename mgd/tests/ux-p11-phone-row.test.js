@@ -10,9 +10,9 @@ const root=path.join(__dirname,'..'),css=fs.readFileSync(path.join(root,'styles.
 // en <=480px). Desktop y vertical intactos.
 const phone=css.slice(css.indexOf('@media(max-width:850px){/* P10'));
 assert.ok(phone.length>40,'phone block present');
-assert.match(phone,/\.mobile-nav-panel\{[^}]*flex:0 1 auto/,'panel natural width (sync shares its row)');
+assert.match(phone,/\.mobile-nav-panel\{[^}]*width:100%/,'panel full width (P12)');
 assert.match(phone,/\.mobile-nav-panel \.mobile-nav-item:last-child\{margin-left:0\}/,'no floating last item (kept)');
-assert.match(phone,/\.mobile-nav-group-tab\{[^}]*flex:1 1 0[^}]*overflow:hidden/,'tabs shrink to fit one row');
-assert.match(phone,/\.mobile-nav-group-tab\{[^}]*text-overflow:ellipsis/,'tab labels ellipsized before overflowing');
-assert.match(phone,/\.mobile-primary-nav \.sync-nav-item\{[^}]*margin-left:auto/,'sync pinned right on the panel row');
+assert.match(phone,/\.mobile-nav-group-tab\{[^}]*flex:0 0 auto/,'tabs full labels in swipeable row (P12)');
+assert.match(phone,/\.mobile-nav-group-tab\{[^}]*text-overflow:clip/,'no ellipsis (P12, P11 reverted)');
+assert.match(phone,/\.mobile-primary-nav \.sync-nav-item\{[^}]*display:none/,'duplicated sync hidden on phone (P12)');
 console.log('PASS: UX P11 phone — sync shares the panel row; tabs fit in one row');

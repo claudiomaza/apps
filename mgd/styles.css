@@ -499,3 +499,20 @@ body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap
  .mobile-nav-group-tab{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .mobile-primary-nav .sync-nav-item{margin-left:auto}
 }
+
+
+/* P12 · QA teléfono 3ª pasada (390x844): P11 recortaba las solapas con
+   ellipsis y no resolvía la fila huérfana. Acá: solapas en una sola fila
+   deslizable con etiquetas completas (el scroll lateral queda en la
+   solapa; el panel se ve entero) y se oculta el Sincronizar duplicado de
+   la barra en móvil — el grande del panel de sync (a todo ancho, ya está
+   en la pantalla de inicio junto a los filtros) queda como única acción.
+   Solo <=850px; desktop y vertical intactos. */
+@media(max-width:850px){/* P12 phone tabs */
+ .mobile-nav-group-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .mobile-nav-group-tabs::-webkit-scrollbar{display:none}
+ .mobile-nav-group-tab{flex:0 0 auto;overflow:visible;text-overflow:clip}
+ .mobile-primary-nav .sync-nav-item{display:none}
+ .mobile-nav-panel{width:100%}
+ .mobile-nav-panel .mobile-nav-item:last-child{margin-left:0}
+}

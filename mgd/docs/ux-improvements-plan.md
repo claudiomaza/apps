@@ -405,3 +405,19 @@ Sincronizar comparta su fila (pegado a la derecha); solapas que encogen
 Clave `20261221-p11row`. Test: `mgd/tests/ux-p11-phone-row.test.js`
 (`ux-p10-*` realineado a este contrato).
 
+## Fase 3 (decimotercera) — P12: teléfono, solapas completas y un solo Sincronizar (2026-12-21)
+
+Tercera pasada del QA en teléfono: P11 salió mal — las solapas quedaban
+recortadas con ellipsis ("Estuc", "Admini") y Sincronizar seguía en su
+propia fila (el panel nace en fila propia en el flujo flex del nav).
+Decisión de diseño: (a) las solapas quedan en **una sola fila deslizable**
+(`nowrap` + `overflow-x:auto`, etiquetas completas, sin ellipsis) — el
+panel de opciones se ve entero debajo, así que navegar la solapa con un
+deslize es aceptable en teléfono; (b) en móvil se **oculta el botón
+Sincronizar de la barra** (duplicaba el grande del panel de sync, que en
+Inicio ya está visible junto a los filtros; en el resto de las vistas no
+hay cambios staged que enviar sin pasar antes por ese panel). Se revierte
+el shrink/ellipsis de P11 (`text-overflow:clip`, `flex:0 0 auto`).
+Solo ≤850px; desktop y vertical intactos. Clave `20261221-p12tabs`.
+Test: `mgd/tests/ux-p12-phone-tabs.test.js` (`ux-p11-*` realineado).
+
