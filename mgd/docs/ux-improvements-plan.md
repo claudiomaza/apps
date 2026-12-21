@@ -204,3 +204,22 @@ Fuera de alcance (fase siguiente): ficha única del estudiante, reutilización
 de tema/actividad anterior, alertas locales del tipo "para mirar" y tarjetas
 móviles en reemplazo de tablas densas.
 
+## Fase 3 (bis) — P1: apoyo para organizarse (2026-12-21)
+
+- **P1-1 · Ficha única del estudiante.** Botón "Ver todo" (`data-student-profile`)
+  en la fila del estudiante abre `#student-profile` con asistencia, notas y
+  observaciones juntas, ordenadas por fecha descendente. Helpers puros
+  `studentProfileItems` / `studentProfileSummary`.
+  Test: `mgd/tests/ux-p1-student-profile.test.js`.
+- **P1-2 · Reutilizar el último tema.** Al crear un tema nuevo, el formulario
+  se precarga con el último tema/actividad del mismo grupo (editable) y un
+  botón "Como el tema anterior". Helper puro `lastTopicForReuse`, solo local.
+  Test: `mgd/tests/ux-p1-topic-reuse.test.js`.
+- **P1-3 · Banda tranquila "Para mirar".** En Inicio, cálculo local: ≥3
+  ausencias del mismo estudiante o nota pendiente de más de 7 días. Sin rojo
+  de alarma: nivel `watch`, con texto y destino (asistencia/notas). Helper
+  puro `todayBandItems`. Test: `mgd/tests/ux-p1-heat-band.test.js`.
+
+Restricción intacta: cero red nueva, cero `setInterval` de sync; todo sobre
+los datos ya cargados en el navegador.
+

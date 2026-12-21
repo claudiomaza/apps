@@ -389,3 +389,12 @@ body.theme-dark .toast[data-state=error]{background:#8f3028!important;color:#fff
 .more-options summary{cursor:pointer;font-weight:650}
 .toggle-label{display:inline-flex;align-items:center;gap:.4rem}
 @media (pointer:coarse){.quick-capture-item,.chip{min-height:44px}.quick-capture-item{padding:.6rem 1rem}}
+
+.today-band{margin-top:.6rem}
+.today-band h3{font-size:.95rem;margin:.4rem 0}
+.today-band-item{display:flex;justify-content:space-between;align-items:center;gap:.6rem;width:100%;text-align:left;background:var(--card);border:1px dashed var(--line);border-radius:var(--radius-md,12px);padding:.7rem .9rem;cursor:pointer;font:inherit;color:inherit;min-height:44px}
+.student-profile{margin-top:.8rem;border:1px solid var(--line);border-radius:var(--radius-md,12px);padding:.8rem 1rem;background:var(--card)}
+.student-profile[hidden]{display:none}
+.student-profile-list{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.35rem}
+.student-profile-list li{display:flex;flex-wrap:wrap;gap:.4rem;align-items:baseline}
+.student-profile-list small{color:var(--muted)}
