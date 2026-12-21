@@ -472,3 +472,9 @@ body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap
 .mobile-nav-panel{display:flex;flex-wrap:wrap;gap:.35rem .45rem;width:100%;padding-top:.35rem}
 .mobile-nav-panel[hidden]{display:none!important}
 .mobile-nav-panel .mobile-nav-group-label{display:none}
+
+
+/* P9 · QA teléfono (Moli 390x844): el popover de perfil se veía abierto con el
+   menú cerrado porque su ocultamiento dependía del UA (<details>). Misma
+   técnica que .class-context-picker: oculto explícito salvo [open]. */
+.account-menu:not([open]) .account-popover{display:none}

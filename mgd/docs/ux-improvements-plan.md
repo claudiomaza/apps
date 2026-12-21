@@ -367,3 +367,14 @@ la solapa y (b) `syncSidebarNavigation` vía `syncHorizontalNavGroup(tab)`.
 "Hoy" además navega a Inicio. Clave `20261221-p8click`.
 Test: `mgd/tests/ux-p8-group-click.test.js` (red: handler ausente → green).
 
+## Fase 3 (décima) — P9: QA en teléfono (390x844, Moli) y el popover abierto (2026-12-21)
+
+Pedido de Claudio: QA con Moli en dimensiones de teléfono, mirar cómo queda
+y arreglar en base a eso. Hallazgo: el popover "Mi perfil" tapaba todo el
+menú con el menú cerrado. Causa: `.account-popover` no tenía ninguna regla
+de ocultamiento — dependía del UA de `<details>` — y en el motor gobernado
+se renderizaba abierto (clicks de cierre sin efecto sobre la captura).
+Fix: `.account-menu:not([open]) .account-popover{display:none}` (misma
+técnica que `.class-context-picker`). Clave `20261221-p9popover`.
+Test: `mgd/tests/ux-p9-phone-popover.test.js`.
+
