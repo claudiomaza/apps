@@ -449,3 +449,20 @@ tocando el borde a 390px. En `<=480px`: fuente `.68rem`, padding lateral
 `6px` y **sin ícono** en las solapas (la etiqueta completa manda). Sin
 ellipsis. Clave `20261221-p15fit`. Test: `mgd/tests/ux-p15-phone-fit2.test.js`.
 
+## Fase 3 (decimosexta) — P16: flujo docente reticente, notas sin muro (2026-12-21)
+
+Eval como docente 55 reticente (WhatsApp/Instagram): aprueba asistencia por
+excepción, Hoy con pendientes sin agobio, chips de observación y Guardar≠Enviar.
+Frena: la sesión de notas (instancia+fecha+Presente vinculado) con lenguaje de
+sistema ("Sesion valida", "Sincronizar", "IndexedDB"), tablas que desbordan a
+390px y el contexto inicial intimidante.
+
+P16: helpers humanos `gradeSessionHintText`/`gradeNextStepText` ("Todavia no
+hay horario para esa fecha", "Ir a asistencia…", "Guardado en tu telefono"),
+`openGradesPending()` (Hoy/Para mirar caen en Notas con Solo pendientes
+prendido), sincronizar pasa a "Enviando… / Enviar a la planilla" y
+"Revisar y enviar · N", tarjetas en observaciones/notas, blancos ≥44px en
+puntero grueso. Cero red/timers nuevos (cuota intacta). Clave
+`20261221-p16teacher`. Test: `mgd/tests/ux-p16-teacher-flow.test.js`.
+Feedback completo: `scratch/teacher-eval/feedback-docente-55.md` (sandbox).
+

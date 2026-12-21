@@ -548,3 +548,10 @@ body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap
  .mobile-nav-group-tab{font-size:.68rem;padding-inline:6px}
  .mobile-nav-group-tab .nav-icon{display:none}
 }
+
+
+/* P16 · docente reticente: lenguaje humano y blancos grandes (solo coarse) */
+@media(pointer:coarse){.chip{min-height:44px;padding:.6rem .9rem;font-size:1rem}.quiet-button{min-height:44px}}
+.grade-session-hint,.session-hint{font-size:1rem;line-height:1.45}
+[data-grade-help]{display:block;margin-top:.35rem;color:var(--muted)}
+
