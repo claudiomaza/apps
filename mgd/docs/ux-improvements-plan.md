@@ -434,3 +434,11 @@ Solo ≤850px; desktop y vertical intactos. Clave `20261221-p13tabs`.
 Test: `mgd/tests/ux-p13-phone-tabs.test.js` (`ux-p11-*`/`ux-p12-*`
 realineados a este contrato).
 
+## Fase 3 (decimoquinta) — P14: teléfono <=480px, la solapa Estudiantes entra (2026-12-21)
+
+Quinta pasada del QA en teléfono (390x844): con las filas 3+2 de P13, la
+solapa "Estudiantes" desbordaba el borde derecho. Ajuste fino solo
+`@media(max-width:480px)`: fuente `.72rem` y padding lateral `8px` en las
+solapas, para que la etiqueta completa entre en su píldora. Sin ellipsis.
+Clave `20261221-p14fit`. Test: `mgd/tests/ux-p14-phone-fit.test.js`.
+

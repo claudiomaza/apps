@@ -530,3 +530,12 @@ body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap
  .mobile-nav-panel{width:100%}
  .mobile-nav-panel .mobile-nav-item:last-child{margin-left:0}
 }
+
+
+/* P14 · QA teléfono 5ª pasada (390x844): con las filas 3+2 de P13, la solapa
+   "Estudiantes" desbordaba a la derecha. En pantallas <=480px las solapas
+   bajan un punto la fuente y el padding lateral para que la etiqueta
+   completa entre en su píldora. Sin ellipsis. Solo <=480px. */
+@media(max-width:480px){/* P14 phone fit */
+ .mobile-nav-group-tab{font-size:.72rem;padding-inline:8px}
+}
