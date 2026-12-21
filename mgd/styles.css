@@ -571,3 +571,15 @@ body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap
  #record-dialog .form-actions{position:sticky;bottom:0;background:var(--card);padding-block:.6rem}
 }
 
+
+/* P18 · accesibilidad dedo grande / presbicia (feedback docente P3) */
+@media(pointer:coarse){/* P18 a11y big */
+ .app-main input,.app-main select,.app-main textarea,#record-dialog input,#record-dialog select,#record-dialog textarea{font-size:1rem;min-height:52px}
+ .chip{min-height:52px;padding:.7rem 1rem;font-size:1rem;font-weight:650}
+ .quiet-button{min-height:48px;padding:.65rem 1rem;font-size:.95rem}
+ .today-item{min-height:56px}
+}
+:focus-visible{outline:3px solid var(--green,#1c6b4a);outline-offset:2px}
+@media(pointer:fine){.chip:active,.quiet-button:active,.today-class-card:active{transform:translateY(1px)}}
+@media(prefers-reduced-motion:reduce){.chip,.quiet-button,.today-class-card,.today-item{transition:none;transform:none}}
+

@@ -480,3 +480,13 @@ tu teléfono (falta enviar)"). Revisión de envío con lenguaje humano
 ("Revisá antes de enviar" / "Enviar seleccionados"). Cero red/timers nuevos.
 Clave `20261221-p17today`. Test: `mgd/tests/ux-p17-today-class.test.js`.
 
+## P18: accesibilidad dedo grande / presbicia (2026-12-21)
+
+Último punto del feedback docente 55 (P3): en puntero grueso los campos van a
+>=16px (sin zoom de iOS), los chips de observación a >=52px y los botones
+"Editar"/quietos a >=48px; foco visible 3px (`:focus-visible`) y
+`prefers-reduced-motion` apaga la micro-animación de presión. Preferencia de
+tamaño de texto local (`#text-scale`: Normal/Grande/Muy grande →
+`mgd-text-scale:<user>`, solo `localStorage`, cero red). Clave
+`20261221-p18big`. Test: `mgd/tests/ux-p18-a11y-big.test.js`.
+
