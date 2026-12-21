@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.join(__dirname,'..'),app=fs.readFileSync(path.join(root,'app.js'),'utf8'),css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+// Observation chips: one tap inserts a short code; free text stays optional detail.
+assert.match(app,/var OBSERVATION_CHIPS=/,'chip list exists');
+const start=app.indexOf('var OBSERVATION_CHIPS=');
+const end=app.indexOf('function formMarkup(',start);
+assert(end>start,'chip helpers are contiguous');
+const ctx={};vm.runInNewContext(app.slice(start,end)+';globalThis.c=OBSERVATION_CHIPS;globalThis.t=observationChipText;',ctx);
+assert(Array.isArray(ctx.c)&&ctx.c.length>=4,'at least four chips');
+assert(ctx.c.includes('Participa en clase'),'expected chip present');
+assert.equal(ctx.t('','Buen progreso'),'Buen progreso');
+assert.equal(ctx.t('Revisado','Buen progreso'),'Revisado · Buen progreso');
+assert.equal(ctx.t('Buen progreso','Buen progreso'),'Buen progreso','chip is not duplicated');
+// The observation form offers chips, keeps text, and defers optional fields.
+const formAt=app.indexOf("case'observation':");
+assert(formAt>=0,'observation form exists');
+const formSeg=app.slice(formAt,formAt+1400);
+assert.match(formSeg,/observationChipsMarkup\(\)/,'form renders chips via markup helper');
+assert.match(app,/data-obs-chip=/,'chip buttons carry data-obs-chip');
+assert.match(app,/OBSERVATION_CHIPS\.map/,'markup iterates the chip list');
+assert.match(formSeg,/<details[^>]*class="more-options"/,'optional fields use progressive disclosure');
+assert.match(formSeg,/Más opciones/,'disclosure labelled in Spanish');
+assert.match(formSeg,/name="text"/,'free text field retained');
+assert.match(app,/data-obs-chip/,'chip click handler wired');
+assert.match(app,/observationChipText\(/,'handler inserts via the pure helper');
+assert.match(css,/\.chip/,'chips styled');
+assert.match(css,/\.more-options/,'more-options styled');
+assert.doesNotMatch(app,/setInterval\([^)]*sync/,'no interval sync (quota)');
+console.log('PASS: UX P0 observation chips + progressive disclosure');

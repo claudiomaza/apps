@@ -94,7 +94,7 @@ assert.match(app,/scheduleForDate/);
 assert.match(app,/type="checkbox" data-attendance-status/);
 assert.match(app,/data-mark-absent/);
 assert.match(app,/dataset\.draft=row\.dataset\.status==='absent'\?'':'absent'/);
-assert.match(app,/students\.flatMap\(st=>\{const card=cards\.find\(x=>x\.dataset\.attendanceStudent===st\.id\);if\(!card\?\.dataset\.draft\)return\[\];/);
+assert.match(app,/students\.flatMap\(st=>\{const card=cards\.find\(x=>x\.dataset\.attendanceStudent===st\.id\);const old=attendanceForDate\(st\.id,attendanceDate,f,schedule\.id\);const nextStatus=card\?\.dataset\.draft\|\|\(!old\?'present':''\);if\(!nextStatus\)return\[\];if\(old&&old\.data\.status===nextStatus\)return\[\];/);
 assert.match(app,/Horario de cursada/);
 assert.match(app,/sessionRoster/);
 assert.match(app,/saveRecords\(changes\)/);

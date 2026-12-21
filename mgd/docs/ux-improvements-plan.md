@@ -167,3 +167,40 @@ el contexto recordado vive en `localStorage`, nunca en red.
 Método: igual que la fase 1 — un test `mgd/tests/ux-*.test.js` por cambio
 (rojo → verde), suite completa desde la raíz del repo, sin tocar `Code.gs`.
 
+## Fase 3 — Captura sin fricción (P0, 2026-12-21)
+
+Origen: investigación web (NNGroup: carga cognitiva, divulgación progresiva,
+formularios; informe británico *Making data work* sobre carga administrativa
+docente). Principio: **capturar en el momento, con el mínimo dato útil, y
+completar después solo si hace falta.** Apoyo para organizarse, no agobio por
+completar. Restricción intacta: cero red nueva por timer; todo local/front.
+
+- **P0-1 · Asistencia por excepción.** Sin registro previo, el estudiante
+  aparece Presente ("Presente · por defecto"); el docente toca solo Ausente.
+  Resumen vivo `#attendance-summary` ("N estudiantes · X ausente(s) · Y
+  presente(s) por defecto"). Toggle "Solo ausencias". Al guardar la sesión se
+  preparan también los presentes sin registro; los ya Presentes guardados no
+  se reenvían. Helpers puros: `attendanceEffectiveStatus`,
+  `attendanceIsException`, `attendanceSummaryText`.
+  Test: `mgd/tests/ux-p0-attendance-defaults.test.js`.
+- **P0-2 · Captura rápida contextual.** Tira `#quick-capture` junto a la barra
+  de clase con Asistencia / Tema de hoy / Observación rápida / Cargar nota,
+  según haya contexto de clase elegido; navega a la pestaña existente (fecha
+  y contexto ya preseleccionados por cada vista). Helper puro
+  `quickCaptureItems`. Test: `mgd/tests/ux-p0-quick-capture.test.js`.
+- **P0-3 · Observaciones con chips + divulgación progresiva.** El formulario
+  de observación ofrece atajos (`OBSERVATION_CHIPS`: Participa en clase, Buen
+  progreso, Necesita apoyo, Entrega incompleta, Revisado) que insertan el
+  código en el texto sin duplicar; título y estudiante (opcionales) quedan
+  bajo "Más opciones". Test: `mgd/tests/ux-p0-observation-chips.test.js`.
+- **P0-4 · Solo pendientes en notas.** Toggle `#grades-only-pending` +
+  helper `gradeIsPendingStatus`; se combina con el filtro de estado existente.
+  Test: `mgd/tests/ux-p0-attendance-defaults.test.js`.
+
+Actualizados por el nuevo contrato de guardado: `ui-regression.test.js`,
+`context-autopick.test.js`, `crud-recovery.test.js`.
+
+Fuera de alcance (fase siguiente): ficha única del estudiante, reutilización
+de tema/actividad anterior, alertas locales del tipo "para mirar" y tarjetas
+móviles en reemplazo de tablas densas.
+
