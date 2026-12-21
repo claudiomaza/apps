@@ -305,3 +305,19 @@ descargaron/miraron las capturas:
 Nota de método: las capturas de Lightpanda no reflejan layout (sin CSS
 aplicado en la imagen); para verificar UI usar Moli y **mirar** la imagen.
 
+## Fase 3 (sexta) — P5: el vertical vuelve como estaba (2026-12-21)
+
+Claudio: "el menu vertical esta bien como estaba y el horizontal esta bien
+como esta ahora. Ahora se rompio el vertical." Causa: las reglas de solapas
+de P3/P4 quedaron atadas solo al ancho (`@media min-width:851px`) sobre
+`.desktop-tabs`, que también lleva la barra vertical; en vertical los grupos
+`<details>` se disolvían en píldoras.
+
+- **P5 · Solapas solo en horizontal.** Toda regla `.desktop-tabs` queda
+  gateada por orientación: `body[data-mobile-nav="horizontal"]` conserva las
+  solapas agrupadas y el strip que envuelve (P4, aprobado por Claudio);
+  `body[data-mobile-nav="vertical"]` restaura explícitamente el layout
+  original (nav en bloque, grupos en bloque con summary visible, links
+  simples de ancho completo). Clave de caché `20261221-p5vertical`.
+  Test: `mgd/tests/ux-p5-vertical-restored.test.js`.
+
