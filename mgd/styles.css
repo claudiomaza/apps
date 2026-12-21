@@ -359,3 +359,9 @@ body.theme-dark .toast[data-state=error]{background:#8f3028!important;color:#fff
 @keyframes skeleton-shimmer{to{background-position:-200% 0}}
 .app-loading-skeletons{display:grid;gap:.6rem;width:min(420px,80vw);margin-top:1rem}
 @media (prefers-reduced-motion: reduce){.skeleton{animation:none;background:var(--mint)}}
+
+.today-panel{margin:.8rem 0}
+.today-list{display:grid;gap:.5rem}
+.today-item{display:flex;justify-content:space-between;align-items:center;gap:.6rem;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:.7rem .9rem;cursor:pointer;font:inherit;color:inherit;min-height:44px}
+.today-item.urgent{border-color:var(--orange)}
+.today-empty{color:var(--muted);margin:.4rem 0}
