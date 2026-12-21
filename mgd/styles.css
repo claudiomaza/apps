@@ -539,3 +539,12 @@ body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap
 @media(max-width:480px){/* P14 phone fit */
  .mobile-nav-group-tab{font-size:.72rem;padding-inline:8px}
 }
+
+
+/* P15 · QA teléfono 6ª pasada (390x844): P14 no alcanzó; "Estudiantes"
+   seguía al borde. En <=480px: fuente aún menor, padding mínimo y sin
+   ícono en las solapas (manda la etiqueta completa). Sin ellipsis. */
+@media(max-width:480px){/* P15 phone fit2 */
+ .mobile-nav-group-tab{font-size:.68rem;padding-inline:6px}
+ .mobile-nav-group-tab .nav-icon{display:none}
+}

@@ -442,3 +442,10 @@ solapa "Estudiantes" desbordaba el borde derecho. Ajuste fino solo
 solapas, para que la etiqueta completa entre en su píldora. Sin ellipsis.
 Clave `20261221-p14fit`. Test: `mgd/tests/ux-p14-phone-fit.test.js`.
 
+## Fase 3 (decimosexta) — P15: teléfono <=480px, solapas sin ícono (2026-12-21)
+
+Sexta pasada del QA en teléfono: P14 no alcanzó — "Estudiantes" seguía
+tocando el borde a 390px. En `<=480px`: fuente `.68rem`, padding lateral
+`6px` y **sin ícono** en las solapas (la etiqueta completa manda). Sin
+ellipsis. Clave `20261221-p15fit`. Test: `mgd/tests/ux-p15-phone-fit2.test.js`.
+
