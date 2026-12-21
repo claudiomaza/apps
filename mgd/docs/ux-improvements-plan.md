@@ -466,3 +466,17 @@ puntero grueso. Cero red/timers nuevos (cuota intacta). Clave
 `20261221-p16teacher`. Test: `mgd/tests/ux-p16-teacher-flow.test.js`.
 Feedback completo: `scratch/teacher-eval/feedback-docente-55.md` (sandbox).
 
+## Fase 3 (decimosexta) — P17: ¿Qué clase tenés hoy? + hoja completa (2026-12-21)
+
+Sigue el feedback docente 55 (P16 dejó notas sin muro y lenguaje humano).
+P1 entrada: tarjetas grandes "¿Qué clase tenés hoy?" (`todayClassCards` pura +
+`applyClassContext`, un solo camino de contexto que reutiliza
+`rememberContext`/`render`); la captura rápida pasa a botones grandes y deja
+de esconderse sin contexto completo. P2 formularios: `#record-dialog` a
+pantalla completa <=850px con estado inline "Guardado en tu teléfono" siempre
+visible (`updateRecordDraftStatus`), sin perder lo escrito al tocar afuera.
+Confirmación permanente tras guardar (`markViewSaved` + notas "✓ … guardada en
+tu teléfono (falta enviar)"). Revisión de envío con lenguaje humano
+("Revisá antes de enviar" / "Enviar seleccionados"). Cero red/timers nuevos.
+Clave `20261221-p17today`. Test: `mgd/tests/ux-p17-today-class.test.js`.
+

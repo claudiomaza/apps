@@ -14,7 +14,7 @@ const start=app.indexOf('function quickCaptureItems(');
 assert(start>=0,'quickCaptureItems helper exists');
 const end=app.indexOf('\nfunction ',start+10);
 const ctx={};vm.runInNewContext(app.slice(start,end>0?end:undefined)+';globalThis.f=quickCaptureItems;',ctx);
-assert.equal(ctx.f(false).length,0,'no context -> no quick actions');
+assert.equal(ctx.f(false).map(x=>x.tab).join(','),'attendance,topic,observations,grades','P17: quick actions shown even before choosing the class (no intimidation gate)');
 assert.equal(ctx.f(true).map(x=>x.tab).join(','),'attendance,topic,observations,grades');
 assert.equal(ctx.f(true)[0].label,'Asistencia');
 // Wired to the existing tab navigation (context + date already preselected by the views).

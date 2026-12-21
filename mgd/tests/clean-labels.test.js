@@ -7,5 +7,5 @@ assert.match(html,/<details id="sidebar-group-daily" class="sidebar-group"><summ
 assert.match(html,/<details id="sidebar-group-mine" class="sidebar-group"><summary><svg class="nav-icon"[^>]*aria-hidden="true"[\s\S]*?👥 Estudiantes[\s\S]*?data-tab="students"/,'students are grouped separately as My group');
 assert.doesNotMatch(html.slice(html.indexOf('id="view-summary"'),html.indexOf('id="view-statistics"')),/id="home-actions"|class="home-action"/,'home does not duplicate task navigation');
 assert.match(html,/Ingresá para ver tus clases y preparar cambios\./,'login guidance is concise');
-assert.match(html,/Nada se envía al editar\./,'sync safety remains visible');
+assert.match(html,/Nada se envía hasta que toques Enviar\./,'sync safety remains visible');
 console.log('Clean reference labels and concise helper copy PASS');
