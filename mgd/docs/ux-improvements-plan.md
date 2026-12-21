@@ -490,3 +490,15 @@ tamaño de texto local (`#text-scale`: Normal/Grande/Muy grande →
 `mgd-text-scale:<user>`, solo `localStorage`, cero red). Clave
 `20261221-p18big`. Test: `mgd/tests/ux-p18-a11y-big.test.js`.
 
+## P19: ajuste final de la revisión completa (2026-12-21)
+
+Recorrido gobernado 390px (admin, datos demo2) mirando Hoy/Asistencia/Tema/
+Observaciones/Notas. Ajustes: el resumen de asistencia ya no muestra ceros con
+roster vacío ("Todavía no hay estudiantes en esta clase"), espaciador tras las
+barras primarias para que nada quede tapado, texto largo que envuelve dentro
+de las tarjetas móviles, buscador único simple en móvil, eyebrows de tarea
+(ASISTENCIA / TEMA DE HOY / OBSERVACIONES / NOTAS) y "Exportar libro de tema"
+fuera de la pantalla de clase en el teléfono. Clave `20261221-p19final`.
+Test: `mgd/tests/ux-p19-final-adjust.test.js`. Informe:
+`scratch/rev/revision-completa-20261221.md` (sandbox).
+

@@ -16,7 +16,7 @@ assert.match(app,/await saveRecords\(changes\);render\(\);return;/,'multiple sch
 assert.match(app,/observer.observe\(body/,'table controls track dynamic rows');
 assert.match(app,/if\(table\.refreshTableTools\)\{table\.refreshTableTools\(\);return;\}/,'table tools re-render without duplicating controls');assert.match(app,/const observer=new MutationObserver\(\(\)=>\{const rows=\[\.\.\.body\.querySelectorAll/,'table observer tracks source-row additions/removals, not own reorderings');assert.match(app,/desired\.some\(\(row,i\)=>row!==visible\[i\]\)/,'sorting only moves visible rows and preserves the selected search');assert.match(app,/if\(rows\.length===sourceRows\.length&&rows\.every\(r=>sourceSet\.has\(r\)\)\)return/,'moving sorted rows never resets search or sort source state');
 
-assert.match(app,/Buscar en esta tabla<input type="search"/,'table search has a visible label');
+assert.match(app,/Buscar…<input type="search"/,'table search has a visible label');
 assert.match(app,/header\.dataset\.tableSortable/,'whole header cell is sortable');assert.match(app,/header\.setAttribute\('aria-sort'/,'header exposes the active sort order');assert.match(app,/header\.addEventListener\('click',sort\)/,'clicking the header sorts its column');assert.match(app,/header\.addEventListener\('keydown'/,'header sorting is keyboard accessible');assert.doesNotMatch(app,/table-sort-controls|tableSortDirection/,'separate arrow controls are removed');
 assert.doesNotMatch(html,/id="(?:attendance|grades|observations)-search"|id="filter-student"/,'each data table uses one shared search input');
 assert.match(app,/function normalizeScheduleSlots\(/,'multi-session schedule validator is missing');
