@@ -447,3 +447,16 @@ body.theme-dark .toast[data-state=error]{background:#8f3028!important;color:#fff
  body[data-mobile-nav="vertical"] .desktop-tabs .sidebar-link{display:flex;border:0;border-radius:10px;background:transparent;padding:.55rem .7rem;min-height:44px}
  body[data-mobile-nav="vertical"] .sidebar-nav .sidebar-group[open]>.sidebar-link{display:flex}
 }
+
+
+/* P6 · Claudio: el horizontal, como el vertical — grupos con rótulo (Hoy / Clase /
+   Estudiantes / Informes / Administración) y sus destinos debajo, envolviendo.
+   En móvil los grupos se apilan con el mismo rótulo. El vertical no se toca. */
+.mobile-primary-nav{flex-wrap:wrap;overflow-x:visible}
+.mobile-nav-group{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .45rem;width:100%}
+.mobile-nav-group-label{font-weight:800;font-size:.72rem;letter-spacing:.02em;color:var(--green);text-transform:uppercase;margin-right:.15rem;white-space:nowrap}
+@media(min-width:851px){
+ body[data-mobile-nav="horizontal"] .mobile-primary-nav{flex-wrap:wrap;overflow-x:visible;align-items:flex-start}
+ body[data-mobile-nav="horizontal"] .mobile-nav-group{width:auto}
+ body[data-mobile-nav="horizontal"] .mobile-nav-group .mobile-nav-item{flex:0 1 auto}
+}

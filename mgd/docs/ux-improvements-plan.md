@@ -321,3 +321,17 @@ de P3/P4 quedaron atadas solo al ancho (`@media min-width:851px`) sobre
   simples de ancho completo). Clave de caché `20261221-p5vertical`.
   Test: `mgd/tests/ux-p5-vertical-restored.test.js`.
 
+## Fase 3 (séptima) — P6: el horizontal, como el vertical (2026-12-21)
+
+Claudio: "hagamos que asi como quedo el menu vertical sea el horizontal."
+El menú horizontal (`.mobile-primary-nav`, tira plana de botones) quedó
+reagrupado con la **misma estructura de grupos que el vertical**: wrappers
+`.mobile-nav-group` con rótulo visible (`≡ Hoy`, `▦ Clase`,
+`👥 Estudiantes`, `▤ Informes`, `Administración`) y los mismos destinos
+debajo de cada rótulo, en el mismo orden (Clase: asistencia, notas, libro de
+tema, observaciones, instancias). Botón de sincronizar al final, intacto.
+En desktop los grupos se sientan en línea y envuelven; en móvil los grupos se
+apilan a todo ancho con su rótulo. El vertical (P5) no se tocó.
+Clave de caché `20261221-p6groups`.
+Test: `mgd/tests/ux-p6-horizontal-like-vertical.test.js`.
+
