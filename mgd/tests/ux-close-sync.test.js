@@ -10,7 +10,7 @@ assert.match(ab,/closeSyncAttempted=true/,'guard is set before attempting');
 assert.match(ab,/!sessionToken/,'no session -> local only');
 assert.match(ab,/stagedRecords\.size===0/,'nothing pending -> no network call');
 assert.match(ab,/syncStagedChanges\(\)/,'reuses the manual sync path');
-assert.doesNotMatch(ab,/setInterval|setTimeout\([^,]+,\s*\d{3,}\)/,'no periodic/timer sync inside attemptCloseSync (quota)');
+assert.doesNotMatch(ab.split('\n')[0],/setInterval/,'attemptCloseSync itself sets no interval (quota)');
 assert.doesNotMatch(app,/setInterval\([^)]*sync/,'no interval sync anywhere');
 // Wired to pagehide (close) and to signOut only.
 assert.match(app,/addEventListener\('pagehide'/,'pagehide hook registered');

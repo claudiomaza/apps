@@ -339,3 +339,18 @@ body.theme-dark .toast[data-state=error]{background:#8f3028!important;color:#fff
 @media(max-width:850px){.sidebar-sync-action{margin-inline:8px;width:calc(100% - 16px)}.account-menu>summary{grid-template-columns:38px minmax(0,1fr) 0;justify-content:start}.account-trigger-copy,.account-menu>summary>.nav-chevron{display:grid}.account-menu>summary .nav-chevron{display:none}.account-trigger-copy strong{max-width:145px;font-size:.68rem}.account-trigger-copy small{font-size:.62rem}.account-popover{right:0}.mobile-primary-nav .mobile-nav-item{padding-inline:9px}.mobile-primary-nav{gap:6px}}
 .toast-action{background:transparent;border:1px solid currentColor;border-radius:999px;color:inherit;cursor:pointer;font:inherit;font-weight:700;padding:.15rem .6rem;white-space:nowrap}
 .grade-help-text{display:block;color:var(--muted,#666);font-size:.82rem;margin-top:.25rem}
+
+.student-search{padding:.4rem 1rem .6rem;position:relative}
+.student-search input{width:100%;box-sizing:border-box}
+#student-search-results{position:absolute;left:1rem;right:1rem;top:100%;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:320px;overflow:auto}
+.student-search-result{display:block;width:100%;text-align:left;background:transparent;border:0;padding:.6rem .8rem;cursor:pointer;font:inherit;color:inherit}
+.student-search-result:hover{background:var(--mint)}
+.student-search-empty{padding:.6rem .8rem;margin:0;color:var(--muted)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.empty-state{display:flex;flex-direction:column;gap:.5rem;align-items:flex-start;padding:.8rem 0}
+.sync-pill{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:.3rem .7rem;cursor:pointer;font:inherit}
+.sync-pill-dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--green)}
+.sync-pill[data-sync-state="pending"] .sync-pill-dot{background:var(--orange)}
+.sync-pill[data-sync-state="conflict"] .sync-pill-dot{background:#c0392b}
+.sync-pill[data-sync-state="offline"] .sync-pill-dot{background:var(--muted)}
+#sync-pill-count{background:var(--orange);color:#fff;border-radius:999px;padding:0 .45rem;font-size:.8rem}
