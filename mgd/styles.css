@@ -365,3 +365,15 @@ body.theme-dark .toast[data-state=error]{background:#8f3028!important;color:#fff
 .today-item{display:flex;justify-content:space-between;align-items:center;gap:.6rem;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:.7rem .9rem;cursor:pointer;font:inherit;color:inherit;min-height:44px}
 .today-item.urgent{border-color:var(--orange)}
 .today-empty{color:var(--muted);margin:.4rem 0}
+
+.class-context-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.5rem max(16px,calc((100% - 1200px)/2));border-bottom:1px solid var(--line);background:var(--card)}
+.class-context-bar[hidden]{display:none}
+.context-bar-label{font-weight:700}
+.context-bar-items{display:flex;flex-wrap:wrap;gap:.4rem}
+.context-bar-item{background:transparent;border:1px solid var(--line);border-radius:var(--radius-pill);padding:.35rem .8rem;cursor:pointer;font:inherit;color:inherit}
+.context-bar-item.urgent{border-color:var(--orange)}
+@media (pointer: coarse){
+  button, .sidebar-link, .quiet-button, .primary-button, .sync-pill, .today-item, .context-bar-item, .student-search-result{min-height:44px}
+  .sidebar-link{padding-top:.7rem;padding-bottom:.7rem}
+  select, input[type="text"], input[type="search"], input[type="date"]{min-height:44px}
+}
