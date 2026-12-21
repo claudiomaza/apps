@@ -378,3 +378,18 @@ Fix: `.account-menu:not([open]) .account-popover{display:none}` (misma
 técnica que `.class-context-picker`). Clave `20261221-p9popover`.
 Test: `mgd/tests/ux-p9-phone-popover.test.js`.
 
+## Fase 3 (undécima) — P10: teléfono, sin ítem flotante ni fila huérfana (2026-12-21)
+
+Con P9 aplicado, las capturas Moli 390x844 ya mostraban el menú limpio
+(solapas Hoy/Clase/Estudiantes/Informes/Administración + panel del grupo),
+pero con dos defectos visibles: (1) el último ítem de cada panel
+("Instancias y pesos", "Papelera") quedaba empujado a la derecha por la
+regla vieja `.mobile-nav-item:last-child{margin-left:auto}` (era para
+Sincronizar en la tira plana pre-P7); (2) "Sincronizar" ocupaba una fila
+huérfana a la derecha.
+Fix, solo `@media(max-width:850px)`: solapas en una sola fila deslizable
+(sin wrap, sin scrollbar visible); panel en flujo (`flex:1 1 auto`) sin el
+empuje del `:last-child`; Sincronizar al final de la misma fila de flujo.
+Desktop horizontal y vertical (P5) intactos. Clave `20261221-p10phone`.
+Test: `mgd/tests/ux-p10-phone-nav.test.js`.
+

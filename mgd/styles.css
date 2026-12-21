@@ -478,3 +478,18 @@ body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap
    menú cerrado porque su ocultamiento dependía del UA (<details>). Misma
    técnica que .class-context-picker: oculto explícito salvo [open]. */
 .account-menu:not([open]) .account-popover{display:none}
+
+
+/* P10 · QA teléfono (Moli 390x844): el :last-child{margin-left:auto} viejo
+   (para Sincronizar en la tira plana) empujaba el último ítem de cada panel
+   a la derecha y dejaba a Sincronizar en una fila huérfana. En teléfono:
+   solapas en una sola fila deslizable; panel y Sincronizar en el mismo
+   flujo. Desktop y vertical no se tocan. */
+@media(max-width:850px){/* P10 phone nav */
+ .mobile-nav-group-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .mobile-nav-group-tabs::-webkit-scrollbar{display:none}
+ .mobile-nav-group-tab{flex:0 0 auto}
+ .mobile-nav-panel{flex:1 1 auto;width:auto;align-content:flex-start}
+ .mobile-nav-panel .mobile-nav-item:last-child{margin-left:0}
+ .mobile-primary-nav .sync-nav-item{margin-left:auto;align-self:flex-start}
+}
