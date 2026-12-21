@@ -398,3 +398,10 @@ body.theme-dark .toast[data-state=error]{background:#8f3028!important;color:#fff
 .student-profile-list{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.35rem}
 .student-profile-list li{display:flex;flex-wrap:wrap;gap:.4rem;align-items:baseline}
 .student-profile-list small{color:var(--muted)}
+
+/* P2: one primary action reachable by thumb on small screens (reused button, sticky bar; inline on desktop) */
+.primary-action-bar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + .5rem);z-index:30;display:flex;justify-content:flex-end;margin:.6rem 0 .2rem}
+.primary-action-bar .primary-button{min-width:12rem;min-height:48px}
+@media(min-width:851px){.primary-action-bar{display:block;position:static}}
+/* P2: stacked cards for roster-style tables on narrow screens (CSS only, same DOM) */
+@media(max-width:760px){.table-cards{border-collapse:separate;border-spacing:0}.table-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.table-cards,.table-cards tbody,.table-cards tr,.table-cards td{display:block;width:100%}.table-cards tbody tr{display:block;border:1px solid var(--line);border-radius:var(--radius-md,12px);background:var(--card);padding:.55rem .7rem;margin:.45rem 0}.table-cards td{border:0;padding:.18rem 0}.table-cards td:empty{display:none}}

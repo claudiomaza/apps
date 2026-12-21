@@ -223,3 +223,26 @@ móviles en reemplazo de tablas densas.
 Restricción intacta: cero red nueva, cero `setInterval` de sync; todo sobre
 los datos ya cargados en el navegador.
 
+## Fase 3 (ter) — P2: pulido visual y una sola acción primaria (2026-12-21)
+
+- **P2-1 · Acción primaria al pulgar.** El botón primario ya existente de
+  Asistencia ("Guardar asistencia") y de Notas ("Preparar notas del grupo")
+  se mueve (no se duplica) a una barra sticky `.primary-action-bar` al final
+  de su vista: fija abajo en pantallas chicas con `env(safe-area-inset-bottom)`,
+  bloque común en escritorio. Una sola primaria por vista, sin ids duplicados.
+  Test: `mgd/tests/ux-p2-primary-action.test.js`.
+- **P2-2 · Tablas como tarjetas en pantallas chicas.** Clase opt-in
+  `.table-cards` (estudiantes, libro de tema, asistencia): ≤760px las filas
+  se apilan como tarjetas y el `<thead>` queda oculto solo visualmente
+  (patrón sr-only). Solo CSS, mismo DOM.
+  Test: `mgd/tests/ux-p2-table-cards.test.js`.
+- **P2-3 · Una sola entrada de sincronización, calma.** La píldora superior
+  `#sync-pill` deja de ser decorativa: es la misma acción que la navegación
+  móvil/sidebar (click → `#sync-nav-button`). Helper puro `syncActionLabel`
+  (`Sincronizar` / `Revisar y sincronizar · N` / `Revisar conflictos`) como
+  única fuente de etiqueta para botón central, píldora y navegación.
+  Test: `mgd/tests/ux-p2-sync-affordance.test.js`.
+
+Restricción intacta: cero red nueva, cero `setInterval` de sync; sin tocar
+`Code.gs`. La píldora conserva su estado por color/dot y contador.
+
