@@ -276,3 +276,32 @@ Sin tocar `Code.gs`, cero red nueva. Contratos viejos ajustados sin debilitar:
 `trama-workflow` (glifo en vez de monograma, nombre completo intacto) y los
 slices de `navigation-*` (buscan `sidebar-nav` en vez del tag exacto).
 
+## Fase 3 (quinta) — P4: corrección vista con navegador real (2026-12-21)
+
+Claudio reportó que en desktop no se reflejaba nada y que la tarjeta de carga
+se seguía viendo mal. La primera verificación (Lightpanda) mostraba la página
+**sin estilos** (Lightpanda no aplica nuestro CSS en la captura), así que el
+`status=ok` no probaba layout. Se re-verificó con **Moli** (layout real) y se
+descargaron/miraron las capturas:
+
+- El logo con glifo **sí** se veía (sidebar). El problema real: el modo de
+  navegación guardado (`vertical`/`horizontal`, selector "Orientación del
+  menú" en Mi perfil) manda. En **horizontal**, el sidebar se oculta y aparece
+  `.mobile-primary-nav` con `overflow-x:auto` — esa es la barra que se desplaza
+  de costado en desktop.
+- **P4-1 · Solapas en ambas orientaciones desktop.** ≥851px y
+  `body[data-mobile-nav="horizontal"]`: se muestran las solapas agrupadas
+  `.desktop-tabs` del sidebar (mismas píldoras que en vertical), el strip
+  `.mobile-primary-nav` envuelve (`flex-wrap`, `overflow-x:visible`) y sus
+  ítems ocupan el ancho parejo. En móvil el chip-strip conserva su scroll.
+  Test: `mgd/tests/ux-p4-desktop-tabs-real.test.js`.
+- **P4-2 · Carga.** Verificado en CSS: las reglas `.app-loading` en columna +
+  skeletons a todo ancho ya estaban al final (ganan por orden) y el
+  `animation:none` de `.skeleton` está solo bajo `prefers-reduced-motion`.
+  Se agregó contrato que lo fija. Test: `mgd/tests/ux-p4-loading-look.test.js`.
+- Versión de caché de assets actualizada a `20261221-p3tabs` (commit
+  `ef596bb`) y contratos de caché alineados sin debilitar.
+
+Nota de método: las capturas de Lightpanda no reflejan layout (sin CSS
+aplicado en la imagen); para verificar UI usar Moli y **mirar** la imagen.
+

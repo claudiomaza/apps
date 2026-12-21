@@ -424,3 +424,17 @@ body.theme-dark .toast[data-state=error]{background:#8f3028!important;color:#fff
  .desktop-tabs .sidebar-group .sidebar-link{border:1px solid var(--line);border-radius:var(--radius-pill,999px);padding:.45rem .8rem;min-height:36px;background:var(--card)}
  .toolbar-actions{flex-wrap:wrap}
 }
+
+
+/* P4 · visto con Moli (corrección): en desktop, la orientación horizontal muestra
+   las solapas agrupadas (no el chip-strip con scroll lateral). El strip móvil
+   conserva su scroll por pulgar; en escritorio envuelve. */
+@media(min-width:851px){
+ body[data-mobile-nav="horizontal"] .desktop-tabs{display:flex;flex-wrap:wrap;gap:.35rem .5rem;overflow-x:visible}
+ body[data-mobile-nav="horizontal"] .desktop-tabs .sidebar-group{display:contents}
+ body[data-mobile-nav="horizontal"] .desktop-tabs .sidebar-group>summary{display:none}
+ body[data-mobile-nav="horizontal"] .desktop-tabs .sidebar-link{border:1px solid var(--line);border-radius:var(--radius-pill,999px);padding:.45rem .8rem;min-height:36px;background:var(--card)}
+ body[data-mobile-nav="horizontal"] .app-shell{grid-template-columns:minmax(0,1fr)}
+ body[data-mobile-nav="horizontal"] .mobile-primary-nav{flex-wrap:wrap;overflow-x:visible}
+ body[data-mobile-nav="horizontal"] .mobile-primary-nav .mobile-nav-item{flex:1 1 auto;justify-content:center}
+}
