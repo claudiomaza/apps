@@ -105,3 +105,65 @@ corre si hay cambios sin sincronizar y **una** vez por cierre).
   los nuevos). El test `expected-endpoint` lee `mgd/config.js`: correr
   desde la raíz.
 - QA gobernada posterior sobre la SPA, igual que en la sesión previa.
+
+## Fase 2 — Operabilidad y UI moderna (2026-12-21, propuesta)
+
+Diagnóstico sobre `main` actual: 13 vistas (`summary…trash`), ~10 visibles
+para un docente (`data-admin-only` solo oculta admin/users/trash), 7
+selectores de contexto (`school/subject/course/division/cutoff/subgroup/
+cohort`) que se repiten por pantalla, aterrizaje en `summary` genérico, sin
+modo oscuro, radios mezclados (10–13px) y 112 botones en el HTML.
+
+Restricción intacta: todo es front/local. Cero llamadas nuevas a Apps Script;
+el contexto recordado vive en `localStorage`, nunca en red.
+
+### Operabilidad (orden de impacto)
+
+- **F1 · Inicio “Hoy” por rol.** La pantalla inicial deja de ser un resumen
+  genérico: próximos horarios de hoy, clases sin asistencia cargada, notas
+  pendientes y cambios sin sincronizar, cada uno con botón que lleva a la
+  acción. Esfuerzo M.
+- **F2 · Contexto que se recuerda solo.** Recordar escuela/materia/curso/
+  división por usuario en `localStorage`; auto-seleccionar cuando hay una
+  única opción; ocultar `cutoff/subgroup/cohort` hasta que la vista los
+  necesite (divulgación progresiva). Esfuerzo M.
+- **F3 · Navegación por tarea, no por entidad.** Grupos: Hoy · Clase
+  (asistencia, notas, libro de tema, observaciones) · Estudiantes ·
+  Informes · Administración. El docente ve 4–5 destinos, no 10. Esfuerzo M.
+- **F4 · Sesión de clase única.** Elegir clase una vez y trabajar asistencia,
+  notas y tema en ese contexto compartido (hoy cada vista re-pide contexto).
+  Esfuerzo L.
+- **F5 · Buscador global de estudiante.** Un campo único (y atajo de teclado)
+  que salta a la ficha/libreta. Esfuerzo S.
+- **F6 · Estados vacíos con acción.** Cada lista vacía explica el primer paso
+  con un botón (“Crear primera instancia”, “Cargar asistencia de hoy”).
+  Esfuerzo S.
+- **F7 · Sincronización siempre visible.** Pastilla de estado fija (header o
+  barra inferior móvil) con conteo de pendientes; hoy el centro de sync vive
+  en `summary`. Esfuerzo S.
+- **F8 · Táctil y móvil.** Áreas táctiles ≥44px y navegación inferior en
+  pantallas chicas en vez de sidebar. Esfuerzo M.
+
+### UI moderna (sobre los tokens existentes)
+
+- **U-A · Modo oscuro** con `prefers-color-scheme` + toggle manual guardado
+  localmente; hoy no existe. Esfuerzo S/M.
+- **U-B · Sistema de diseño mínimo:** una sola escala de radios (12/16px),
+  espaciado en múltiplos de 4, tarjetas con sombra sutil (ya hay `--shadow`),
+  chips de estado con texto (nunca solo color). Esfuerzo M.
+- **U-C · Carga amable:** skeletons por vista en lugar de spinners sueltos;
+  transiciones cortas respetando `prefers-reduced-motion` (ya contemplado).
+  Esfuerzo S.
+- **U-D · Accesibilidad AA:** contraste verificado de `--muted`/sidebar,
+  foco visible, `aria-current` en la navegación activa. Esfuerzo S.
+
+### Orden sugerido
+
+1. F2 + F5 + F6 + F7 (rápidos, alto impacto diario).
+2. U-A + U-B + U-C + U-D (pulido visual coherente).
+3. F1 + F3 (reordenan la experiencia).
+4. F4 + F8 (los más invasivos; requieren QA gobernada dedicada).
+
+Método: igual que la fase 1 — un test `mgd/tests/ux-*.test.js` por cambio
+(rojo → verde), suite completa desde la raíz del repo, sin tocar `Code.gs`.
+
