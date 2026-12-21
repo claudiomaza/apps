@@ -246,3 +246,33 @@ los datos ya cargados en el navegador.
 Restricción intacta: cero red nueva, cero `setInterval` de sync; sin tocar
 `Code.gs`. La píldora conserva su estado por color/dot y contador.
 
+## Fase 3 (cuarta) — P3: desktop sin scroll horizontal, logo y carga (2026-12-21)
+
+Pedido de Claudio: en desktop los botones no se ven y requieren scroll
+horizontal; mejor como solapas agrupadas como ya hace la barra vertical.
+Además: el logo "MGD" es redundante con el texto de la tarjeta de carga, y
+ese skeleton no está donde va el texto.
+
+- **P3-1 · Solapas agrupadas en desktop.** `.sidebar-nav.desktop-tabs`:
+  ≥851px los grupos del sidebar (Hoy / Clase / Estudiantes / Informes /
+  Administración / cuenta) se disuelven (`display:contents`, summaries
+  ocultos) y sus links se renderizan como píldoras-solapa con
+  `flex-wrap:wrap` y `overflow-x:visible` — nada de scroll lateral. Los
+  `.toolbar-actions` de cada vista también se envuelven. En móvil la barra
+  vertical y la navegación inferior quedan intactas.
+  Test: `mgd/tests/ux-p3-desktop-tabs.test.js`.
+- **P3-2 · Logo sin monograma redundante.** El texto "MGD" de
+  `.sidebar-mark` y `.loading-mark` se reemplaza por un glifo SVG inline
+  (cuaderno/lápiz, `aria-hidden`) junto al nombre completo ya existente
+  ("Módulo de gestión docente — Tu aula en un solo lugar"). La tarjeta de
+  carga dice "Preparando tu aula" (sin repetir la marca).
+  Test: `mgd/tests/ux-p3-logo.test.js`.
+- **P3-3 · Carga alineada con lo que viene.** `#app-loading` pasa a columna:
+  fila superior (glifo + título + estado) y, debajo a todo el ancho, los
+  skeletons que imitan la forma de la app (fila de acciones + contenido).
+  Test: `mgd/tests/ux-p3-loading-skeleton.test.js`.
+
+Sin tocar `Code.gs`, cero red nueva. Contratos viejos ajustados sin debilitar:
+`trama-workflow` (glifo en vez de monograma, nombre completo intacto) y los
+slices de `navigation-*` (buscan `sidebar-nav` en vez del tag exacto).
+

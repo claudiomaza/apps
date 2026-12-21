@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),app=fs.readFileSync(path.join(root,'app.js'),'utf8'),css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
-const sidebar=html.slice(html.indexOf('<nav class="sidebar-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="sidebar-nav"')));
+const sidebar=html.slice(html.indexOf('sidebar-nav'),html.indexOf('</nav>',html.indexOf('sidebar-nav')));
 const links=[...sidebar.matchAll(/<button\b[^>]*class="sidebar-link[^>]*data-tab="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];assert.equal(links.length,13);for(const [,tab,body]of links)assert.match(body,/class="nav-icon"[^>]*aria-hidden="true"/,`${tab} has vector icon`);
 assert([...sidebar.matchAll(/<summary>([\s\S]*?)<\/summary>/g)].every(([,x])=>x.includes('class="nav-icon"')),'each section heading has icon');
 const mobile=html.slice(html.indexOf('<nav class="mobile-bottom-nav mobile-primary-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="mobile-bottom-nav mobile-primary-nav"')));assert([...mobile.matchAll(/<button\b[^>]*data-tab="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)].every(([,tab,x])=>x.includes('class="nav-icon"')), 'each mobile destination has icon');

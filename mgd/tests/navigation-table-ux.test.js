@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),app=fs.readFileSync(path.join(root,'app.js'),'utf8'),css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
-const sidebar=html.slice(html.indexOf('<nav class="sidebar-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="sidebar-nav"'))),horizontal=html.slice(html.indexOf('<nav class="mobile-bottom-nav mobile-primary-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="mobile-bottom-nav mobile-primary-nav"')));
+const sidebar=html.slice(html.indexOf('sidebar-nav'),html.indexOf('</nav>',html.indexOf('sidebar-nav'))),horizontal=html.slice(html.indexOf('<nav class="mobile-bottom-nav mobile-primary-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="mobile-bottom-nav mobile-primary-nav"')));
 const expected=['summary','attendance','grades','assessments','topic','observations','students','statistics','libreta','admin','users','trajectory','trash'];
 for(const tab of expected){assert(sidebar.includes(`data-tab="${tab}"`),`vertical navigation includes ${tab}`);assert(horizontal.includes(`data-tab="${tab}"`),`horizontal navigation includes ${tab}`);}
 assert(sidebar.includes('id="sync-nav-button"')||sidebar.includes('id="sync-sidebar-button"'),'vertical navigation exposes synchronization');assert(horizontal.includes('id="sync-nav-button"'),'horizontal navigation exposes synchronization');assert(html.includes('id="theme-toggle"'),'theme action remains available');

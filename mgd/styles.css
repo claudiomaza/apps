@@ -405,3 +405,22 @@ body.theme-dark .toast[data-state=error]{background:#8f3028!important;color:#fff
 @media(min-width:851px){.primary-action-bar{display:block;position:static}}
 /* P2: stacked cards for roster-style tables on narrow screens (CSS only, same DOM) */
 @media(max-width:760px){.table-cards{border-collapse:separate;border-spacing:0}.table-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.table-cards,.table-cards tbody,.table-cards tr,.table-cards td{display:block;width:100%}.table-cards tbody tr{display:block;border:1px solid var(--line);border-radius:var(--radius-md,12px);background:var(--card);padding:.55rem .7rem;margin:.45rem 0}.table-cards td{border:0;padding:.18rem 0}.table-cards td:empty{display:none}}
+
+
+/* P3 · Claudio: glyph sizing for the new sidebar/loading marks */
+.sidebar-mark svg,.loading-mark svg{width:22px;height:22px;flex:none}
+.loading-mark{display:grid;place-items:center}
+/* P3 · Claudio: loading card — text on top, skeletons below at full content width */
+.app-loading{flex-direction:column;align-items:stretch}
+.app-loading-head{display:flex;align-items:center;gap:14px}
+.app-loading-copy{display:block}
+.app-loading-skeletons{width:100%;margin-top:.2rem}
+/* P3 · Claudio: en desktop, los grupos del sidebar se leen como solapas agrupadas
+   (sin scroll horizontal); los botones de cada vista se envuelven. */
+@media(min-width:851px){
+ .desktop-tabs{display:flex;flex-wrap:wrap;gap:.35rem .5rem;overflow-x:visible}
+ .desktop-tabs .sidebar-group{display:contents}
+ .desktop-tabs .sidebar-group>summary{display:none}
+ .desktop-tabs .sidebar-group .sidebar-link{border:1px solid var(--line);border-radius:var(--radius-pill,999px);padding:.45rem .8rem;min-height:36px;background:var(--card)}
+ .toolbar-actions{flex-wrap:wrap}
+}
