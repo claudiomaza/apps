@@ -12,7 +12,7 @@ const phone=css.slice(css.indexOf('@media(max-width:850px){/* P10'));
 assert.ok(phone.length>40,'phone block present');
 assert.match(phone,/\.mobile-nav-panel\{[^}]*width:100%/,'panel full width (P12)');
 assert.match(phone,/\.mobile-nav-panel \.mobile-nav-item:last-child\{margin-left:0\}/,'no floating last item (kept)');
-assert.match(phone,/\.mobile-nav-group-tab\{[^}]*flex:0 0 auto/,'tabs full labels in swipeable row (P12)');
+assert.match(phone,/\.mobile-nav-group-tab\{[^}]*flex:1 1 30%/,'tabs full labels in even rows (P13)');
 assert.match(phone,/\.mobile-nav-group-tab\{[^}]*text-overflow:clip/,'no ellipsis (P12, P11 reverted)');
 assert.match(phone,/\.mobile-primary-nav \.sync-nav-item\{[^}]*display:none/,'duplicated sync hidden on phone (P12)');
 console.log('PASS: UX P11 phone — sync shares the panel row; tabs fit in one row');

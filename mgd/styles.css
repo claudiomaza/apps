@@ -516,3 +516,17 @@ body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap
  .mobile-nav-panel{width:100%}
  .mobile-nav-panel .mobile-nav-item:last-child{margin-left:0}
 }
+
+
+/* P13 · QA teléfono 4ª pasada (390x844): nowrap y shrink no funcionaban en
+   el motor; las 5 etiquetas completas no entran en una fila a 390px.
+   Decisión: dos filas parejas y legibles (3+2, flex 1 1 30%), sin ellipsis
+   y sin scroll horizontal. Sincronizar duplicado oculto en móvil (P12).
+   Solo <=850px; desktop y vertical intactos. */
+@media(max-width:850px){/* P13 phone tabs */
+ .mobile-nav-group-tabs{display:flex;flex-wrap:wrap;gap:.35rem .45rem;width:100%}
+ .mobile-nav-group-tab{flex:1 1 30%;min-width:0;text-align:center;overflow:visible;text-overflow:clip;white-space:nowrap}
+ .mobile-primary-nav .sync-nav-item{display:none}
+ .mobile-nav-panel{width:100%}
+ .mobile-nav-panel .mobile-nav-item:last-child{margin-left:0}
+}

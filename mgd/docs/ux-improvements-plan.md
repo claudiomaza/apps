@@ -421,3 +421,16 @@ el shrink/ellipsis de P11 (`text-overflow:clip`, `flex:0 0 auto`).
 Solo ≤850px; desktop y vertical intactos. Clave `20261221-p12tabs`.
 Test: `mgd/tests/ux-p12-phone-tabs.test.js` (`ux-p11-*` realineado).
 
+## Fase 3 (decimocuarta) — P13: teléfono, dos filas parejas de solapas (2026-12-21)
+
+Cuarta pasada del QA en teléfono (Moli 390x844): P12 (fila deslizable) se
+veía igual que antes — 3+2 — porque el `nowrap` tampoco ganaba en el motor.
+Físicamente, las cinco etiquetas completas (Hoy/Clase/Estudiantes/
+Informes/Administración) no entran en una sola fila a 390px sin recorte.
+Decisión final: **dos filas parejas y legibles** (`flex:1 1 30%`, 3+2 con
+ancho compartido, texto centrado), sin ellipsis y sin scroll horizontal.
+Se mantiene de P12 ocultar el Sincronizar duplicado de la barra en móvil.
+Solo ≤850px; desktop y vertical intactos. Clave `20261221-p13tabs`.
+Test: `mgd/tests/ux-p13-phone-tabs.test.js` (`ux-p11-*`/`ux-p12-*`
+realineados a este contrato).
+

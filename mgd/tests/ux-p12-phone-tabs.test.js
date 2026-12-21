@@ -13,8 +13,8 @@ const root=path.join(__dirname,'..'),css=fs.readFileSync(path.join(root,'styles.
 // Solo <=850px. Desktop y vertical intactos.
 const phone=css.slice(css.indexOf('@media(max-width:850px){/* P10'));
 assert.ok(phone.length>40,'phone block present');
-assert.match(phone,/\.mobile-nav-group-tabs\{[^}]*flex-wrap:nowrap[^}]*overflow-x:auto/,'tabs: one swipeable row, no wrap');
-assert.match(phone,/\.mobile-nav-group-tab\{[^}]*flex:0 0 auto/,'tabs keep full labels (no shrink/ellipsis)');
+assert.match(phone,/\.mobile-nav-group-tabs\{[^}]*flex-wrap:wrap/,'tabs: two even rows (P13 supersedes swipeable)');
+assert.match(phone,/\.mobile-nav-group-tab\{[^}]*flex:1 1 30%/,'tabs full labels in even rows (P13)');
 assert.match(phone,/\.mobile-nav-group-tab\{[^}]*text-overflow:clip/,'tabs show full labels, ellipsis reverted (P11)');
 assert.match(phone,/\.mobile-primary-nav \.sync-nav-item\{[^}]*display:none/,'duplicated sync hidden on phone (panel sync remains)');
 assert.match(phone,/\.mobile-nav-panel \.mobile-nav-item:last-child\{margin-left:0\}/,'no floating last item (kept)');
