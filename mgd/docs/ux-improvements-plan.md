@@ -393,3 +393,15 @@ empuje del `:last-child`; Sincronizar al final de la misma fila de flujo.
 Desktop horizontal y vertical (P5) intactos. Clave `20261221-p10phone`.
 Test: `mgd/tests/ux-p10-phone-nav.test.js`.
 
+## Fase 3 (duodécima) — P11: teléfono, Sincronizar en la fila del panel (2026-12-21)
+
+Segunda pasada del QA en teléfono (Moli 390x844) tras P10: el ítem flotante
+desapareció, pero "Sincronizar" seguía en su propia fila a la derecha porque
+el panel con `flex:1 1 auto` ocupaba la fila entera, y las solapas partían
+en dos filas (3+2) porque el `nowrap` de P10 no ganaba contra la cascada.
+Fix (solo ≤850px): panel a ancho natural (`flex:0 1 auto`) para que
+Sincronizar comparta su fila (pegado a la derecha); solapas que encogen
+(`flex:1 1 0`, `min-width:0`, ellipsis) para entrar las cinco en una fila.
+Clave `20261221-p11row`. Test: `mgd/tests/ux-p11-phone-row.test.js`
+(`ux-p10-*` realineado a este contrato).
+

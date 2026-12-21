@@ -493,3 +493,9 @@ body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap
  .mobile-nav-panel .mobile-nav-item:last-child{margin-left:0}
  .mobile-primary-nav .sync-nav-item{margin-left:auto;align-self:flex-start}
 }
+
+@media(max-width:850px){/* P11 phone row */
+ .mobile-nav-panel{flex:0 1 auto;width:auto}
+ .mobile-nav-group-tab{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mobile-primary-nav .sync-nav-item{margin-left:auto}
+}
