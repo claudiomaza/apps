@@ -595,3 +595,10 @@ body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap
 }
 @media(max-width:760px){.table-cards td{overflow-wrap:anywhere;word-break:normal}.table-cards .wrap-cell{min-width:0;max-width:none}.table-cards .record-long-copy summary{overflow-wrap:anywhere}}
 
+/* P20 teacher grades: shortcut de clase sin contexto + contador de pendientes */
+.grade-context-shortcut{display:flex;margin:.5rem 0}
+.grade-context-shortcut[hidden]{display:none}
+.grade-context-shortcut-button{flex:1 1 auto;min-height:56px;padding:.8rem 1rem;font-size:1rem;font-weight:650;text-align:left}
+.grades-pending-count{font-weight:700}
+@media(pointer:coarse){.grade-context-shortcut-button{min-height:56px;font-size:1rem}}
+
