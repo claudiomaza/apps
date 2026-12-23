@@ -6,6 +6,6 @@ const pick=(src,a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i+1);assert(i>=0&&
 // string 'absent' quedaba como clase en vez de 'warning') y el boton
 // quedaba re-habilitable con texto 'Marcar ausente' aun con draft absent.
 const h=pick(app,"$('#attendance-list').addEventListener('click'","$('#save-attendance-session').onclick");
-assert.match(h,/row\.dataset\.draft\|\|row\.dataset\.status==='absent'\?'warning':''/,'className uses warning when draft/status absent');
+assert.match(h,/\(row\.dataset\.draft\|\|row\.dataset\.status\)==='absent'\?'warning':''/,'className uses warning when draft/status absent');
 assert.match(h,/b\.disabled=row\.dataset\.draft==='absent'\|\|row\.dataset\.status==='absent'/,'button disabled stays when draft absent');
 console.log('UX P25 attendance mark PASS');
