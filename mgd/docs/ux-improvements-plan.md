@@ -502,3 +502,6 @@ fuera de la pantalla de clase en el teléfono. Clave `20261221-p19final`.
 Test: `mgd/tests/ux-p19-final-adjust.test.js`. Informe:
 `scratch/rev/revision-completa-20261221.md` (sandbox).
 
+## P21: coercion de studentId (2026-12-22)
+
+Causa del roster vacio para el rol docente en Notas: Sheets coerciona a NUMBER los entityIds solo-digitos (el studentId es el DNI), y el cruce estricto membership.studentId (string en JSON) vs student.id (NUMBER desde la celda) dejaba el roster en cero; en el backend ademas `scopedMembership_` no devolvia los `student` al docente (203 registros vs 241 de admin). Fix: comparaciones con `String(...)` en `roster()` y `recordWithinScopes` (front) y en `scopedMembership_` (backend `Code.gs` -- requiere redespliegue del Apps Script por Claudio). Clave `20261222-p21coerce`. Test: `mgd/tests/ux-p21-id-coercion.test.js`.
