@@ -27,5 +27,5 @@ assert.match(html,/Revisá antes de enviar/, 'sync review human title');
 assert.match(html,/Enviar seleccionados/, 'sync review submit human label');
 // 6) Quota guard + fresh cache.
 assert.doesNotMatch(app,/setInterval\([^)]*sync|setInterval\([^)]*loadRemote/, 'no sync timer (quota)');
-assert.match(html,/20261223-p28name/, 'fresh cache key');
+assert.match(html,/20261223-p29getone/, 'fresh cache key');
 console.log('UX P17 today class PASS');

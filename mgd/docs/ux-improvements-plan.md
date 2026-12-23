@@ -533,3 +533,7 @@ Cierre del hueco de P24: los `Set.has()`/`new Set(studentId)` de summary.js/app.
 ## P28: studentName() con studentId numerico (2026-12-23)
 
 `studentName(id)` buscaba `x.id===id` estricto; con `studentId` NUMBER desde Sheets devolvia '—' en el resumen de Hoy (observaciones y actividad reciente). Fix: `String(x.id)===String(id)`. Test: `mgd/tests/ux-p28-student-name.test.js` (caso numerico real 41000009). Solo front.
+
+## P29: getOne(student) con id numerico (2026-12-23)
+
+`getOne(type,id)` buscaba `r.id===id` estricto para todos los tipos. Para `student`, un id NUMBER (desde un `studentId` de Sheets) no matcheaba el `student.id` string y la ficha/libreta/buscador no abrían (`openStudentProfile`/`jumpToStudent`/`openStudentGradebook`/`openStudentRecords` retornaban en silencio). Fix acotado a `type==='student'`: `String(r.id)===String(id)`; el resto de tipos sigue estricto. Test: `mgd/tests/ux-p29-getone-student.test.js`. Solo front.
