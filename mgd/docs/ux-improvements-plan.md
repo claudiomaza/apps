@@ -517,3 +517,7 @@ Mismo patron que P21/P22 en `presentAttendances`, `findAttendance`, `validGradeA
 ## P24: auditoria de coercion studentId (front + backend) (2026-12-23)
 
 Barrido completo: ya no queda ningun join estricto `.data.studentId===` sin `String()` en `app.js`, `summary.js`, `trajectory.js` ni `Code.gs` (memberships, resumen, ficha de estudiante, gradebook, trayectorias, duplicados de asistencia y `attendanceHasMembership_`). Test guard: `mgd/tests/ux-p24-coerce-audit.test.js`. Clave `20261222-p24coerce`. Backend incluido: requiere redespliegue del Apps Script.
+
+## P25: handler Marcar ausente (clase y disabled) (2026-12-23)
+
+Bug en el listener de `[data-mark-absent]`: `row.dataset.draft||row.dataset.status==='absent'` asignaba el string del draft como clase y `b.disabled=Boolean(row.dataset.draft)||...` con draft vacio tras el toggle dejaba el boton en estado incoherente (el click repetido revertia el draft antes de la captura). Fix: clase desde `(draft||status)==='absent'` y disabled solo con draft/status absent. Test: `mgd/tests/ux-p25-attendance-mark.test.js`. Clave `20261222-p25attmark`. Solo front.
