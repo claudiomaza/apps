@@ -529,3 +529,7 @@ Cierre del hueco de P24: los `Set.has()`/`new Set(studentId)` de summary.js/app.
 ## P27: banda Hoy con ids numericos (2026-12-23)
 
 `todayBandItems` agrupaba ausencias por `byStudent[studentId]` (clave de objeto: se stringifica sola, sin riesgo) pero la etiqueta buscaba `students[id]` con el id crudo (NUMBER desde Sheets) contra un mapa armado con `s.id` string -> caia al fallback numerico sin nombre. Fix: `String(...)` al agrupar/buscar/etiquetar en ausencias y notas pendientes. Test: `mgd/tests/ux-p27-today-band-coerce.test.js` (caso numerico real). Solo front.
+
+## P28: studentName() con studentId numerico (2026-12-23)
+
+`studentName(id)` buscaba `x.id===id` estricto; con `studentId` NUMBER desde Sheets devolvia '—' en el resumen de Hoy (observaciones y actividad reciente). Fix: `String(x.id)===String(id)`. Test: `mgd/tests/ux-p28-student-name.test.js` (caso numerico real 41000009). Solo front.
