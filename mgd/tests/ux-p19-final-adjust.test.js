@@ -27,5 +27,5 @@ assert.match(css,/#export-topic-xlsx\{display:none\}/, 'export hidden on phone t
 assert.match(app,/refreshAllTableTools|Buscar en esta tabla/, 'table search exists');
 assert.match(css,/\.table-tools \.table-tools-bycol\{display:none\}/, 'mobile table tools simplified (by-column hidden)');
 assert.doesNotMatch(app,/setInterval\([^)]*sync|setInterval\([^)]*loadRemote/, 'no sync timer (quota)');
-assert.match(html,/20261222-p22session/, 'fresh cache key');
+assert.match(html,/20261222-p23gradeatt/, 'fresh cache key');
 console.log('UX P19 final adjust PASS');

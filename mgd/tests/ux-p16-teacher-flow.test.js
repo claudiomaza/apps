@@ -29,5 +29,5 @@ assert.match(html,/class="admin-table table-cards"[^>]*><thead><tr><th>Fecha<\/t
 assert.match(html,/id="grade-entry-list" class="[^"]*table-cards/, 'grade entry uses cards');
 // 6) Quota guard + fresh cache.
 assert.doesNotMatch(app,/setInterval\([^)]*sync|setInterval\([^)]*loadRemote/, 'no sync timer (quota)');
-assert.match(html,/20261222-p22session/, 'fresh cache key');
+assert.match(html,/20261222-p23gradeatt/, 'fresh cache key');
 console.log('UX P16 teacher flow PASS');

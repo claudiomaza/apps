@@ -509,3 +509,7 @@ Causa del roster vacio para el rol docente en Notas: Sheets coerciona a NUMBER l
 ## P22: coercion en sessionRoster (asistencia) (2026-12-23)
 
 Mismo patron que P21 en la pantalla de asistencia: `sessionRoster()` cruzaba `membership.studentId` (string) contra `student.id` (NUMBER desde Sheets) con `ids.has(x.id)`, dejando el roster de la sesion en cero para el docente (el resumen mostraba ceros y «No hay estudiantes asignados a esta sesion»). Fix: `String(...)` en el Set y en el join de cohorte de `sessionRoster`. Clave `20261222-p22session`. Test: `mgd/tests/ux-p22-session-roster.test.js`. Sin cambios de backend.
+
+## P23: coercion en helpers de asistencia de la nota (2026-12-23)
+
+Mismo patron que P21/P22 en `presentAttendances`, `findAttendance`, `validGradeAttendance`, `eligibleGradeAttendances` y `attendanceForDate`: comparaban `studentId` NUMBER (Sheets) contra string, dejando «Sin asistencia presente» en todas las filas de Notas aunque el seed si cargo presentes. Fix: `String(...)` en esas comparaciones. Clave `20261222-p23gradeatt`. Test: `mgd/tests/ux-p23-grade-attendance.test.js`. Solo front.
