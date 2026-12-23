@@ -87,7 +87,7 @@ function constantEqual_(a,b){a=String(a);b=String(b);let d=a.length^b.length,n=M
 function dataSheet_(){const s=book_().getSheetByName(CONFIG.DATA_SHEET);if(!s)throw Error('SHEET_NOT_FOUND');const width=CONFIG.HEADERS.length;if(s.getLastRow()===0)s.getRange(1,1,1,width).setValues([CONFIG.HEADERS]);else{const h=s.getRange(1,1,1,width).getDisplayValues()[0];if(CONFIG.HEADERS.some((x,i)=>h[i]!==x))throw Error('HEADER_MISMATCH');}return s;}
 function scopeMatches_(data,scopes){return scopes.some(s=>s.schoolId===data.schoolId&&s.subjectId===data.subjectId&&s.courseId===data.courseId&&s.divisionId===data.divisionId);}
 function rowData_(r){try{return JSON.parse(r[3]);}catch(_){throw Error('INVALID_STORED_RECORD');}}
-function scopedMembership_(studentId,scopes,rows){return rows.some(r=>r[1]==='membership'&&r[5]==='ACTIVE'&&rowData_(r).studentId===studentId&&scopeMatches_(rowData_(r),scopes));}
+function scopedMembership_(studentId,scopes,rows){return rows.some(r=>r[1]==='membership'&&r[5]==='ACTIVE'&&String(rowData_(r).studentId)===String(studentId)&&scopeMatches_(rowData_(r),scopes));}
 function scopedAssessment_(assessmentId,scopes,rows){const r=rows.find(r=>r[1]==='assessment'&&String(r[2])===String(assessmentId)&&r[5]==='ACTIVE');return r&&scopeMatches_(rowData_(r),scopes)?rowData_(r):null;}
 function itemType_(x){return x.type||x.value?.type;}
 function itemId_(x){return x.id||x.value?.id;}
