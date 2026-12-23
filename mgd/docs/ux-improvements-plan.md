@@ -521,3 +521,11 @@ Barrido completo: ya no queda ningun join estricto `.data.studentId===` sin `Str
 ## P25: handler Marcar ausente (clase y disabled) (2026-12-23)
 
 Bug en el listener de `[data-mark-absent]`: `row.dataset.draft||row.dataset.status==='absent'` asignaba el string del draft como clase y `b.disabled=Boolean(row.dataset.draft)||...` con draft vacio tras el toggle dejaba el boton en estado incoherente (el click repetido revertia el draft antes de la captura). Fix: clase desde `(draft||status)==='absent'` y disabled solo con draft/status absent. Test: `mgd/tests/ux-p25-attendance-mark.test.js`. Clave `20261222-p25attmark`. Solo front.
+
+## P26: Sets de studentIds con String() (2026-12-23)
+
+Cierre del hueco de P24: los `Set.has()`/`new Set(studentId)` de summary.js/app.js no coercionaban (Sheets NUMBER vs string). Fix `String(...)` en construccion y consulta (filterRecords, statisticsBySubject, resumen por materia, renderStudents). Test: `mgd/tests/ux-p26-set-coerce.test.js`. Clave `20261223-p26sethas`. Solo front.
+
+## P27: banda Hoy con ids numericos (2026-12-23)
+
+`todayBandItems` agrupaba ausencias por `byStudent[studentId]` (clave de objeto: se stringifica sola, sin riesgo) pero la etiqueta buscaba `students[id]` con el id crudo (NUMBER desde Sheets) contra un mapa armado con `s.id` string -> caia al fallback numerico sin nombre. Fix: `String(...)` al agrupar/buscar/etiquetar en ausencias y notas pendientes. Test: `mgd/tests/ux-p27-today-band-coerce.test.js` (caso numerico real). Solo front.

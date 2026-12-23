@@ -8,5 +8,5 @@ const root=path.join(__dirname,'..'),css=fs.readFileSync(path.join(root,'styles.
 assert.match(css,/@media\(max-width:480px\)\{\/\* P15 phone fit2 \*\/[\s\S]*?\.mobile-nav-group-tab\{font-size:\.68rem;padding-inline:6px\}/,'<=480 tabs smaller');
 assert.match(css,/\.mobile-nav-group-tab \.nav-icon\{display:none\}/,'tab icon hidden on small phones');
 assert.match(css,/\.mobile-nav-group-tab\{flex:1 1 30%/,'P13 even rows kept');
-assert.match(html,/20261223-p26sethas/,'fresh cache key');
+assert.match(html,/20261223-p27band/,'fresh cache key');
 console.log('PASS: UX P15 <=480 tabs fit fully (smaller type, no icon, no ellipsis)');
