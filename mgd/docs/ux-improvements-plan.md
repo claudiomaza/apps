@@ -513,3 +513,7 @@ Mismo patron que P21 en la pantalla de asistencia: `sessionRoster()` cruzaba `me
 ## P23: coercion en helpers de asistencia de la nota (2026-12-23)
 
 Mismo patron que P21/P22 en `presentAttendances`, `findAttendance`, `validGradeAttendance`, `eligibleGradeAttendances` y `attendanceForDate`: comparaban `studentId` NUMBER (Sheets) contra string, dejando «Sin asistencia presente» en todas las filas de Notas aunque el seed si cargo presentes. Fix: `String(...)` en esas comparaciones. Clave `20261222-p23gradeatt`. Test: `mgd/tests/ux-p23-grade-attendance.test.js`. Solo front.
+
+## P24: auditoria de coercion studentId (front + backend) (2026-12-23)
+
+Barrido completo: ya no queda ningun join estricto `.data.studentId===` sin `String()` en `app.js`, `summary.js`, `trajectory.js` ni `Code.gs` (memberships, resumen, ficha de estudiante, gradebook, trayectorias, duplicados de asistencia y `attendanceHasMembership_`). Test guard: `mgd/tests/ux-p24-coerce-audit.test.js`. Clave `20261222-p24coerce`. Backend incluido: requiere redespliegue del Apps Script.

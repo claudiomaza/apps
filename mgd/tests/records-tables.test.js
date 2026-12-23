@@ -36,4 +36,4 @@ const row=(v)=>({cells:[{innerText:v}]});const ordered=context.stableSortRows([r
 assert.match(app,/function scheduleSlotsMarkup\(/,'repeatable schedule rows are missing');
 console.log('PASS: registry filters, shared search/sort across tables, and repeatable validated schedule slots are wired.');
 
-assert.match(app,/type==='membership'&&x\.data\.studentId===r\.id/,'students expose all membership contexts for filtering');assert.match(app,/dataset\.attendanceStudent===st\.id/,'attendance save follows student IDs after table sorting');assert.match(app,/SCHEDULE_OVERLAP|superpone/, 'duplicate/overlapping weekly sessions are rejected');
+assert.match(app,/type==='membership'&&String\(x\.data\.studentId\)===String\(r\.id\)/,'students expose all membership contexts for filtering');assert.match(app,/dataset\.attendanceStudent===st\.id/,'attendance save follows student IDs after table sorting');assert.match(app,/SCHEDULE_OVERLAP|superpone/, 'duplicate/overlapping weekly sessions are rejected');
