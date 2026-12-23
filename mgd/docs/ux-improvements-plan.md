@@ -505,3 +505,7 @@ Test: `mgd/tests/ux-p19-final-adjust.test.js`. Informe:
 ## P21: coercion de studentId (2026-12-22)
 
 Causa del roster vacio para el rol docente en Notas: Sheets coerciona a NUMBER los entityIds solo-digitos (el studentId es el DNI), y el cruce estricto membership.studentId (string en JSON) vs student.id (NUMBER desde la celda) dejaba el roster en cero; en el backend ademas `scopedMembership_` no devolvia los `student` al docente (203 registros vs 241 de admin). Fix: comparaciones con `String(...)` en `roster()` y `recordWithinScopes` (front) y en `scopedMembership_` (backend `Code.gs` -- requiere redespliegue del Apps Script por Claudio). Clave `20261222-p21coerce`. Test: `mgd/tests/ux-p21-id-coercion.test.js`.
+
+## P22: coercion en sessionRoster (asistencia) (2026-12-23)
+
+Mismo patron que P21 en la pantalla de asistencia: `sessionRoster()` cruzaba `membership.studentId` (string) contra `student.id` (NUMBER desde Sheets) con `ids.has(x.id)`, dejando el roster de la sesion en cero para el docente (el resumen mostraba ceros y «No hay estudiantes asignados a esta sesion»). Fix: `String(...)` en el Set y en el join de cohorte de `sessionRoster`. Clave `20261222-p22session`. Test: `mgd/tests/ux-p22-session-roster.test.js`. Sin cambios de backend.
