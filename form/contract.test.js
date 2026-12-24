@@ -8,8 +8,8 @@ const crypto=await readFile(new URL('./crypto.js',import.meta.url),'utf8');
 const link=await readFile(new URL('./link.js',import.meta.url),'utf8');
 test('standalone /apps/form route reuses secure Broker intake and fails closed until key pin',()=>{
  assert.match(html,/<form id="intake-form" hidden/);
- assert.match(html,/src="intake.js"/);
- assert.match(html,/href="base\.css"/);assert.match(html,/href="\/apps\/"/);
+ assert.match(html,/src="intake.js\?v=[^"]+"/);
+ assert.match(html,/href="base\.css\?v=[^"]*"/);assert.match(html,/href="\/apps\/"/);
  assert.match(js,/const KEY_ID = '[a-f0-9]{32}';\s*const PUBLIC_KEY_SPKI = '[A-Za-z0-9_-]+';/);
  assert.match(js,/importPinnedKey/);assert.match(crypto,/AES-GCM/);assert.match(link,/trycloudflare/);assert.ok(css.includes('.intake-card'));
  assert.match(js,/history\.replaceState\(null, '', location\.pathname\)/);

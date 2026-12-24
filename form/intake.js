@@ -1,5 +1,5 @@
-import {importPinnedKey, encryptPayload} from './crypto.js';
-import {parseFragment} from './link.js';
+import {importPinnedKey, encryptPayload} from './crypto.js?v=20261218b';
+import {parseFragment} from './link.js?v=20261218b';
 
 // Pin only after provisioning and reviewing the matching private key on VM1.
 const KEY_ID = '76f3c6fb72755361c3654d0a7de66a19';
@@ -34,7 +34,7 @@ async function init() {
     const wrap=document.createElement('div'); wrap.className='intake-field';
     const label=document.createElement('label'); const input=document.createElement('input'); const id=`field-${field.name}`;
     label.htmlFor=id; label.textContent=field.label||field.name;
-    input.id=id; input.name=field.name; input.required=true; input.autocomplete='off'; input.maxLength=2048; input.type=field.type==='secret'?'password':'text'; const show=document.createElement('label'); show.className='intake-show'; const sbox=document.createElement('input'); sbox.type='checkbox'; sbox.setAttribute('aria-label','Mostrar '+id); const stx=document.createTextNode('Mostrar'); show.append(sbox,stx); sbox.addEventListener('change',()=>{input.type=sbox.checked?'text':(field.type==='secret'?'password':'text');}); wrap.append(show); 
+    input.id=id; input.name=field.name; input.required=true; input.autocomplete='off'; input.maxLength=2048; input.type=field.type==='secret'?'password':'text'; const eyeBtn=document.createElement('button'); eyeBtn.type='button'; eyeBtn.className='intake-eye'; eyeBtn.textContent='👁'; eyeBtn.setAttribute('aria-label','Mostrar u ocultar '+id); eyeBtn.addEventListener('click',()=>{const showNow=input.type==='password'; input.type=showNow?'text':(field.type==='secret'?'password':'text'); eyeBtn.textContent=showNow?'🙈':'👁'; eyeBtn.setAttribute('aria-pressed', String(showNow));}); wrap.append(eyeBtn);  
     wrap.append(label,input); fieldsRoot.append(wrap);
   }
   form.hidden=false;
@@ -56,11 +56,24 @@ async function init() {
     try {
       const envelope=await encryptPayload(publicKey,KEY_ID,submission,code,values);
       const response=await fetch(intake.endpoint,{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify(envelope)});
-      if(!response.ok) throw new Error(response.status===409?'Ese alias ya existe. Elegí otro alias; no se sobrescribió ninguna credencial.':'El Broker rechazó la carga. El enlace pudo vencer o agotarse; solicitá otro desde el panel privado.');
-      form.reset(); form.hidden=true; setState('Credencial guardada. Esto no autoriza accesos ni inicia sesión. Cerrá esta pestaña.','success');
+      if(!response.ok){
+        let detail=null; try{detail=await response.json();}catch(_){}
+        const reason=detail&&detail.reason; const left=(detail&&typeof detail.attempts_left==='number')?detail.attempts_left:null;
+        const msgs={
+          alias_exists:'Ese alias ya existe. Elegí otro alias y reenviá; podés seguir usando este mismo enlace. No se sobrescribió ninguna credencial.'+leftMsg(left),
+          code_or_scope_mismatch:'Código incorrecto o datos que no coinciden con lo autorizado. Revisá el código de 3 letras y los campos.'+leftMsg(left),
+          invalid_upload:'La carga no llegó bien formada. Revisá los datos e intentá de nuevo.'+leftMsg(left),
+          attempts_exhausted:'Se agotaron los intentos de este enlace. Pedí uno nuevo desde el panel privado del Broker.',
+          expired:'Este enlace venció o ya no está activo. Pedí uno nuevo desde el panel privado del Broker.',
+          save_failed:'El Broker no pudo guardar la credencial. Intentá de nuevo o pedí un enlace nuevo.'};
+        const msg=msgs[reason]||'El Broker rechazó la carga (HTTP '+response.status+'). Si persiste, pedí un enlace nuevo desde el panel privado.';
+        const err=new Error(msg); err.status=response.status; err.reason=reason||null; err.attemptsLeft=left; throw err;
+      }
+      form.reset(); form.hidden=true; setState('Credencial guardada en el Broker. Esto no autoriza accesos ni inicia sesión. El enlace ya no acepta más cargas: cerrá esta pestaña.','success');
     } catch(error) {
-      setState(error instanceof TypeError?'No se pudo conectar con el receiver. No reenvíes los valores; revisá la conexión y pedí un enlace nuevo si hace falta.':error.message,'error'); submit.disabled=false;
+      setState(error.reason?error.message:(error instanceof TypeError?'No se pudo conectar con el receiver. No reenvíes los valores; revisá la conexión y pedí un enlace nuevo si hace falta.':error.message),'error'); submit.disabled=false;
     }
   });
 }
+function leftMsg(left){return (typeof left==='number')?' Te quedan '+left+' intento'+(left===1?'':'s')+'.':'';}
 init().catch(error=>setState(error.message||'No se pudo validar el enlace. No ingreses credenciales.','error'));
