@@ -1,8 +1,9 @@
 # Plan de migración MGD: Apps Script/Sheets → Cloudflare (Worker + D1)
 
-> Estado: **solo plan**. No implementado. El camino activo es el escudo
-> [`../proxy-antibot/`](../proxy-antibot/) (Worker sin DB delante del
-> `/exec` de Apps Script). Este documento deja el diseño de la migración
+> Estado: **solo plan**. No implementado. El escudo proxy (Worker sin DB delante del `/exec`) fue
+> implementado en repo, no deployado, y **retirado el 2026-12-25** por
+> decisión de Claudio: queda diferido.
+> Este documento deja el diseño de la migración
 > completa listo para decidir con costos reales a la vista.
 
 ## 1. Por qué migrar (y por qué no apurarse)
@@ -68,8 +69,9 @@ Cloudflare Worker (mismo contrato JSON que hoy devuelve doPost)
 
 ## 4. Fases propuestas
 
-1. **Escudo (camino 1, en curso):** `proxy-antibot/` delante del `/exec`.
+1. **Escudo (camino 1, diferido):** Worker sin DB delante del `/exec`.
    Cero migración de datos. Mitiga inundación y fuerza bruta por IP.
+   Implementado y retirado sin deployar el 2026-12-25; retomar solo con decisión explícita.
 2. **Paridad de lectura:** Worker nuevo en staging que responde
    `listRecords`/`auth` leyendo de una réplica D1 migrada desde Sheets
    (export CSV → import). El front apunta en staging; se compara salida
@@ -107,4 +109,4 @@ Migrar cuando ocurra cualquiera de estas dos cosas:
 - La cuota de invocaciones molesta en uso normal (no por ataque), o
 - El panel admin deja de ser “editar la planilla” porque el uso creció.
 
-Hasta entonces: escudo (fase 1) + Sheets como está.
+Hasta entonces: Sheets como está, sin proxy ni lockout.
