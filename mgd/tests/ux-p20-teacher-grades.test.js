@@ -26,5 +26,5 @@ assert.match(css,/\.grade-context-shortcut-button/, 'shortcut button styled');
 assert.match(css,/\.grades-pending-count/, 'pending counter styled');
 // 6) Cuota + cache fresca.
 assert.doesNotMatch(app,/setInterval\([^)]*sync|setInterval\([^)]*loadRemote/, 'no sync timer (quota)');
-assert.match(html,/20261223-p29getone/, 'fresh cache key P20');
+assert.match(html,/20261225-loginlock1/, 'fresh cache key P20');
 console.log('UX P20 teacher grades PASS');

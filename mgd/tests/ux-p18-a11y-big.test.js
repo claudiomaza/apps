@@ -19,5 +19,5 @@ assert.match(app,/function textScaleApply\(/, 'text scale helper');
 assert.match(html,/id="text-scale"/, 'text scale control exists');
 assert.match(app,/mgd-text-scale:/, 'text scale persisted per device');
 assert.doesNotMatch(app,/setInterval\([^)]*sync|setInterval\([^)]*loadRemote/, 'no sync timer (quota)');
-assert.match(html,/20261223-p29getone/, 'fresh cache key');
+assert.match(html,/20261225-loginlock1/, 'fresh cache key');
 console.log('UX P18 a11y big PASS');
