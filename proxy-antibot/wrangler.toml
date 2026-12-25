@@ -1,0 +1,35 @@
+# proxy-antibot — escudo delante de MGD (Apps Script). Sin base de datos.
+# Estado: solo en repo. Deploy requiere decisión de Claudio (cuenta Cloudflare,
+# dominio/subdominio, y apuntar el front mgd/config.js al proxy).
+name = "mgd-proxy-antibot"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# bindings de Durable Objects (único estado: contadores efímeros)
+[[durable_objects.bindings]]
+name = "IP_LIMITER"
+class_name = "IpRateLimiter"
+
+[[durable_objects.bindings]]
+name = "USER_LIMITER"
+class_name = "UserAuthLimiter"
+
+# migraciones DO (nueva clase = tag nuevo, nunca renombrar)
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["IpRateLimiter", "UserAuthLimiter"]
+
+[vars]
+# URL del Web App de Apps Script (la misma que hoy usa mgd/config.js).
+# Se carga como var (no secreta: es la URL pública del /exec; la protección
+# real es que el front deje de exponerla).
+APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxXUneCmBRRB3EqA3emhHvyyRtwfYSxRbiHcaa0snUiSJzebi38g8_0EuVIXkAxxXH7/exec"
+# Rate por IP: requests por minuto (login + sync manual de un docente no
+# supera ~10/min ni de lejos; 60 deja aire sin abrir la puerta al spam).
+RATE_IP_PER_MINUTE = "60"
+RATE_IP_RETRY_AFTER_SECONDS = "60"
+# Rate por usuario en auth: fallos en ventana -> cooldown.
+RATE_USER_MAX_FAILURES = "5"
+RATE_USER_WINDOW_SECONDS = "900"
+RATE_USER_LOCK_SECONDS = "900"
+MAX_BODY_BYTES = "65536"
