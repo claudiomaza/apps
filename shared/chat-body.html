@@ -1,0 +1,40 @@
+
+    <header>
+        <div id="header-title" style="font-weight: bold;">Asistente Virtual</div>
+        <div id="menu-btn" onclick="toggleMenu()">☰</div>
+    </header>
+
+    <div id="tabs-container"></div>
+    <div id="overlay" onclick="toggleMenu()"></div>
+    
+    <div id="side-menu">
+        <h3 style="margin-top:0">Opciones</h3>
+        <ul>
+            <li onclick="openSearch()">🔍 Buscar en Chat</li>
+            <li onclick="showHighlights()">📌 Mensajes Destacados</li>
+            <li onclick="createNewConversation()">💬 Nueva conversación</li>
+            <li onclick="manageConversations()">📁 Administrar chats</li>
+            <li onclick="confirmExport()">📤 Exportar Conversación</li>
+            <li onclick="confirmClear()">🗑️ Limpiar Pantalla</li>
+            <li onclick="toggleDarkMode()">🌓 Cambiar Tema</li>
+            <li onclick="toggleMenu()">❌ Cerrar</li>
+        </ul>
+    </div>
+
+    <div id="full-view">
+        <div class="view-header">
+            <h2 id="view-title">Vista</h2>
+            <button onclick="closeFullView()" style="background:var(--primary); color:white; border:none; padding:10px 20px; border-radius:20px;">Volver</button>
+        </div>
+        <div id="view-content"></div>
+    </div>
+
+    <div id="context-menu"></div>
+    <div id="chat-container"></div>
+
+    <div id="input-area">
+        <input type="text" id="user-input" placeholder="Escribe un mensaje..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button id="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+
+    

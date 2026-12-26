@@ -1,0 +1,41 @@
+# Chat keywords + semántico (`chat-keyword-semantic`) — Producto 2
+
+Producto **distinto** de `chat-keywords/`: busca por palabras clave **y** por significado. Es un híbrido, no solo semántico.
+
+```text
+Planilla/fuentes → tools/build-kb.mjs → knowledge-base.json + embeddings.json
+→ GitHub Pages → UI compartida
+   ├─ KeywordEngine BM25
+   ├─ SemanticLocal (TF-IDF + sinónimos ES + trigramas)
+   └─ Motor neuronal multilingüe en segundo plano (Transformers.js, bajo demanda)
+   (fusión RRF; embeddings precomputados suman como señal extra)
+```
+
+| Decisión | Full frontend (elegido) | Backend Apps Script (opcional) |
+|---|---|---|
+| Embeddings | `embeddings.json` versionado y/o calculados en el navegador | Mismos embeddings pegados en `Code.gs` |
+| IA en GAS | — | **Transformers.js/ONNX no corre en GAS** (V8 sin runtime WASM pesado, límites de memoria/tiempo). En GAS solo cosine sobre embeddings + `CacheService` |
+| Modelo elegido | `Xenova/paraphrase-multilingual-MiniLM-L12-v2` (384 dims, multilingüe, mejor en español que el `all-MiniLM-L6-v2` inglés de Drive) | — |
+| Arranque | Abre con híbrido local; el neuronal carga después sin bloquear | — |
+
+## Archivos
+
+- `index.html` (importmap Orama + Transformers.js CDN, overlay), `styles.css`, `app.js` (híbrido, genera vector de consulta si el neuronal está listo y fusiona con BM25/local/embeddings).
+- `knowledge-base.json` — **datos de ejemplo** (mismo esquema Drive).
+- `embeddings.json` — vectores por `id` (hoy `{}`); generarlos en VM1/navegador con el modelo multilingüe y versionarlos evita recalcularlos en cada visita.
+- `tests/hybrid.test.mjs` — `node chat-keyword-semantic/tests/hybrid.test.mjs`.
+
+## Pipeline recomendado
+
+```bash
+node tools/build-kb.mjs --in mi-base.csv --out chat-keyword-semantic/knowledge-base.json --embeddings chat-keyword-semantic/embeddings.json
+```
+Hoy el script valida/exporta y conserva/crea el `embeddings.json`; **la generación neuronal de embeddings es un paso manual en VM1** (descargar `paraphrase-multilingual-MiniLM-L12-v2` una vez, vectorizar y commitear el JSON), documentado acá a propósito para no prometer una corrida que este entorno no hizo.
+
+## Backend Apps Script: qué sí y qué no puede hacer
+
+- **No puede** ejecutar Transformers.js/ONNX (la librería de IA neuronal de Drive) dentro de GAS.
+- **Sí puede**: cosine similarity en JS puro sobre `embeddings.json` precomputados + caché por consulta normalizada (`CacheService`, TTL 1 h). Hoy el frontend ni siquiera necesita ese respaldo.
+- `apps-script/Code.gs` implementa eso. **Manual: lo pegás y redesplegás vos; el agente no lo despliega.**
+
+Limitaciones: primera descarga neuronal ~decenas de MB (mitigada con híbrido local inmediato); embeddings vacíos = la señal neuronal queda solo en el motor de la página.

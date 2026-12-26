@@ -1,0 +1,6 @@
+{
+  "model": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+  "dimensions": 384,
+  "updated": "2026-12-26",
+  "vectors": {}
+}

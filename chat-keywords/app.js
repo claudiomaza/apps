@@ -1,80 +1,69 @@
 
 marked.setOptions({ breaks:true, gfm:true });
 const CONFIG = {
-  kbUrl: './knowledge-base.json?v=1',
-  cacheKey: 'chat-keywords:kb:v1',
-  convKey: 'av_convs',
+  kbUrl: './knowledge-base.json?v=2', cacheKey: 'chat-keywords:kb:v2', convKey: 'chat-keywords:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular con otras palabras?',
-  showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta'
+  showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta', backendUrl: ''
 };
-let DATABASE = [];
-let ENGINE = null;
+let DATABASE = [], ENGINE = null;
 let CONVERSATIONS = [];
 try { CONVERSATIONS = JSON.parse(localStorage.getItem(CONFIG.convKey)) || []; } catch(e) { CONVERSATIONS = []; }
 if (!CONVERSATIONS.length) CONVERSATIONS = [{ id: Date.now(), name: "Chat Principal", messages: [] }];
-let activeConvIndex = 0;
-let currentTargetMsg = null;
-let pressTimer = null;
-
+let activeConvIndex = 0, currentTargetMsg = null, pressTimer = null;
 function persistConvs(){ try{ localStorage.setItem(CONFIG.convKey, JSON.stringify(CONVERSATIONS)); }catch(e){} }
-function expandVars(text, item){
-  let full = (item && item.respuesta) || "";
-  return full.replace(/\{\{(.*?)\}\}/g, (m,key)=>{ const k=key.trim().toLowerCase(); const v=item[k]; return (v==null||v==='')?m:String(v); });
-}
+function expandVars(item){ let full=(item&&item.respuesta)||""; return full.replace(/\{\{(.*?)\}\}/g,(m,key)=>{ const k=key.trim().toLowerCase(); const v=item[k]; return (v==null||v==='')?m:String(v); }); }
 function withViewMore(fullText){
-  const paras = String(fullText).split(/\n/);
-  if (paras.length <= 1) return fullText;
-  const id = "expand_" + Math.random().toString(36).substr(2,9);
-  const resto = paras.slice(1).join("\n");
-  return paras[0] + `\n\n<div id="${id}" class="extra-content" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #eee;">${resto}</div>` + `\n\n<a href="javascript:void(0)" class="view-more-link" data-target="${id}" style="color:#007bff; font-weight:bold; text-decoration:none;">... Ver más</a>`;
+  const paras=String(fullText).split(/\n/); if(paras.length<=1) return fullText;
+  const id="expand_"+Math.random().toString(36).substr(2,9);
+  return paras[0]+`\n\n<div id="${id}" class="extra-content" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #eee;">${paras.slice(1).join("\n")}</div>`+`\n\n<a href="javascript:void(0)" class="view-more-link" data-target="${id}" style="color:#007bff; font-weight:bold; text-decoration:none;">... Ver más</a>`;
 }
-function findAnswer(query){
-  if (!DATABASE.length || !ENGINE) return CONFIG.fallbackMsg;
-  const q = String(query||"").trim();
-  if (q === "/temas") {
-    const temas = [...new Set(DATABASE.map(i=>i.tema).filter(t=>t))];
-    return { respuesta:"Seleccioná un tema para ver las preguntas disponibles:", buttons: temas.map(t=>({label:t, command:`/tema ${t}`})) };
+function commands(q){
+  if(q==="/temas"){ const temas=[...new Set(DATABASE.map(i=>i.tema).filter(t=>t))]; return { respuesta:"Seleccioná un tema para ver las preguntas disponibles:", buttons:temas.map(t=>({label:t,command:`/tema ${t}`})) }; }
+  if(q.startsWith("/tema ")){ const temaSel=q.replace("/tema ",""); const f=DATABASE.filter(i=>i.tema===temaSel); return { respuesta:`Preguntas frecuentes sobre **${temaSel}**:`, buttons:f.map(i=>({label:i[CONFIG.suggestionColumn]||i.pregunta,command:i.pregunta})) }; }
+  return null;
+}
+async function backendSearch(q){
+  if(!CONFIG.backendUrl) return null;
+  const resp=await fetch(CONFIG.backendUrl+'?mode=search&q='+encodeURIComponent(q));
+  if(!resp.ok) throw new Error('backend '+resp.status);
+  return await resp.json();
+}
+function findAnswer(qText, remote){
+  const q=String(qText||"").trim();
+  const cmd=commands(q); if(cmd) return cmd;
+  let results=[];
+  if(remote && Array.isArray(remote.results) && remote.results.length){
+    results=remote.results.map(r=>({index:DATABASE.findIndex(d=>d.id===r.id||d.pregunta===r.pregunta), item:r.item||r, score:r.score||0})).filter(r=>r.index>=0);
   }
-  if (q.startsWith("/tema ")) {
-    const temaSel = q.replace("/tema ","");
-    const filtradas = DATABASE.filter(i=>i.tema===temaSel);
-    return { respuesta:`Preguntas frecuentes sobre **${temaSel}**:`, buttons: filtradas.map(i=>({label:i[CONFIG.suggestionColumn]||i.pregunta, command:i.pregunta})) };
-  }
-  const results = window.KeywordSearch.search(ENGINE, q, CONFIG.maxSuggestions+1);
-  if (!results.length) return CONFIG.fallbackMsg;
-  const top = results[0].item;
-  let out = { respuesta: withViewMore(expandVars("", top)) };
-  const sugg = results.slice(1);
-  if (CONFIG.showSuggestions && sugg.length) out.buttons = sugg.map(r=>({label:r.item[CONFIG.suggestionColumn]||r.item.pregunta, command:r.item.pregunta}));
+  if(!results.length && ENGINE) results=ENGINE.search(q, CONFIG.maxSuggestions+1);
+  if(!results.length) return CONFIG.fallbackMsg;
+  const top=results[0].item;
+  const out={ respuesta: withViewMore(expandVars(top)) };
+  const sugg=results.slice(1);
+  if(CONFIG.showSuggestions && sugg.length) out.buttons=sugg.map(r=>({label:r.item[CONFIG.suggestionColumn]||r.item.pregunta,command:r.item.pregunta}));
   return out;
 }
-function sendMessage(){
-  const input = document.getElementById("user-input");
-  const text = input.value.trim(); if(!text) return;
+async function sendMessage(){
+  const input=document.getElementById("user-input"); const text=input.value.trim(); if(!text) return;
   addMsg(text,'user'); input.value=""; persistConvs();
-  setTimeout(()=>{ addMsg(findAnswer(text),'bot'); persistConvs(); }, 250);
+  let remote=null;
+  try{ remote=await backendSearch(text); }catch(e){ console.warn('Backend no disponible, uso local.',e); }
+  addMsg(findAnswer(text,remote),'bot'); persistConvs();
 }
 async function init(){
-  try {
-    let docs = null;
-    try { const c = localStorage.getItem(CONFIG.cacheKey); if(c) docs = JSON.parse(c).documents; } catch(e){}
-    if (!docs) {
-      const resp = await fetch(CONFIG.kbUrl);
-      if (!resp.ok) throw new Error("No se pudo cargar knowledge-base.json ("+resp.status+")");
-      const kb = await resp.json();
-      docs = kb.documents || kb;
-      try { localStorage.setItem(CONFIG.cacheKey, JSON.stringify(kb)); } catch(e){}
+  try{
+    let docs=null;
+    try{ const c=localStorage.getItem(CONFIG.cacheKey); if(c) docs=JSON.parse(c).documents; }catch(e){}
+    if(!docs){
+      const resp=await fetch(CONFIG.kbUrl); if(!resp.ok) throw new Error("KB "+resp.status);
+      const kb=await resp.json(); docs=kb.documents||kb;
+      try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(kb)); }catch(e){}
     }
-    DATABASE = docs;
-    ENGINE = window.KeywordSearch.buildIndex(DATABASE);
-    if (!CONVERSATIONS[activeConvIndex].messages.length) {
-      addMsg({ respuesta:"¡Hola! Soy tu **Asistente Virtual** (búsqueda por palabras clave). ¿En qué puedo ayudarte hoy?", buttons:[{label:"📂 VER OPCIONES", command:"/temas"}] },'bot');
-    } else { refreshChat(); }
+    DATABASE=docs; ENGINE=window.ChatEngines.buildKeyword(DATABASE);
+    if(!CONVERSATIONS[activeConvIndex].messages.length){ addMsg({respuesta:"¡Hola! Soy tu **Asistente Virtual** (búsqueda por palabras clave). ¿En qué puedo ayudarte hoy?",buttons:[{label:"📂 VER OPCIONES",command:"/temas"}]},'bot'); }
+    else refreshChat();
     persistConvs();
-  } catch(e){
-    console.error(e);
-    addMsg("¡Hola! Soy tu **Asistente Virtual**. ¿En qué puedo ayudarte hoy?",'bot');
-  }
+  }catch(e){ console.error(e); addMsg("¡Hola! Soy tu **Asistente Virtual**. ¿En qué puedo ayudarte hoy?",'bot'); }
 }
 
 function formatMsg(text) { 
@@ -467,5 +456,3 @@ function formatMsg(text) {
         
         function confirmClear() { if(confirm("¿Limpiar pantalla?")) { CONVERSATIONS[activeConvIndex].messages = []; refreshChat(); toggleMenu(); } }
         function toggleMenu() { document.getElementById('side-menu').classList.toggle('active'); document.getElementById('overlay').classList.toggle('active'); }
-
-window.onload = init;
