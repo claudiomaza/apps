@@ -1,0 +1,471 @@
+
+marked.setOptions({ breaks:true, gfm:true });
+const CONFIG = {
+  kbUrl: './knowledge-base.json?v=1',
+  cacheKey: 'chat-keywords:kb:v1',
+  convKey: 'av_convs',
+  fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular con otras palabras?',
+  showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta'
+};
+let DATABASE = [];
+let ENGINE = null;
+let CONVERSATIONS = [];
+try { CONVERSATIONS = JSON.parse(localStorage.getItem(CONFIG.convKey)) || []; } catch(e) { CONVERSATIONS = []; }
+if (!CONVERSATIONS.length) CONVERSATIONS = [{ id: Date.now(), name: "Chat Principal", messages: [] }];
+let activeConvIndex = 0;
+let currentTargetMsg = null;
+let pressTimer = null;
+
+function persistConvs(){ try{ localStorage.setItem(CONFIG.convKey, JSON.stringify(CONVERSATIONS)); }catch(e){} }
+function expandVars(text, item){
+  let full = (item && item.respuesta) || "";
+  return full.replace(/\{\{(.*?)\}\}/g, (m,key)=>{ const k=key.trim().toLowerCase(); const v=item[k]; return (v==null||v==='')?m:String(v); });
+}
+function withViewMore(fullText){
+  const paras = String(fullText).split(/\n/);
+  if (paras.length <= 1) return fullText;
+  const id = "expand_" + Math.random().toString(36).substr(2,9);
+  const resto = paras.slice(1).join("\n");
+  return paras[0] + `\n\n<div id="${id}" class="extra-content" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #eee;">${resto}</div>` + `\n\n<a href="javascript:void(0)" class="view-more-link" data-target="${id}" style="color:#007bff; font-weight:bold; text-decoration:none;">... Ver más</a>`;
+}
+function findAnswer(query){
+  if (!DATABASE.length || !ENGINE) return CONFIG.fallbackMsg;
+  const q = String(query||"").trim();
+  if (q === "/temas") {
+    const temas = [...new Set(DATABASE.map(i=>i.tema).filter(t=>t))];
+    return { respuesta:"Seleccioná un tema para ver las preguntas disponibles:", buttons: temas.map(t=>({label:t, command:`/tema ${t}`})) };
+  }
+  if (q.startsWith("/tema ")) {
+    const temaSel = q.replace("/tema ","");
+    const filtradas = DATABASE.filter(i=>i.tema===temaSel);
+    return { respuesta:`Preguntas frecuentes sobre **${temaSel}**:`, buttons: filtradas.map(i=>({label:i[CONFIG.suggestionColumn]||i.pregunta, command:i.pregunta})) };
+  }
+  const results = window.KeywordSearch.search(ENGINE, q, CONFIG.maxSuggestions+1);
+  if (!results.length) return CONFIG.fallbackMsg;
+  const top = results[0].item;
+  let out = { respuesta: withViewMore(expandVars("", top)) };
+  const sugg = results.slice(1);
+  if (CONFIG.showSuggestions && sugg.length) out.buttons = sugg.map(r=>({label:r.item[CONFIG.suggestionColumn]||r.item.pregunta, command:r.item.pregunta}));
+  return out;
+}
+function sendMessage(){
+  const input = document.getElementById("user-input");
+  const text = input.value.trim(); if(!text) return;
+  addMsg(text,'user'); input.value=""; persistConvs();
+  setTimeout(()=>{ addMsg(findAnswer(text),'bot'); persistConvs(); }, 250);
+}
+async function init(){
+  try {
+    let docs = null;
+    try { const c = localStorage.getItem(CONFIG.cacheKey); if(c) docs = JSON.parse(c).documents; } catch(e){}
+    if (!docs) {
+      const resp = await fetch(CONFIG.kbUrl);
+      if (!resp.ok) throw new Error("No se pudo cargar knowledge-base.json ("+resp.status+")");
+      const kb = await resp.json();
+      docs = kb.documents || kb;
+      try { localStorage.setItem(CONFIG.cacheKey, JSON.stringify(kb)); } catch(e){}
+    }
+    DATABASE = docs;
+    ENGINE = window.KeywordSearch.buildIndex(DATABASE);
+    if (!CONVERSATIONS[activeConvIndex].messages.length) {
+      addMsg({ respuesta:"¡Hola! Soy tu **Asistente Virtual** (búsqueda por palabras clave). ¿En qué puedo ayudarte hoy?", buttons:[{label:"📂 VER OPCIONES", command:"/temas"}] },'bot');
+    } else { refreshChat(); }
+    persistConvs();
+  } catch(e){
+    console.error(e);
+    addMsg("¡Hola! Soy tu **Asistente Virtual**. ¿En qué puedo ayudarte hoy?",'bot');
+  }
+}
+
+function formatMsg(text) { 
+            // Configuramos DOMPurify para permitir la clase y el data-target del "Ver más"
+            return DOMPurify.sanitize(marked.parse(text), {
+                ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'div', 'br', 'hr', 'span', 'p', 'ul', 'li', 'small'],
+                ALLOWED_ATTR: ['href', 'target', 'id', 'style', 'class', 'data-target', 'data-command']
+            }); 
+        }
+
+        function stripMarkdown(text) {
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '$1')
+                .replace(/\*(.*?)\*/g, '$1')
+                .replace(/__(.*?)__/g, '$1')
+                .replace(/_(.*?)_/g, '$1')
+                .replace(/\[(.*?)\]\(.*?\)/g, '$1')
+                .replace(/#{1,6}\s?(.*)/g, '$1')
+                .replace(/`{1,3}(.*?)`{1,3}/g, '$1')
+                .replace(/\\n/g, '\n')
+                .trim();
+        }
+
+        // Listener global para el botón "Ver más"
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('view-more-link')) {
+                const targetId = e.target.getAttribute('data-target');
+                const targetEl = document.getElementById(targetId);
+                if (targetEl) {
+                    targetEl.style.display = 'block';
+                    e.target.style.display = 'none';
+                    // Scroll suave hacia abajo si el contenido es largo
+                    const container = document.getElementById("chat-container");
+                    container.scrollTop = container.scrollHeight;
+                }
+            }
+            
+            if (e.target.classList.contains('suggestion-link')) {
+                const cmd = e.target.getAttribute('data-command');
+                if (cmd) handleCommand(cmd);
+            }
+        });
+
+        function addMsg(content, type, isHighlight = false) {
+            const now = new Date();
+            const days = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+            const timeStr = `${days[now.getDay()]} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            const msgObj = {
+                text: typeof content === 'object' ? (content.text || content.respuesta || "") : content,
+                type: type,
+                time: timeStr,
+                highlight: isHighlight,
+                buttons: typeof content === 'object' ? (content.buttons || []) : [],
+                originalData: typeof content === 'object' ? content : null
+            };
+            
+            CONVERSATIONS[activeConvIndex].messages.push(msgObj);
+            renderMessage(msgObj, CONVERSATIONS[activeConvIndex].messages.length - 1);
+            renderTabs();
+            const container = document.getElementById("chat-container");
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function renderMetadata(data, container) {
+            // No hacemos nada: el usuario controla todo vía {{}} en respuesta_ampliada
+            return;
+        }
+
+        /* 
+           EXPLICACIÓN DE FUNCIONAMIENTO PARA CLAUDIO (ZAPIA MAX):
+           
+           1. BÚSQUEDA (FUSE.JS):
+              Busca en: 'pregunta', 'etiqueta', 'respuesta', 'respuesta_ampliada'.
+              Ajustar 'etiqueta' en el Sheet para palabras clave.
+
+           2. INYECCIÓN DE DATOS {{}}:
+              Cualquier columna del Sheet se puede inyectar: {{columna}}.
+              Si usas prefijo "_" (ej: _id), la columna es de control y no se muestra
+              en ninguna lista automática, pero {{_id}} funciona perfecto.
+
+           3. FORMATO DE LINKS (vía Markdown):
+              Sintaxis: [Texto visible](https://url-del-sitio.com)
+              El bot detectará los links y los mostrará subrayados.
+
+           4. AGNOSTICISMO:
+              El sistema mapea los encabezados del Sheet a minúsculas. 
+              Asegúrate de que los {{tags}} coincidan con los nombres de las columnas.
+        */
+
+
+        function renderMessage(msg, index, targetContainer = null) {
+            const container = targetContainer || document.getElementById("chat-container");
+            const div = document.createElement("div");
+            div.className = `msg ${msg.type} ${msg.highlight ? 'highlight' : ''}`;
+            div.dataset.index = index;
+            
+            // Texto principal
+            const contentDiv = document.createElement("div");
+            const rawText = msg.text || msg.respuesta || "";
+            contentDiv.innerHTML = (msg.type === 'bot' ? formatMsg(rawText) : rawText);
+            div.appendChild(contentDiv);
+
+            // Metadatos (columnas extra)
+            if (msg.type === 'bot' && msg.originalData) {
+                const metaContainer = document.createElement("div");
+                metaContainer.className = "msg-metadata";
+                renderMetadata(msg.originalData, metaContainer);
+                if (metaContainer.hasChildNodes()) div.appendChild(metaContainer);
+            }
+
+            // Botones
+            if (msg.buttons && msg.buttons.length > 0) {
+                const bContainer = document.createElement("div");
+                bContainer.className = "msg-buttons";
+                // Separador visual antes de los botones
+                const hr = document.createElement("hr");
+                hr.style.margin = "10px 0";
+                hr.style.border = "0";
+                hr.style.borderTop = "1px solid #eee";
+                bContainer.appendChild(hr);
+
+                msg.buttons.forEach(btn => {
+                    const b = document.createElement("button");
+                    b.className = "msg-btn";
+                    b.innerText = btn.label;
+                    b.onclick = (e) => {
+                        e.stopPropagation();
+                        if (btn.url) window.open(btn.url, '_blank');
+                        else if (btn.command) handleCommand(btn.command);
+                    };
+                    bContainer.appendChild(b);
+                });
+                div.appendChild(bContainer);
+            }
+
+            // Timestamp
+            const ts = document.createElement("span");
+            ts.className = "timestamp";
+            ts.innerText = msg.time;
+            div.appendChild(ts);
+
+            div.onclick = (e) => showContextMenu(e, div);
+            container.appendChild(div);
+        }
+
+        function handleCommand(cmd) {
+            document.getElementById("user-input").value = cmd;
+            sendMessage();
+        }
+
+        function showContextMenu(e, msgDiv) {
+            const menu = document.getElementById('context-menu');
+            currentTargetMsg = msgDiv;
+            const index = msgDiv.dataset.index;
+            const msgObj = CONVERSATIONS[activeConvIndex].messages[index];
+            
+            menu.innerHTML = `
+                <div onclick="toggleHighlight(${index})">📌 ${msgObj.highlight ? 'Quitar destacado' : 'Destacar'}</div>
+                
+                <div onclick="shareMessage(${index})">📤 Compartir</div>
+                <div onclick="deleteMessage(${index})">🗑️ Eliminar</div>
+                <div onclick="hideContextMenu()" style="border-top:1px solid #eee">❌ Cancelar</div>
+            `;
+            
+            menu.style.display = 'block';
+            menu.style.left = Math.min(e.pageX, window.innerWidth - 180) + 'px';
+            menu.style.top = Math.min(e.pageY, window.innerHeight - 220) + 'px';
+            document.addEventListener('click', hideContextMenuOutside);
+            e.stopPropagation();
+        }
+
+        function hideContextMenu() { document.getElementById('context-menu').style.display = 'none'; }
+        function hideContextMenuOutside(e) { if(!e.target.closest('#context-menu')) hideContextMenu(); }
+
+        function toggleHighlight(index) {
+            const msg = CONVERSATIONS[activeConvIndex].messages[index];
+            if(confirm(`¿Deseas ${msg.highlight ? 'quitar' : 'destacar'} este mensaje?`)) {
+                msg.highlight = !msg.highlight;
+                refreshChat();
+                refreshActiveView();
+            }
+            hideContextMenu();
+        }
+
+        function shareMessage(index) {
+            const text = stripMarkdown(CONVERSATIONS[activeConvIndex].messages[index].text);
+            if (navigator.share) {
+                navigator.share({ title: 'Asistente Virtual', text: text });
+            } else {
+                alert("La función de compartir no está disponible en este navegador.");
+            }
+            hideContextMenu();
+        }
+
+        
+
+        function deleteMessage(index) {
+            if(confirm("¿Eliminar este mensaje?")) {
+                CONVERSATIONS[activeConvIndex].messages.splice(index, 1);
+                refreshChat();
+                refreshActiveView();
+            }
+            hideContextMenu();
+        }
+
+        function refreshActiveView() {
+            if(!document.getElementById('full-view').classList.contains('active')) return;
+            const title = document.getElementById("view-title").innerText;
+            if(title === "🔍 Buscar") performSearch();
+            else if(title === "📌 Mensajes Destacados") showHighlights(true);
+            else if(title === "📁 Administrar Chats") manageConversations(true);
+        }
+
+        function refreshChat() {
+            document.getElementById("chat-container").innerHTML = '';
+            CONVERSATIONS[activeConvIndex].messages.forEach((m, i) => renderMessage(m, i));
+            document.getElementById("header-title").innerText = CONVERSATIONS[activeConvIndex].name;
+            renderTabs();
+        }
+
+        function renderTabs() {
+            const container = document.getElementById("tabs-container");
+            container.innerHTML = "";
+            CONVERSATIONS.forEach((c, i) => {
+                const tab = document.createElement("div");
+                tab.className = `tab ${i === activeConvIndex ? 'active' : ''}`;
+                tab.innerHTML = `<span>${c.name}</span>`;
+                tab.onclick = () => switchConv(i);
+                
+                // Click sostenido / Context menu para opciones
+                tab.oncontextmenu = (e) => {
+                    e.preventDefault();
+                    showTabOptions(e, i);
+                };
+                
+                // Simulación para móviles (touch)
+                tab.ontouchstart = (e) => {
+                    pressTimer = window.setTimeout(() => showTabOptions(e.touches[0], i), 600);
+                };
+                tab.ontouchend = () => clearTimeout(pressTimer);
+                tab.onmousedown = (e) => {
+                    pressTimer = window.setTimeout(() => showTabOptions(e, i), 600);
+                };
+                tab.onmouseup = () => clearTimeout(pressTimer);
+
+                container.appendChild(tab);
+            });
+        }
+
+        function showTabOptions(e, index) {
+            const menu = document.getElementById('context-menu');
+            menu.innerHTML = `
+                <div onclick="exportOneChat(${index})">📤 Guardar (Exportar)</div>
+                <div onclick="renameConv(${index})">✏️ Cambiar nombre</div>
+                <div onclick="closeConvManual(${index})">🗑️ Cerrar conversación</div>
+                <div onclick="hideContextMenu()" style="border-top:1px solid #eee">❌ Cancelar</div>
+            `;
+            menu.style.display = 'block';
+            menu.style.left = Math.min(e.pageX || e.clientX, window.innerWidth - 180) + 'px';
+            menu.style.top = Math.min(e.pageY || e.clientY, window.innerHeight - 150) + 'px';
+            document.addEventListener('click', hideContextMenuOutside);
+        }
+
+        function renameConv(index) {
+            const newName = prompt("Nuevo nombre para el chat:", CONVERSATIONS[index].name);
+            if(newName && newName.trim() !== "") {
+                CONVERSATIONS[index].name = newName.trim();
+                refreshChat();
+            }
+            hideContextMenu();
+        }
+
+        function createNewConversation() {
+            if(confirm("¿Deseas iniciar una nueva conversación?")) {
+                const name = prompt("Nombre del chat:", "Chat " + (CONVERSATIONS.length + 1));
+                if(name) {
+                    CONVERSATIONS.push({ id: Date.now(), name: name, messages: [] });
+                    activeConvIndex = CONVERSATIONS.length - 1;
+                    refreshChat();
+                    addMsg(`Hola, ¿En qué puedo ayudarte?`, 'bot');
+                    toggleMenu();
+                }
+            }
+        }
+
+        function manageConversations(keepOpen = false) {
+            const content = document.getElementById("view-content");
+            content.innerHTML = "";
+            document.getElementById("view-title").innerText = "📁 Administrar Chats";
+            CONVERSATIONS.forEach((c, i) => {
+                const div = document.createElement("div");
+                div.className = `conv-item ${i === activeConvIndex ? 'active' : ''}`;
+                div.innerHTML = `
+                    <div class="conv-name" onclick="switchConv(${i})">💬 ${c.name} (${c.messages.length})</div>
+                    <div class="conv-actions">
+                        <div class="conv-btn" onclick="renameConv(${i})" style="background:#eee;color:#333;">Renombrar</div>
+                        <div class="conv-btn btn-export" onclick="exportOneChat(${i})">Guardar</div>
+                        <div class="conv-btn btn-close" onclick="closeConvManual(${i})">Cerrar</div>
+                    </div>
+                `;
+                content.appendChild(div);
+            });
+            if(!keepOpen) {
+                openFullView();
+                toggleMenu();
+            }
+        }
+
+        function switchConv(index) {
+            activeConvIndex = index;
+            refreshChat();
+            closeFullView();
+        }
+
+        function closeConvManual(index) {
+            if(confirm(`¿Deseas cerrar "${CONVERSATIONS[index].name}"? Se perderá la vista actual.`)) {
+                CONVERSATIONS.splice(index, 1);
+                
+                if(CONVERSATIONS.length === 0) {
+                    window.close();
+                    // Fallback si window.close() es bloqueado por el navegador
+                    CONVERSATIONS = [{ id: Date.now(), name: "Chat Principal", messages: [] }];
+                    activeConvIndex = 0;
+                    refreshChat();
+                    addMsg("Hola, ¿En qué puedo ayudarte?", 'bot');
+                    closeFullView();
+                } else {
+                    if(activeConvIndex >= CONVERSATIONS.length) activeConvIndex = CONVERSATIONS.length - 1;
+                    refreshChat();
+                    if(document.getElementById('full-view').classList.contains('active')) manageConversations(true);
+                }
+            }
+            hideContextMenu();
+        }
+
+        function openSearch() {
+            const content = document.getElementById("view-content");
+            document.getElementById("view-title").innerText = "🔍 Buscar";
+            content.innerHTML = `
+                <input type="text" class="search-bar" id="search-input" placeholder="Buscar texto..." oninput="performSearch()">
+                <div id="search-results" style="display:flex; flex-direction:column; gap:12px;"></div>
+            `;
+            openFullView();
+            toggleMenu();
+            setTimeout(() => document.getElementById('search-input').focus(), 100);
+        }
+
+        function performSearch() {
+            const term = document.getElementById('search-input')?.value.toLowerCase() || "";
+            const results = document.getElementById('search-results');
+            if(!results) return;
+            results.innerHTML = "";
+            if(!term) return;
+            CONVERSATIONS[activeConvIndex].messages.forEach((m, i) => {
+                if(m.text.toLowerCase().includes(term)) renderMessage(m, i, results);
+            });
+        }
+
+        function showHighlights(keepOpen = false) {
+            const content = document.getElementById("view-content");
+            document.getElementById("view-title").innerText = "📌 Mensajes Destacados";
+            content.innerHTML = "";
+            CONVERSATIONS[activeConvIndex].messages.forEach((m, i) => {
+                if(m.highlight) renderMessage(m, i, content);
+            });
+            if(!content.innerHTML) content.innerHTML = "<p style='text-align:center; opacity:0.6;'>No hay mensajes destacados.</p>";
+            if(!keepOpen) {
+                openFullView();
+                toggleMenu();
+            }
+        }
+
+        function openFullView() { document.getElementById('full-view').classList.add('active'); }
+        function closeFullView() { document.getElementById('full-view').classList.remove('active'); }
+        function toggleDarkMode() { document.body.classList.toggle('dark'); toggleMenu(); }
+        function confirmExport() { exportOneChat(activeConvIndex); }
+        
+        function exportOneChat(index) {
+            if(!confirm(`¿Exportar la conversación "${CONVERSATIONS[index].name}"?`)) return;
+            const messages = CONVERSATIONS[index].messages.map(m => `[${m.time}] ${m.type==='user'?'TÚ':'ASISTENTE'}: ${stripMarkdown(m.text)}`).join('\n\n');
+            const blob = new Blob(['\ufeff' + messages], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${CONVERSATIONS[index].name.toLowerCase().replace(/ /g,'_')}.txt`;
+            a.click();
+            hideContextMenu();
+        }
+        
+        function confirmClear() { if(confirm("¿Limpiar pantalla?")) { CONVERSATIONS[activeConvIndex].messages = []; refreshChat(); toggleMenu(); } }
+        function toggleMenu() { document.getElementById('side-menu').classList.toggle('active'); document.getElementById('overlay').classList.toggle('active'); }
+
+window.onload = init;
