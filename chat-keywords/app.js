@@ -456,3 +456,4 @@ function formatMsg(text) {
         
         function confirmClear() { if(confirm("¿Limpiar pantalla?")) { CONVERSATIONS[activeConvIndex].messages = []; refreshChat(); toggleMenu(); } }
         function toggleMenu() { document.getElementById('side-menu').classList.toggle('active'); document.getElementById('overlay').classList.toggle('active'); }
+window.onload = init;
