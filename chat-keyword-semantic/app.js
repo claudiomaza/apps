@@ -8,6 +8,8 @@ const CONFIG = {
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta',
   backendUrl: '', tabsModeKey: 'chat-keyword-semantic:tabsMode', semanticThresholdNeural: 0.70, semanticThresholdLocal: 0.12,
   modelName: 'Xenova/paraphrase-multilingual-MiniLM-L12-v2', embeddingDimensions: 384,
+  transformersUrl: 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1/dist/transformers.min.js',
+  neuralPrefetchIdleMs: 6000,
   includeInSearch: ['pregunta','tema','intenciones','palabras_clave']
 };
 let DATABASE = [], HYBRID = null, EMBEDDINGS = {};
@@ -15,12 +17,27 @@ let CONVERSATIONS = [];
 try { CONVERSATIONS = JSON.parse(localStorage.getItem(CONFIG.convKey)) || []; } catch(e) { CONVERSATIONS = []; }
 if (!CONVERSATIONS.length) CONVERSATIONS = [{ id: Date.now(), name: "Chat Principal", messages: [] }];
 let activeConvIndex = 0, currentTargetMsg = null, pressTimer = null;
-let embedder = null, oramaDB = null, engineReady = false, neuralReady = false, neuralInitPromise = null;
+let embedder = null, engineReady = false, neuralReady = false, neuralInitPromise = null;
+let neuralUsedForQuery = false;
 function persistConvs(){ try{ localStorage.setItem(CONFIG.convKey, JSON.stringify(CONVERSATIONS)); }catch(e){} }
 function setInitStatus(msg){ const el=document.getElementById('init-status'); if(el) el.innerHTML=msg; }
 async function waitForLibs(){
+  loadTransformersLazy().catch(e=>console.warn('No se pudo cargar Transformers.js', e));
   const maxWait=15000, start=Date.now();
-  while(!(window.OramaLib && window.Transformers)){ if(Date.now()-start>maxWait) throw new Error('Timeout cargando librerías'); await new Promise(r=>setTimeout(r,100)); }
+  while(!window.Transformers){ if(Date.now()-start>maxWait) throw new Error('Timeout cargando librerías'); await new Promise(r=>setTimeout(r,100)); }
+}
+function loadTransformersLazy(){
+  // Inyecta Transformers.js (WASM) SOLO cuando hace falta: idle o primera
+  // consulta que puede usar vectores precalculados. Nada baja al abrir.
+  if(window.Transformers) return Promise.resolve(window.Transformers);
+  if(window.__tfPromise) return window.__tfPromise;
+  window.__tfPromise=(async()=>{
+    const mod=await import(CONFIG.transformersUrl);
+    if(mod.env) mod.env.allowLocalModels=false;
+    window.Transformers={ pipeline: mod.pipeline, env: mod.env };
+    return window.Transformers;
+  })();
+  return window.__tfPromise;
 }
 function cosineSimilarity(a,b){ let dot=0,na=0,nb=0; for(let i=0;i<a.length;i++){ dot+=a[i]*b[i]; na+=a[i]*a[i]; nb+=b[i]*b[i]; } return (na&&nb)?dot/(Math.sqrt(na)*Math.sqrt(nb)):0; }
 function expandVars(item){ let full=(item&&item.respuesta)||""; return full.replace(/\{\{(.*?)\}\}/g,(m,key)=>{ const k=key.trim().toLowerCase(); const v=item[k]; return (v==null||v==='')?m:String(v); }); }
@@ -39,22 +56,28 @@ async function initNeuralEngine(){
   if(neuralInitPromise) return neuralInitPromise;
   neuralInitPromise=(async()=>{
     try{
-      setInitStatus('Preparando búsqueda por significado (multilingüe)...');
+      setInitStatus('Motor neuronal en segundo plano…');
       await waitForLibs();
-      oramaDB=await window.OramaLib.create({ schema:{ id:'string', pregunta:'string', tema:'string', embedding:`vector[${CONFIG.embeddingDimensions}]` } });
       embedder=await window.Transformers.pipeline('feature-extraction', CONFIG.modelName, { quantized:true });
-      for(let i=0;i<DATABASE.length;i++){
-        const item=DATABASE[i];
-        const pre=EMBEDDINGS[item.id];
-        let vec;
-        if(Array.isArray(pre) && pre.length===CONFIG.embeddingDimensions){ vec=pre; }
-        else { const output=await embedder(searchableText(item)||(item.pregunta||''), { pooling:'mean', normalize:true }); vec=Array.from(output.data); }
-        await window.OramaLib.insert(oramaDB, { id:String(i), pregunta:item.pregunta||'', tema:item.tema||'', embedding:vec });
+      // Base precalculada: NO se recalcula. Solo completa en segundo plano los
+      // documentos sin vector (respaldo cuando la API aun no los trae).
+      const faltantes=DATABASE.filter(item=>!(Array.isArray(EMBEDDINGS[item.id]) && EMBEDDINGS[item.id].length===CONFIG.embeddingDimensions));
+      for(const item of faltantes){
+        const output=await embedder(searchableText(item)||(item.pregunta||''), { pooling:'mean', normalize:true });
+        EMBEDDINGS[item.id]=Array.from(output.data);
       }
+      if(window.ChatEngines && DATABASE.length) HYBRID=window.ChatEngines.buildHybrid(DATABASE, EMBEDDINGS);
       neuralReady=true;
     }catch(e){ console.warn('Motor neuronal multilingüe no disponible; sigo con híbrido local.',e); neuralReady=false; }
   })();
   return neuralInitPromise;
+}
+function preloadNeuralIdle(){
+  // Prefetch perezoso en idle: si el usuario no consulta antes, el modelo ya
+  // esta calentito; si consulta antes, findAnswer lo espera solo esa vez.
+  const kick=()=>{ initNeuralEngine(); };
+  if('requestIdleCallback' in window) requestIdleCallback(kick, { timeout: CONFIG.neuralPrefetchIdleMs || 6000 });
+  else setTimeout(kick, CONFIG.neuralPrefetchIdleMs || 6000);
 }
 async function getEmbedding(text){ const output=await embedder(text,{pooling:'mean',normalize:true}); return Array.from(output.data); }
 async function backendSearch(q){
@@ -68,11 +91,18 @@ async function findAnswer(qText){
   const q=String(qText||"").trim();
   const cmd=commands(q); if(cmd) return cmd;
   let results=[], neuralUsed=false, qEmb=null;
-  if(neuralReady && embedder && oramaDB){
+  // Neuronal perezoso: vectoriza SOLO el texto del usuario (WASM) y matchea por
+  // coseno contra los vectores precalculados de Apps Script (EMBEDDINGS por id).
+  // Sin vectores precalculados y sin motor listo todavia, no espera: sigue local.
+  const hayPrecalc = DATABASE.some(d=>Array.isArray(EMBEDDINGS[d.id]));
+  if(!neuralReady && hayPrecalc) initNeuralEngine(); // dispara sin bloquear la respuesta
+  if(neuralReady && embedder){
     try{
       qEmb=await getEmbedding(q);
-      const r=await window.OramaLib.search(oramaDB,{ mode:'vector', vector:{property:'embedding',value:qEmb}, similarity:CONFIG.semanticThresholdNeural, limit:CONFIG.maxSuggestions+1 });
-      if(r && r.count>0){ neuralUsed=true; results=r.hits.map(h=>({index:parseInt(h.document.id,10), item:DATABASE[parseInt(h.document.id,10)], score:h.score!=null?h.score:1})); }
+      const scored=DATABASE.map((item,i)=>({index:i, item, score:cosineSimilarity(qEmb, EMBEDDINGS[item.id]||[])}))
+        .filter(r=>r.score>=CONFIG.semanticThresholdNeural)
+        .sort((a,b)=>b.score-a.score).slice(0, CONFIG.maxSuggestions+1);
+      if(scored.length){ neuralUsed=true; neuralUsedForQuery=true; results=scored; }
     }catch(e){ console.warn('Fallo motor neuronal, uso híbrido local.',e); }
   }
   if(!results.length && HYBRID){
@@ -125,7 +155,7 @@ async function init(){
     if(!CONVERSATIONS[activeConvIndex].messages.length){ addMsg({respuesta:"¡Hola! Soy tu **Asistente Virtual** (keywords + semántico). ¿En qué puedo ayudarte hoy?",buttons:[{label:"📂 VER OPCIONES",command:"/temas"}]},'bot'); }
     else refreshChat();
     persistConvs();
-    initNeuralEngine(); // en segundo plano, bajo demanda de red inicial: no bloquea el chat
+    preloadNeuralIdle(); // neuronal perezoso: no baja el modelo al abrir; idle o primera consulta
   }catch(e){
     console.error('Error en init:',e);
     const st=document.getElementById('init-status'); if(st) st.innerHTML=`<span style="color:#ff5252">⚠️ Error: ${e.message}</span><br><br><button onclick="location.reload()" style="background:white; color:black; border:none; padding:8px 16px; border-radius:4px; cursor:pointer">Reintentar</button>`;

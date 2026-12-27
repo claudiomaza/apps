@@ -7,15 +7,16 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Chat keywords + semántico — Asistente Virtual</title>
-<link rel="stylesheet" href="./styles.css?v=18">
+<link rel="stylesheet" href="./styles.css?v=19">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
-<script type="importmap">{"imports":{"@orama/orama":"https://unpkg.com/@orama/orama@2.0.22/dist/index.js"}}</script>
-<script type="module">import { create, insert, search } from '@orama/orama'; window.OramaLib = { create, insert, search };</script>
-<script type="module">import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1'; env.allowLocalModels = false; window.Transformers = { pipeline };</script>
+<!-- Neuronal LAZY (WASM): no se cargan Orama ni Transformers al abrir.
+     El match es coseno directo contra los vectores precalculados (EMBEDDINGS).
+     El preload idle / primera consulta los inyecta desde CONFIG.transformersUrl.
+     Ver app.js: loadTransformersLazy() + initNeuralEngine(). -->
 </head>
 <body>
-<div id="init-overlay"><div class="init-spinner"></div><div class="init-badge">MOTOR HÍBRIDO</div><div id="init-status">Iniciando...</div></div>
+<div id="init-overlay" hidden><div id="init-status" hidden></div></div>
 
     <header>
         <div id="header-title" style="font-weight: bold;">Asistente Virtual</div>
@@ -40,7 +41,7 @@
         <button id="send-btn" onclick="sendMessage()">➤</button>
     </div>
 
-<script src="../shared/engines.js?v=18"></script>
-<script src="./app.js?v=18"></script>
+<script src="../shared/engines.js?v=19"></script>
+<script src="./app.js?v=19"></script>
 </body>
 </html>
