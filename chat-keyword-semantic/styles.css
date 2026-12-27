@@ -112,3 +112,21 @@
             padding: 4px 12px; border-radius: 20px; letter-spacing: 0.5px;
         }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Capa Gemini: píldora de entrada, superficies suaves, degradé sutil ─── */
+:root{ --primary:#1a73e8; --bg:#f8f9fa; --white:#ffffff; --text:#1f1f1f; --msg-bot:#ffffff; --highlight-bg:#e8f0fe; --highlight-border:#a8c7fa; --muted:#5f6368; }
+body.dark{ --bg:#131314; --white:#1e1f20; --text:#e3e3e3; --msg-bot:#2d2e30; --highlight-bg:#303134; --highlight-border:#5f6368; }
+body{ font-family:"Google Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:linear-gradient(180deg,#f8f9fa 0%,#eef1f6 55%,#e8eef7 100%); }
+body.dark{ background:linear-gradient(180deg,#131314 0%,#17181a 60%,#1b1c1e 100%); }
+header{ background:transparent; border-bottom:1px solid rgba(0,0,0,.06); backdrop-filter:blur(8px); }
+body.dark header{ border-bottom-color:rgba(255,255,255,.08); }
+#input-area{ background:transparent; border-top:none; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); justify-content:center; }
+#user-input{ flex:0 1 760px; max-width:760px; border:1px solid #d2d6dc; border-radius:999px; padding:14px 20px; background:var(--white); box-shadow:0 1px 6px rgba(60,64,67,.18); font-size:16px; }
+body.dark #user-input{ border-color:#3c4043; box-shadow:0 1px 6px rgba(0,0,0,.5); }
+#send-btn{ width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#4285f4,#9b72cb); color:#fff; box-shadow:0 2px 8px rgba(66,133,244,.4); flex:0 0 auto; }
+.msg.bot{ border-radius:20px 20px 20px 6px; box-shadow:0 1px 3px rgba(60,64,67,.15); }
+.msg.user{ border-radius:20px 20px 6px 20px; background:#d3e3fd; color:#041e49; }
+body.dark .msg.user{ background:#303f60; color:#e8f0fe; }
+.suggestion-link{ border-radius:999px; border:1px solid #d2d6dc; background:var(--white); }
+.note-item{ background:var(--white); border:1px solid rgba(0,0,0,.08); border-radius:14px; padding:12px 14px; margin-bottom:10px; box-shadow:0 1px 3px rgba(60,64,67,.12); }
+body.dark .note-item{ border-color:rgba(255,255,255,.1); }

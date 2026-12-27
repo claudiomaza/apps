@@ -388,3 +388,31 @@ function formatMsg(text) {
         
         function confirmClear() { if(confirm("¿Limpiar pantalla?")) { CONVERSATIONS[activeConvIndex].messages = []; refreshChat(); toggleMenu(); } }
         function toggleMenu() { document.getElementById('side-menu').classList.toggle('active'); document.getElementById('overlay').classList.toggle('active'); }
+
+        /* ─── Bloc de notas local (IndexedDB, sin red) ─── */
+        const NOTES_DB = 'chat-notes-v1', NOTES_STORE = 'notes';
+        function _notesOpen(){ return new Promise((res,rej)=>{ const r=indexedDB.open(NOTES_DB,1); r.onupgradeneeded=()=>{ r.result.createObjectStore(NOTES_STORE,{keyPath:'id'}); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+        async function _notesAll(){ const db=await _notesOpen(); return new Promise((res,rej)=>{ const tx=db.transaction(NOTES_STORE,'readonly'); const rq=tx.objectStore(NOTES_STORE).getAll(); rq.onsuccess=()=>res(rq.result||[]); rq.onerror=()=>rej(rq.error); }); }
+        async function _notesPut(n){ const db=await _notesOpen(); return new Promise((res,rej)=>{ const tx=db.transaction(NOTES_STORE,'readwrite'); tx.objectStore(NOTES_STORE).put(n); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+        async function _notesDel(id){ const db=await _notesOpen(); return new Promise((res,rej)=>{ const tx=db.transaction(NOTES_STORE,'readwrite'); tx.objectStore(NOTES_STORE).delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+        function _notesEsc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+        function _notesFromText(){
+          const src=document.getElementById('notes-source');
+          if(!src) return;
+          const txt=src.value.trim();
+          if(!txt){ alert('Escribí una nota primero.'); return; }
+          _notesPut({id:'n'+Date.now(), text:txt, updated:new Date().toISOString()}).then(()=>{ src.value=''; openNotes(); }).catch(e=>alert('No se pudo guardar: '+e.message));
+        }
+        async function openNotes(){
+          toggleMenu();
+          const list=await _notesAll().catch(()=>[]);
+          list.sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')));
+          document.getElementById('view-title').textContent='📝 Bloc de notas';
+          document.getElementById('view-content').innerHTML =
+            '<p style="color:var(--muted,#666);font-size:.9rem">Notas locales en este navegador (IndexedDB). Sin red, sin sincronización.</p>' +
+            '<textarea id="notes-source" rows="4" placeholder="Escribí una nota…" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ddd;border-radius:12px;resize:vertical"></textarea>' +
+            '<div style="margin:8px 0 14px"><button onclick="_notesFromText()" style="background:var(--primary);color:#fff;border:none;padding:8px 16px;border-radius:20px;cursor:pointer">Guardar nota</button></div>' +
+            (list.length ? list.map(n=>`<div class="note-item"><div style="white-space:pre-wrap">${_notesEsc(n.text)}</div><small style="opacity:.6">${_notesEsc(n.updated||'')}</small> <button onclick="_notesDel('${n.id}').then(()=>openNotes())" title="Eliminar" style="border:none;background:none;cursor:pointer">🗑️</button></div>`).join('') : '<p>Sin notas todavía.</p>');
+          document.getElementById('full-view').style.display='block';
+        }
+
