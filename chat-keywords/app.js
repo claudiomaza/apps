@@ -534,3 +534,4 @@ function formatMsg(text) {
             (list.length ? list.map(n=>`<div class="note-item"><div style="white-space:pre-wrap">${_notesEsc(n.text)}</div><small style="opacity:.6">${_notesEsc(n.updated||'')}</small> <button onclick="_notesEdit('${n.id}', ${_notesEsc(JSON.stringify(n.text))})" title="Editar" style="border:none;background:none;cursor:pointer">✏️</button> <button onclick="_notesDel('${n.id}').then(()=>openNotes(true))" title="Eliminar" style="border:none;background:none;cursor:pointer">🗑️</button></div>`).join('') : '<p>Sin notas todavía.</p>');
           document.getElementById('full-view').style.display='block';
         }
+window.onload = init;
