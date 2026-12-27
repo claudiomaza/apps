@@ -150,6 +150,14 @@ async function init(){
    Lo especifico de cada motor (sendMessage/init/findAnswer) vive en el boot
    de cada app ANTES de este bloque: este archivo solo pinta y actua. */
 /* Formato de mensajes (el mismo de la UI completa): Markdown -> HTML seguro */
+
+/* UI simple para chat-keywords / chat-keyword-semantic.
+   Conserva las acciones esenciales sobre el mensaje: buscar en el chat,
+   compartir, eliminar, cancelar y fijar (destacar). Sin pestanas, sin bloc,
+   sin vista tarjetas/lista: una sola conversacion local.
+   Lo especifico de cada motor (sendMessage/init/findAnswer) vive en el boot
+   de cada app ANTES de este bloque: este archivo solo pinta y actua. */
+/* Formato de mensajes (el mismo de la UI completa): Markdown -> HTML seguro */
 function formatMsg(text){
   return DOMPurify.sanitize(marked.parse(text), {
     ALLOWED_TAGS: ['b','i','em','strong','a','div','br','hr','span','p','ul','li','small'],
@@ -177,6 +185,24 @@ function refreshChat(){
   _simpleScrollBottom();
 }
 function persistAndRender(){ persistConvs(); refreshChat(); }
+function addMsg(content, type, isHighlight){
+  const now=new Date();
+  const days=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const pad=n=>String(n).padStart(2,'0');
+  const timeStr=`${days[now.getDay()]} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const msgObj={
+    text: (content && typeof content==='object') ? (content.text || content.respuesta || '') : String(content||''),
+    type: type,
+    time: timeStr,
+    highlight: !!isHighlight,
+    buttons: (content && typeof content==='object') ? (content.buttons||[]) : [],
+    originalData: (content && typeof content==='object') ? content : null
+  };
+  CONVERSATIONS[activeConvIndex].messages.push(msgObj);
+  renderMessage(msgObj, CONVERSATIONS[activeConvIndex].messages.length-1);
+  _simpleScrollBottom();
+  setTimeout(()=>{ _simpleScrollBottom(); }, 60);
+}
 function renderMessage(msg, index, targetContainer){
   const container = targetContainer || document.getElementById('chat-container');
   const div = document.createElement('div');

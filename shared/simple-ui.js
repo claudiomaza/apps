@@ -32,6 +32,24 @@ function refreshChat(){
   _simpleScrollBottom();
 }
 function persistAndRender(){ persistConvs(); refreshChat(); }
+function addMsg(content, type, isHighlight){
+  const now=new Date();
+  const days=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const pad=n=>String(n).padStart(2,'0');
+  const timeStr=`${days[now.getDay()]} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const msgObj={
+    text: (content && typeof content==='object') ? (content.text || content.respuesta || '') : String(content||''),
+    type: type,
+    time: timeStr,
+    highlight: !!isHighlight,
+    buttons: (content && typeof content==='object') ? (content.buttons||[]) : [],
+    originalData: (content && typeof content==='object') ? content : null
+  };
+  CONVERSATIONS[activeConvIndex].messages.push(msgObj);
+  renderMessage(msgObj, CONVERSATIONS[activeConvIndex].messages.length-1);
+  _simpleScrollBottom();
+  setTimeout(()=>{ _simpleScrollBottom(); }, 60);
+}
 function renderMessage(msg, index, targetContainer){
   const container = targetContainer || document.getElementById('chat-container');
   const div = document.createElement('div');
