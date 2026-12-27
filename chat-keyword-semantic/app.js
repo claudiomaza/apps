@@ -2,9 +2,9 @@
 marked.setOptions({ breaks:true, gfm:true });
 const CONFIG = {
   // Ligero: sin modelo neuronal en el cliente (sin WASM, sin descarga de ~136 MB).
-  // Misma base que keywords: Apps Script (apiUrl) o knowledge-base.json de respaldo.
+  // Unico chat ligero. Base: Apps Script multi-hoja (apiUrl) o JSON de respaldo.
   apiUrl: '', kbUrl: './knowledge-base.json?v=3',
-  cacheKey: 'chat-keyword-semantic:kb:v3', convKey: 'chat-keyword-semantic:convs',
+  cacheKey: 'chat-keyword-semantic:kb:v4', convKey: 'chat-keyword-semantic:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular?',
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta',
   backendUrl: '', tabsModeKey: 'chat-keyword-semantic:tabsMode', semanticThresholdLocal: 0.12,
@@ -24,9 +24,10 @@ function withViewMore(fullText){
   const id="expand_"+Math.random().toString(36).substr(2,9);
   return paras[0]+`\n\n<div id="${id}" class="extra-content" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #eee;">${paras.slice(1).join("\n")}</div>`+`\n\n<a href="javascript:void(0)" class="view-more-link" data-target="${id}" style="color:#007bff; font-weight:bold; text-decoration:none;">... Ver más</a>`;
 }
+function docTema(d){ return (d && (d.tema || d._hoja)) || ''; }
 function commands(q){
-  if(q==="/temas"){ const temas=[...new Set(DATABASE.map(i=>i.tema).filter(t=>t))]; return { respuesta:"Seleccioná un tema para ver las preguntas disponibles:", buttons:temas.map(t=>({label:t,command:`/tema ${t}`})) }; }
-  if(q.startsWith("/tema ")){ const temaSel=q.replace("/tema ",""); const f=DATABASE.filter(i=>i.tema===temaSel); return { respuesta:`Preguntas frecuentes sobre **${temaSel}**:`, buttons:f.map(i=>({label:i[CONFIG.suggestionColumn]||i.pregunta,command:i.pregunta})) }; }
+  if(q==="/temas"){ const temas=[...new Set(DATABASE.map(docTema).filter(t=>t))]; return { respuesta:"Seleccioná un tema para ver las preguntas disponibles:", buttons:temas.map(t=>({label:t,command:`/tema ${t}`})) }; }
+  if(q.startsWith("/tema ")){ const temaSel=q.replace("/tema ",""); const f=DATABASE.filter(i=>docTema(i)===temaSel); return { respuesta:`Preguntas frecuentes sobre **${temaSel}**:`, buttons:f.map(i=>({label:i[CONFIG.suggestionColumn]||i.pregunta,command:i.pregunta})) }; }
   return null;
 }
 function searchableText(item){ return Object.keys(item).filter(k=>CONFIG.includeInSearch.includes(k.trim().toLowerCase()) && !k.startsWith('_')).map(k=>item[k]).filter(Boolean).join('. '); }

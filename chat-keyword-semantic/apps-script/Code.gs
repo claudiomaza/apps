@@ -1,48 +1,60 @@
-// apps-script/Code.gs — API de datos de la base de conocimiento (manual).
-// La MISMA base que consume chat-keywords/: un solo Code.gs por planilla alcanza;
-// si desplegas dos Web Apps, ambas leen la misma hoja y devuelven lo mismo.
-// Embeddings: si la hoja tiene columna "embedding" (vector JSON de 384 numeros),
-// viaja en cada documento y el frontend lo usa como base precalculada.
+// apps-script/Code.gs — API de datos de la base de conocimiento (manual, UN SOLO chat).
+// La hoja manda: podes configurar UNA o VARIAS hojas (una por tema).
 // NO desplegar automaticamente: lo pega y redespliega Claudio (modelo MGD).
 //
-// Expone la tabla como API JSON de SOLO LECTURA. El frontend la consume UNA
-// sola vez al abrir (doGet sin parametros, o ?hoja=Base) y despues busca
-// 100% en local: cero red por consulta y cero red por timer (cuota GAS).
+// Expone las tablas como API JSON de SOLO LECTURA. El frontend carga TODAS las
+// hojas permitidas en UNA sola llamada al abrir y despues busca 100% en local:
+// cero red por consulta y cero red por timer (cuota GAS).
 //
-// Contrato (compatible con knowledge-base.json):
-//   GET -> { version, updated, source, model?, documents: [ {id, pregunta, respuesta, tema, intenciones, palabras_clave, ...} ] }
-//   - Encabezados de la hoja: se normalizan (minusculas, espacios -> _).
-//   - Columnas que empiezan con "_" son de control: NO salen en la API.
-//   - Filas sin "pregunta" se descartan. Sin columna "id", se genera "fila-<n>".
-//   - ?hoja=<nombre> elige hoja solo si esta en HOJAS_PERMITIDAS.
-//   - ?mode=search&q=... queda como respaldo opcional (no lo usa el arranque).
+// Configuracion (arriba de todo, en el script):
+//   HOJAS_PERMITIDAS = ['Inscripcion', 'Aulas Virtuales', ...]
+//   - Una hoja  -> una sola tematica en la tabla.
+//   - Varias    -> una hoja por tema; cada documento sale con _hoja = nombre de
+//                  su hoja (para agrupar por tema en el frontend con /temas).
+//   - Sin ?hoja -> devuelve TODAS las permitidas juntas (documents[]).
+//   - ?hoja=Inscripcion -> solo esa hoja (si esta en la whitelist).
+//   - ?mode=search&q=... -> respaldo opcional sobre todas (no lo usa el arranque).
+//
+// Cada documento: {id, pregunta, respuesta, tema, intenciones, palabras_clave, _hoja, ...}
+//   - Encabezados normalizados (minusculas, espacios -> _).
+//   - Columnas que empiezan con "_" son de control: NO salen (excepto _hoja, tecnica).
+//   - Filas sin "pregunta" se descartan. Sin columna "id", se genera "<hoja>-<n>".
+//   - Si una hoja no tiene columna "tema", se usa el nombre de la hoja como tema.
+//
+// Menu en la hoja: Chat KB -> Inicializar columnas (crea/asegura HOJAS_PERMITIDAS[0]
+// = la hoja principal; las demas se crean a mano o desde Inicializar todas).
 //
 // Deploy manual (Claudio):
 //   1) Pegar este archivo en tu proyecto Apps Script vinculado a la planilla.
-//   2) (Opcional) ajustar SHEET_ID si el script no esta vinculado a la planilla.
+//   2) Ajustar HOJAS_PERMITIDAS a tus hojas (una o varias por tema).
 //   3) Desplegar como Web App: "Ejecutar como: Yo" + "Acceso: Cualquiera".
 //   4) Pegar la URL /exec en CONFIG.apiUrl del frontend (app.js).
 var SHEET_ID = ''; // vacio = planilla vinculada (getActiveSpreadsheet); o poner el ID.
-var HOJAS_PERMITIDAS = ['Base'];
+var HOJAS_PERMITIDAS = ['Base']; // <-- UNA o VARIAS hojas por tema, ej: ['Inscripcion', 'Aulas Virtuales']
 var CACHE_TTL_SECONDS = 3600;
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.mode === 'search' && p.q) return _search_(p.q);
-  var hoja = (p.hoja && HOJAS_PERMITIDAS.indexOf(p.hoja) >= 0) ? p.hoja : HOJAS_PERMITIDAS[0];
   var cache = CacheService.getScriptCache();
-  var key = 'kb:' + (SHEET_ID || 'bound') + ':' + hoja + ':v1';
+  var cacheKey = 'kb:' + (SHEET_ID || 'bound') + ':multi:' + HOJAS_PERMITIDAS.join('|') + ':v2';
   var cached = null;
-  try { cached = cache.get(key); } catch (err) {}
+  try { cached = cache.get(cacheKey); } catch (err) {}
   if (cached) return retornarJsonRaw_(cached);
-  var docs = _docs_(hoja);
+  var ss = _spreadsheet_();
+  var docs = [];
+  HOJAS_PERMITIDAS.forEach(function (hoja) {
+    if (p.hoja && p.hoja !== hoja) return; // ?hoja= filtra a una sola
+    docs = docs.concat(_docs_(ss, hoja));
+  });
   var payload = JSON.stringify({
-    version: 1,
+    version: 2,
     updated: new Date().toISOString(),
-    source: 'Apps Script (hoja: ' + hoja + ')',
+    source: 'Apps Script (hojas: ' + HOJAS_PERMITIDAS.join(', ') + ')',
+    hojas: HOJAS_PERMITIDAS,
     documents: docs
   });
-  try { cache.put(key, payload, CACHE_TTL_SECONDS); } catch (err) {}
+  try { cache.put(cacheKey, payload, CACHE_TTL_SECONDS); } catch (err) {}
   return retornarJsonRaw_(payload);
 }
 
@@ -56,8 +68,8 @@ function _headers_(values) {
   });
 }
 
-function _docs_(sheetName) {
-  var sheet = _spreadsheet_().getSheetByName(sheetName);
+function _docs_(ss, sheetName) {
+  var sheet = ss.getSheetByName(sheetName);
   if (!sheet) return [];
   var data = sheet.getDataRange().getValues();
   if (data.length < 2) return [];
@@ -74,7 +86,9 @@ function _docs_(sheetName) {
       doc[h] = v;
     });
     if (!tieneDatos || !doc.pregunta) continue;
-    if (!doc.id) doc.id = 'fila-' + (r + 1);
+    if (!doc.id) doc.id = sheetName + '-' + (r + 1);
+    if (!doc.tema) doc.tema = sheetName; // sin columna tema, la hoja ES el tema
+    doc._hoja = sheetName;
     docs.push(doc);
   }
   return docs;
@@ -90,9 +104,11 @@ function _search_(q) {
   var hit = null;
   try { hit = cache.get(ckey); } catch (err) {}
   if (hit) return retornarJsonRaw_(hit);
-  var docs = _docs_(HOJAS_PERMITIDAS[0]);
+  var ss = _spreadsheet_();
+  var docs = [];
+  HOJAS_PERMITIDAS.forEach(function (hoja) { docs = docs.concat(_docs_(ss, hoja)); });
   var results = docs.map(function (d) {
-    var hay = [d.pregunta, d.intenciones, d.palabras_clave, d.tema].join(' ').toLowerCase();
+    var hay = [d.pregunta, d.intenciones, d.palabras_clave, d.tema, d._hoja].join(' ').toLowerCase();
     var score = hay.indexOf(needle) >= 0 ? 2 : needle.split(/\s+/).filter(function (w) { return w && hay.indexOf(w) >= 0; }).length;
     return { id: d.id, pregunta: d.pregunta, item: d, score: score };
   }).filter(function (r) { return r.score > 0; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 4);
@@ -102,23 +118,13 @@ function _search_(q) {
 }
 
 // ─── Administracion desde la hoja (menu) ────────────────────────────────
-// Boton "Inicializar columnas": crea/asegura la estructura de la hoja Base.
-// Sin vectores ni Actions: el script solo convierte la tabla en JSON (doGet).
+// Boton "Inicializar columnas": crea/asegura la estructura en cada hoja listada.
 var ADMIN_MENU = 'Chat KB';
 
 function onOpen() {
   _spreadsheet_().addMenu(ADMIN_MENU, [
     { name: 'Inicializar columnas', functionName: 'adminInitColumns' }
   ]);
-}
-
-function _sheetBase_() {
-  var ss = _spreadsheet_();
-  var sheet = ss.getSheetByName(HOJAS_PERMITIDAS[0]);
-  if (!sheet) {
-    sheet = ss.insertSheet(HOJAS_PERMITIDAS[0]);
-  }
-  return sheet;
 }
 
 function _ensureColumns_(sheet, names) {
@@ -140,14 +146,19 @@ function _ensureColumns_(sheet, names) {
 }
 
 function adminInitColumns() {
-  var sheet = _sheetBase_();
-  var created = _ensureColumns_(sheet, ['id', 'pregunta', 'respuesta', 'tema', 'intenciones', 'palabras_clave']);
+  var ss = _spreadsheet_();
+  var allCreated = [];
+  HOJAS_PERMITIDAS.forEach(function (hoja) {
+    var sheet = ss.getSheetByName(hoja);
+    if (!sheet) sheet = ss.insertSheet(hoja);
+    var created = _ensureColumns_(sheet, ['id', 'pregunta', 'respuesta', 'tema', 'intenciones', 'palabras_clave']);
+    if (created.length) allCreated.push(hoja + ': ' + created.join(', '));
+  });
   var ui = SpreadsheetApp.getUi();
-  ui.alert(created.length
-    ? 'Columnas creadas: ' + created.join(', ') + '. Completá pregunta/respuesta y luego usá «' + ADMIN_MENU + ' y completá la tabla».'
-    : 'La estructura ya estaba creada. Nada que agregar.');
+  ui.alert(allCreated.length
+    ? 'Estructura lista.\n' + allCreated.join('\n') + '\n\nCompletá cada hoja (una por tema) y listo: el chat carga todo junto.'
+    : 'La estructura ya estaba creada en todas las hojas. Nada que agregar.');
 }
-
 
 function retornarJson(contenido) {
   return ContentService.createTextOutput(JSON.stringify(contenido))

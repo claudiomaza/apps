@@ -1,32 +1,25 @@
-// node tests/api-shape.test.mjs  (desde la raiz del repo)
-// Contrato API Apps Script -> documents del frontend (loadKb/extractEmbeddings).
+// node chat-keyword-semantic/tests/api-shape.test.mjs
+// Contrato API Apps Script v2 (multi-hoja) -> documents del frontend.
 import assert from 'node:assert';
-// Simula la respuesta de Code.gs: encabezados normalizados, "_" de control fuera,
-// embedding precalculado por documento (semantica).
+// GET sin ?hoja: TODAS las hojas permitidas juntas, cada doc con _hoja.
 const apiPayload = {
-  version: 1, updated: '2026-12-27T00:00:00.000Z', source: 'Apps Script (hoja: Base)',
+  version: 2, updated: '2026-12-27T00:00:00.000Z', source: 'Apps Script (hojas: Inscripcion, Aulas Virtuales)',
+  hojas: ['Inscripcion', 'Aulas Virtuales'],
   documents: [
-    { id:'inscripcion-2026', pregunta:'¿Cómo me inscribo?', respuesta:'Desde el portal.', tema:'Inscripción', intenciones:'anotarme', palabras_clave:'inscripcion', embedding:new Array(384).fill(0.1) },
-    { id:'horario-cursada', pregunta:'¿Horario?', respuesta:'18 a 22.', tema:'Horario', intenciones:'', palabras_clave:'horario' }
+    { id:'Inscripcion-2', pregunta:'¿Cómo me inscribo?', respuesta:'Desde el portal.', tema:'Inscripcion', intenciones:'anotarme', palabras_clave:'inscripcion', _hoja:'Inscripcion' },
+    { id:'Aulas Virtuales-2', pregunta:'¿Dónde está el aula virtual?', respuesta:'En el campus.', tema:'Aulas Virtuales', intenciones:'', palabras_clave:'aula', _hoja:'Aulas Virtuales' }
   ]
 };
 const docs = apiPayload.documents;
-assert.equal(docs.length, 2);
-assert.equal(docs[0].pregunta, '¿Cómo me inscribo?');
-assert.ok(!('_interno' in docs[0]), 'columnas _ no viajan');
-const CONFIG = { embeddingDimensions: 384 };
-function extractEmbeddings(list, embObj){
-  const out={};
-  (list||[]).forEach(d=>{
-    if(d && d.id && Array.isArray(d.embedding) && d.embedding.length===CONFIG.embeddingDimensions) out[d.id]=d.embedding;
-    else if(d && d.id && embObj && Array.isArray(embObj[d.id]) && embObj[d.id].length===CONFIG.embeddingDimensions) out[d.id]=embObj[d.id];
-  });
-  return out;
-}
-const emb = extractEmbeddings(docs, {});
-assert.deepEqual(Object.keys(emb), ['inscripcion-2026'], 'solo el doc con vector precalculado');
-assert.equal(emb['inscripcion-2026'].length, 384);
-// Fallback a embeddings.json por id cuando el doc no trae vector:
-const emb2 = extractEmbeddings(docs, { 'horario-cursada': new Array(384).fill(0.2) });
-assert.deepEqual(Object.keys(emb2).sort(), ['horario-cursada','inscripcion-2026']);
-console.log('api-shape (contrato Apps Script): OK (5 assertions)');
+assert.equal(docs.length, 2, 'una sola llamada trae todas las hojas');
+assert.deepEqual(apiPayload.hojas, ['Inscripcion','Aulas Virtuales']);
+assert.equal(docs[0]._hoja, 'Inscripcion');
+assert.equal(docs[1]._hoja, 'Aulas Virtuales');
+assert.ok(!('_embedding' in docs[0]), 'sin vectores en modo ligero');
+// Agrupar por tema/hoja (lo que hace /temas en el frontend):
+const temas = [...new Set(docs.map(d => d.tema || d._hoja).filter(Boolean))];
+assert.deepEqual(temas.sort(), ['Aulas Virtuales','Inscripcion']);
+// Fallback tema = nombre de hoja cuando la hoja no tiene columna tema:
+const sinTema = docs.map(d => ({ ...d, tema: d._hoja }));
+assert.equal(sinTema[1].tema, 'Aulas Virtuales');
+console.log('api-shape multi-hoja (contrato Apps Script v2): OK (7 assertions)');
