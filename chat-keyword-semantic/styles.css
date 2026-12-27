@@ -66,6 +66,7 @@
         body.dark .msg-btn:hover { background: #444; color: white; }
 
 /* shared: semantic overlay/badge (from Drive v2) */
+#init-overlay[hidden] { display: none !important; }
 #init-overlay {
             position: fixed; inset: 0;
             background: rgba(0,0,0,0.7);
