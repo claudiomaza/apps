@@ -1,0 +1,34 @@
+name: Calcular embeddings
+# Precalcula vectores faltantes/vencidos y los devuelve a Apps Script (doPost).
+# Secrets requeridos (Settings -> Secrets and variables -> Actions):
+#   KB_API_URL       URL /exec de la Web App (misma que CONFIG.apiUrl)
+#   KB_POST_URL      misma URL /exec (Apps Script atiende doPost ahi)
+#   KB_WRITE_TOKEN   token de PropertiesService.KB_WRITE_TOKEN del script
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Solo listar pendientes (no calcula ni escribe)'
+        type: boolean
+        default: false
+jobs:
+  calc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar dependencias de embeddings
+        run: npm install --no-save @huggingface/transformers
+      - name: Calcular y devolver vectores
+        env:
+          KB_API_URL: ${{ secrets.KB_API_URL }}
+          KB_POST_URL: ${{ secrets.KB_POST_URL }}
+          KB_WRITE_TOKEN: ${{ secrets.KB_WRITE_TOKEN }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node tools/calc-embeddings.mjs --api "$KB_API_URL" --dry-run
+          else
+            node tools/calc-embeddings.mjs --api "$KB_API_URL" --post "$KB_POST_URL" --token "$KB_WRITE_TOKEN"
+          fi
