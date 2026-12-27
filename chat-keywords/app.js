@@ -1,7 +1,9 @@
 
 marked.setOptions({ breaks:true, gfm:true });
 const CONFIG = {
-  kbUrl: './knowledge-base.json?v=3', cacheKey: 'chat-keywords:kb:v2', convKey: 'chat-keywords:convs',
+  // Base unica: Apps Script (apiUrl) con knowledge-base.json de respaldo.
+  // Pegar la URL /exec del despliegue; vacia = solo el JSON local.
+  apiUrl: '', kbUrl: './knowledge-base.json?v=3', cacheKey: 'chat-keywords:kb:v2', convKey: 'chat-keywords:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular con otras palabras?',
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta', backendUrl: '', tabsModeKey: 'chat-keywords:tabsMode'
 };
@@ -54,16 +56,41 @@ async function init(){
   try{
     let docs=null;
     try{ const c=localStorage.getItem(CONFIG.cacheKey); if(c) docs=JSON.parse(c).documents; }catch(e){}
-    if(!docs){
-      const resp=await fetch(CONFIG.kbUrl); if(!resp.ok) throw new Error("KB "+resp.status);
-      const kb=await resp.json(); docs=kb.documents||kb;
-      try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(kb)); }catch(e){}
-    }
+    if(!docs){ const loaded=await loadKb(); docs=loaded.docs; try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(loaded.raw)); }catch(e){} }
     DATABASE=docs; ENGINE=window.ChatEngines.buildKeyword(DATABASE);
     if(!CONVERSATIONS[activeConvIndex].messages.length){ addMsg({respuesta:"¡Hola! Soy tu **Asistente Virtual** (búsqueda por palabras clave). ¿En qué puedo ayudarte hoy?",buttons:[{label:"📂 VER OPCIONES",command:"/temas"}]},'bot'); }
     else refreshChat();
     persistConvs();
   }catch(e){ console.error(e); addMsg("¡Hola! Soy tu **Asistente Virtual**. ¿En qué puedo ayudarte hoy?",'bot'); }
+}
+
+/* Carga UNICA de la base: Apps Script (CONFIG.apiUrl) si esta configurada;
+   si no, knowledge-base.json local de respaldo. Mismo contrato en ambos casos:
+   {documents:[...]} o array pelado. Despues de cargar, todo es local. */
+async function loadKb(){
+  const urls=[];
+  if(CONFIG.apiUrl) urls.push(CONFIG.apiUrl);
+  urls.push(CONFIG.kbUrl);
+  let lastErr=null;
+  for(const url of urls){
+    try{
+      const resp=await fetch(url);
+      if(!resp.ok) throw new Error('HTTP '+resp.status);
+      const kb=await resp.json();
+      const docs=(kb && kb.documents) ? kb.documents : kb;
+      if(!Array.isArray(docs)) throw new Error('La API no devolvio documents[]');
+      return { docs, raw: kb, url };
+    }catch(e){ lastErr=e; console.warn('No se pudo cargar la base desde '+url, e); }
+  }
+  throw lastErr || new Error('Sin base disponible');
+}
+function extractEmbeddings(docs, embObj){
+  const out={};
+  (docs||[]).forEach(d=>{
+    if(d && d.id && Array.isArray(d.embedding) && d.embedding.length===CONFIG.embeddingDimensions) out[d.id]=d.embedding;
+    else if(d && d.id && embObj && Array.isArray(embObj[d.id]) && embObj[d.id].length===CONFIG.embeddingDimensions) out[d.id]=embObj[d.id];
+  });
+  return out;
 }
 
 /* UI simple para chat-keywords / chat-keyword-semantic.

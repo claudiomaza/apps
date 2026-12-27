@@ -1,7 +1,8 @@
 
 marked.setOptions({ breaks:true, gfm:true });
 const CONFIG = {
-  kbUrl: './knowledge-base.json?v=3', embUrl: './embeddings.json?v=3',
+  // Misma base que keywords: Apps Script (apiUrl) o knowledge-base.json de respaldo.
+  apiUrl: '', kbUrl: './knowledge-base.json?v=3', embUrl: './embeddings.json?v=3',
   cacheKey: 'chat-keyword-semantic:kb:v2', embCacheKey: 'chat-keyword-semantic:emb:v2', convKey: 'chat-keyword-semantic:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular?',
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta',
@@ -108,17 +109,14 @@ async function init(){
     setInitStatus('Iniciando...');
     let docs=null, emb=null;
     try{ const c=localStorage.getItem(CONFIG.cacheKey); if(c) docs=JSON.parse(c).documents; }catch(e){}
-    try{ const c=localStorage.getItem(CONFIG.embCacheKey); if(c) emb=JSON.parse(c); }catch(e){}
-    if(!docs){
-      const resp=await fetch(CONFIG.kbUrl); if(!resp.ok) throw new Error("KB "+resp.status);
-      const kb=await resp.json(); docs=kb.documents||kb;
-      try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(kb)); }catch(e){}
-    }
+    try{ const c=localStorage.getItem(CONFIG.embCacheKey); if(c){ const ce=JSON.parse(c); emb=(ce && ce.vectors) ? ce.vectors : ce; } }catch(e){}
+    if(!docs){ const loaded=await loadKb(); docs=loaded.docs; try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(loaded.raw)); }catch(e){} }
     if(!emb){
-      try{ const r=await fetch(CONFIG.embUrl); if(r.ok){ emb=await r.json(); try{ localStorage.setItem(CONFIG.embCacheKey, JSON.stringify(emb)); }catch(e){} } }catch(e){}
+      try{ const r=await fetch(CONFIG.embUrl); if(r.ok){ const ej=await r.json(); emb=(ej && ej.vectors) ? ej.vectors : ej; try{ localStorage.setItem(CONFIG.embCacheKey, JSON.stringify(ej)); }catch(e){} } }catch(e){}
     }
     DATABASE=docs;
-    EMBEDDINGS=(emb && emb.vectors) ? emb.vectors : {};
+    // Base precalculada: embeddings por id (columna embedding de la API o embeddings.json).
+    EMBEDDINGS=extractEmbeddings(DATABASE, emb);
     HYBRID=window.ChatEngines.buildHybrid(DATABASE, EMBEDDINGS);
     engineReady=true;
     const ov=document.getElementById('init-overlay'); if(ov) ov.classList.add('hidden');
@@ -134,6 +132,35 @@ async function init(){
     const ui=document.getElementById('user-input'); if(ui) ui.disabled=false;
     const sb=document.getElementById('send-btn'); if(sb) sb.disabled=false;
   }
+}
+
+/* Carga UNICA de la base: Apps Script (CONFIG.apiUrl) si esta configurada;
+   si no, knowledge-base.json local de respaldo. Mismo contrato en ambos casos:
+   {documents:[...]} o array pelado. Despues de cargar, todo es local. */
+async function loadKb(){
+  const urls=[];
+  if(CONFIG.apiUrl) urls.push(CONFIG.apiUrl);
+  urls.push(CONFIG.kbUrl);
+  let lastErr=null;
+  for(const url of urls){
+    try{
+      const resp=await fetch(url);
+      if(!resp.ok) throw new Error('HTTP '+resp.status);
+      const kb=await resp.json();
+      const docs=(kb && kb.documents) ? kb.documents : kb;
+      if(!Array.isArray(docs)) throw new Error('La API no devolvio documents[]');
+      return { docs, raw: kb, url };
+    }catch(e){ lastErr=e; console.warn('No se pudo cargar la base desde '+url, e); }
+  }
+  throw lastErr || new Error('Sin base disponible');
+}
+function extractEmbeddings(docs, embObj){
+  const out={};
+  (docs||[]).forEach(d=>{
+    if(d && d.id && Array.isArray(d.embedding) && d.embedding.length===CONFIG.embeddingDimensions) out[d.id]=d.embedding;
+    else if(d && d.id && embObj && Array.isArray(embObj[d.id]) && embObj[d.id].length===CONFIG.embeddingDimensions) out[d.id]=embObj[d.id];
+  });
+  return out;
 }
 
 /* UI simple para chat-keywords / chat-keyword-semantic.

@@ -48,3 +48,12 @@ Hoy el script valida/exporta y conserva/crea el `embeddings.json`; **la generaci
 - `apps-script/Code.gs` implementa eso. **Manual: lo pegás y redesplegás vos; el agente no lo despliega.**
 
 Limitaciones: primera descarga neuronal ~decenas de MB (mitigada con híbrido local inmediato); embeddings vacíos = la señal neuronal queda solo en el motor de la página.
+## Base desde Apps Script (modelo MGD)
+
+La base ya no vive solo en el frontend: `apps-script/Code.gs` expone la tabla
+como API JSON de solo lectura. El chat la carga **una sola vez** al abrir
+(`CONFIG.apiUrl` en `app.js`) y después busca 100% en local — cero red por
+consulta y cero red por timer. Mientras `apiUrl` esté vacía, se usa el
+`knowledge-base.json` local de respaldo con el mismo contrato.
+Deploy manual de Claudio (pegar, desplegar como Web App, pegar la URL `/exec`):
+ver `apps-script/DESC.md`. El agente no despliega el backend.

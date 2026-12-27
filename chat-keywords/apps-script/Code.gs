@@ -1,48 +1,107 @@
-// apps-script/Code.gs — Backend OPCIONAL (manual). NO desplegar automaticamente.
-// Sirve la KB desde la Sheet y opcionalmente busca por keywords (BM25 simple en GAS).
-// La app en Pages no lo necesita: apunta a knowledge-base.json hasta que configures backendUrl.
-var SHEET_ID = 'PONER_ID_DE_LA_PLANILLA';
+// apps-script/Code.gs — API de datos de la base de conocimiento (manual).
+// NO desplegar automaticamente: lo pega y redespliega Claudio (modelo MGD).
+//
+// Expone la tabla como API JSON de SOLO LECTURA. El frontend la consume UNA
+// sola vez al abrir (doGet sin parametros, o ?hoja=Base) y despues busca
+// 100% en local: cero red por consulta y cero red por timer (cuota GAS).
+//
+// Contrato (compatible con knowledge-base.json):
+//   GET -> { version, updated, source, model?, documents: [ {id, pregunta, respuesta, tema, intenciones, palabras_clave, ...} ] }
+//   - Encabezados de la hoja: se normalizan (minusculas, espacios -> _).
+//   - Columnas que empiezan con "_" son de control: NO salen en la API.
+//   - Filas sin "pregunta" se descartan. Sin columna "id", se genera "fila-<n>".
+//   - ?hoja=<nombre> elige hoja solo si esta en HOJAS_PERMITIDAS.
+//   - ?mode=search&q=... queda como respaldo opcional (no lo usa el arranque).
+//
+// Deploy manual (Claudio):
+//   1) Pegar este archivo en tu proyecto Apps Script vinculado a la planilla.
+//   2) (Opcional) ajustar SHEET_ID si el script no esta vinculado a la planilla.
+//   3) Desplegar como Web App: "Ejecutar como: Yo" + "Acceso: Cualquiera".
+//   4) Pegar la URL /exec en CONFIG.apiUrl del frontend (app.js).
+var SHEET_ID = ''; // vacio = planilla vinculada (getActiveSpreadsheet); o poner el ID.
+var HOJAS_PERMITIDAS = ['Base'];
 var CACHE_TTL_SECONDS = 3600;
+
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.mode === 'search' && p.q) return _search_(p.q);
+  var hoja = (p.hoja && HOJAS_PERMITIDAS.indexOf(p.hoja) >= 0) ? p.hoja : HOJAS_PERMITIDAS[0];
   var cache = CacheService.getScriptCache();
-  var key = 'kb:' + SHEET_ID;
-  var cached = cache.get(key);
-  if (cached) return _json_(cached);
-  var docs = _docs_();
-  var payload = JSON.stringify({ version: 1, documents: docs });
-  cache.put(key, payload, CACHE_TTL_SECONDS);
-  return _json_(payload);
+  var key = 'kb:' + (SHEET_ID || 'bound') + ':' + hoja + ':v1';
+  var cached = null;
+  try { cached = cache.get(key); } catch (err) {}
+  if (cached) return retornarJsonRaw_(cached);
+  var docs = _docs_(hoja);
+  var payload = JSON.stringify({
+    version: 1,
+    updated: new Date().toISOString(),
+    source: 'Apps Script (hoja: ' + hoja + ')',
+    documents: docs
+  });
+  try { cache.put(key, payload, CACHE_TTL_SECONDS); } catch (err) {}
+  return retornarJsonRaw_(payload);
 }
-function _docs_() {
-  var sheet = SpreadsheetApp.openById(SHEET_ID).getSheets()[0];
-  var values = sheet.getDataRange().getValues();
-  var headers = values[0].map(function (h) { return String(h).trim(); });
+
+function _spreadsheet_() {
+  return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
+function _headers_(values) {
+  return values[0].map(function (h) {
+    return String(h == null ? '' : h).trim().toLowerCase().replace(/\s+/g, '_');
+  });
+}
+
+function _docs_(sheetName) {
+  var sheet = _spreadsheet_().getSheetByName(sheetName);
+  if (!sheet) return [];
+  var data = sheet.getDataRange().getValues();
+  if (data.length < 2) return [];
+  var headers = _headers_(data);
   var docs = [];
-  for (var r = 1; r < values.length; r++) {
+  for (var r = 1; r < data.length; r++) {
+    var row = data[r];
     var doc = {};
-    headers.forEach(function (h, c) { if (!h.startsWith('_')) doc[h] = values[r][c]; });
-    if (doc.pregunta) docs.push(doc);
+    var tieneDatos = false;
+    headers.forEach(function (h, c) {
+      if (!h || h.charAt(0) === '_') return; // control: no se expone
+      var v = row[c];
+      if (v !== '' && v !== null && v !== undefined) tieneDatos = true;
+      doc[h] = v;
+    });
+    if (!tieneDatos || !doc.pregunta) continue;
+    if (!doc.id) doc.id = 'fila-' + (r + 1);
+    docs.push(doc);
   }
   return docs;
 }
+
 function _search_(q) {
+  var needle = String(q || '').toLowerCase().trim();
+  if (!needle) return retornarJsonRaw_(JSON.stringify({ results: [] }));
   var cache = CacheService.getScriptCache();
-  var ckey = 'ans:' + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(q).toLowerCase().trim()).map(function(b){return ('0'+(b&255).toString(16)).slice(-2);}).join('');
-  var hit = cache.get(ckey);
-  if (hit) return _json_(hit);
-  var docs = _docs_();
-  var needle = String(q).toLowerCase();
+  var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, needle)
+    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+  var ckey = 'ans:' + digest;
+  var hit = null;
+  try { hit = cache.get(ckey); } catch (err) {}
+  if (hit) return retornarJsonRaw_(hit);
+  var docs = _docs_(HOJAS_PERMITIDAS[0]);
   var results = docs.map(function (d) {
     var hay = [d.pregunta, d.intenciones, d.palabras_clave, d.tema].join(' ').toLowerCase();
-    var score = hay.indexOf(needle) >= 0 ? 2 : needle.split(/\s+/).filter(function(w){ return w && hay.indexOf(w)>=0; }).length;
+    var score = hay.indexOf(needle) >= 0 ? 2 : needle.split(/\s+/).filter(function (w) { return w && hay.indexOf(w) >= 0; }).length;
     return { id: d.id, pregunta: d.pregunta, item: d, score: score };
-  }).filter(function (r) { return r.score > 0; }).sort(function (a,b){ return b.score-a.score; }).slice(0,4);
+  }).filter(function (r) { return r.score > 0; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 4);
   var payload = JSON.stringify({ results: results });
-  cache.put(ckey, payload, CACHE_TTL_SECONDS);
-  return _json_(payload);
+  try { cache.put(ckey, payload, CACHE_TTL_SECONDS); } catch (err) {}
+  return retornarJsonRaw_(payload);
 }
-function _json_(body) { return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON); }
-// Deploy manual (Claudio): pegar, configurar SHEET_ID, desplegar como Web App,
-// y recien ahi poner CONFIG.backendUrl en el frontend. El agente NO lo despliega.
+
+function retornarJson(contenido) {
+  return ContentService.createTextOutput(JSON.stringify(contenido))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function retornarJsonRaw_(body) {
+  return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+}

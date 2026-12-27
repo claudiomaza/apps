@@ -35,3 +35,12 @@ node tools/build-kb.mjs --in mi-base.csv --out chat-keywords/knowledge-base.json
 Subir `"version"`, `CONFIG.cacheKey` y los `?v=`; commit + push a `main` → Pages.
 
 Limitaciones: léxico puro (sin sinónimos no previstos no encuentra). Backend: ver `apps-script/DESC.md` — **manual, no desplegado**.
+## Base desde Apps Script (modelo MGD)
+
+La base ya no vive solo en el frontend: `apps-script/Code.gs` expone la tabla
+como API JSON de solo lectura. El chat la carga **una sola vez** al abrir
+(`CONFIG.apiUrl` en `app.js`) y después busca 100% en local — cero red por
+consulta y cero red por timer. Mientras `apiUrl` esté vacía, se usa el
+`knowledge-base.json` local de respaldo con el mismo contrato.
+Deploy manual de Claudio (pegar, desplegar como Web App, pegar la URL `/exec`):
+ver `apps-script/DESC.md`. El agente no despliega el backend.
