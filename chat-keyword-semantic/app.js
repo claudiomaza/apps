@@ -532,7 +532,7 @@ function formatMsg(text) {
         /* ─── Pestañas: barra / lista vertical / tarjetas (tipo Chrome/Brave), configurable ─── */
         const TABS_MODE_KEY = CONFIG.tabsModeKey || 'chat:tabsMode';
         function getTabsMode(){ try{ return localStorage.getItem(TABS_MODE_KEY) || 'bar'; }catch(e){ return 'bar'; } }
-        function setTabsMode(m){ try{ localStorage.setItem(TABS_MODE_KEY, m); }catch(e){} renderTabs(); const sel=document.getElementById('tabs-mode-select'); if(sel) sel.value=m; }
+        function setTabsMode(m){ try{ localStorage.setItem(TABS_MODE_KEY, m); }catch(e){} renderTabs(); document.querySelectorAll('#tabs-mode-select,#tabs-mode-select-menu').forEach(s=>{ s.value=m; }); }
         function cycleTabsMode(){ const order=['bar','list','cards']; setTabsMode(order[(order.indexOf(getTabsMode())+1)%order.length]); }
         function openTabsOverview(){
           const mode=getTabsMode();
@@ -549,7 +549,7 @@ function formatMsg(text) {
             html+='<div class="tabs-cards">'+items.map(it=>`<div class="tab-card" onclick="${it.kind==='notes'?'openNotes()':`switchConv(${it.index})`}"><span class="tab-ico">${it.kind==='notes'?'📝':'💬'}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.title}</span><span style="display:block;font-size:.85rem;opacity:.7">${it.sub}</span></span>${it.kind==='notes'?'<span class="tab-pin">📌 fijada</span>':''}</div>`).join('')+'</div>';
           }
           content.innerHTML=html;
-          const sel=document.getElementById('tabs-mode-select'); if(sel) sel.value=mode;
+          document.querySelectorAll('#tabs-mode-select,#tabs-mode-select-menu').forEach(s=>{ s.value=mode; });
           openFullView();
         }
         function isNotesTabActive(){ return !!(window._notesTabActive); }

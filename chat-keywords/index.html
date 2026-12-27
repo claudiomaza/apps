@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chat por palabras clave — Asistente Virtual</title>
-<link rel="stylesheet" href="./styles.css?v=7">
+<link rel="stylesheet" href="./styles.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2/dist/fuse.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
@@ -30,7 +30,7 @@
             <li onclick="confirmExport()">📤 Exportar Conversación</li>
             <li onclick="confirmClear()">🗑️ Limpiar Pantalla</li>
             <li onclick="toggleDarkMode()">🌓 Cambiar Tema</li>
-            <li>🗂️ Pestañas: <select id="tabs-mode-select" onchange="setTabsMode(this.value)" style="padding:6px 8px;border-radius:999px;border:1px solid #ddd;background:var(--white);color:var(--text)"><option value="bar">Barra</option><option value="list">Lista vertical</option><option value="cards">Tarjetas</option></select></li>
+            <li>🗂️ Pestañas: <select id="tabs-mode-select-menu" onchange="setTabsMode(this.value)" style="padding:6px 8px;border-radius:999px;border:1px solid #ddd;background:var(--white);color:var(--text)"><option value="bar">Barra</option><option value="list">Lista vertical</option><option value="cards">Tarjetas</option></select></li>
             <li onclick="toggleMenu()">❌ Cerrar</li>
         </ul>
     </div>
@@ -52,7 +52,7 @@
     </div>
 
     
-<script src="../shared/engines.js?v=7"></script>
-<script src="./app.js?v=7"></script>
+<script src="../shared/engines.js?v=8"></script>
+<script src="./app.js?v=8"></script>
 </body>
 </html>
