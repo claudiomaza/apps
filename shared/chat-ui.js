@@ -58,6 +58,8 @@ function formatMsg(text) {
             renderTabs();
             const container = document.getElementById("chat-container");
             container.scrollTop = container.scrollHeight;
+            _scrollChatToBottom();
+            setTimeout(()=>{ try{ container.scrollTop=container.scrollHeight; }catch(e){} }, 60);
         }
 
         function renderMetadata(data, container) {
@@ -210,11 +212,19 @@ function formatMsg(text) {
             else if(title === "📁 Administrar Chats") manageConversations(true);
         }
 
+
+        function _scrollChatToBottom(){
+          const c=document.getElementById('chat-container'); if(!c) return;
+          const nearBottom = (c.scrollHeight - c.scrollTop - c.clientHeight) < 220;
+          if(nearBottom || c.scrollTop===0){ requestAnimationFrame(()=>{ c.scrollTop=c.scrollHeight; }); }
+        }
+
         function refreshChat() {
             document.getElementById("chat-container").innerHTML = '';
             CONVERSATIONS[activeConvIndex].messages.forEach((m, i) => renderMessage(m, i));
             document.getElementById("header-title").innerText = CONVERSATIONS[activeConvIndex].name;
             renderTabs();
+            _scrollChatToBottom();
         }
 
         function renderTabs() {
