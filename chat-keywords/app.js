@@ -1,7 +1,7 @@
 
 marked.setOptions({ breaks:true, gfm:true });
 const CONFIG = {
-  kbUrl: './knowledge-base.json?v=2', cacheKey: 'chat-keywords:kb:v2', convKey: 'chat-keywords:convs',
+  kbUrl: './knowledge-base.json?v=3', cacheKey: 'chat-keywords:kb:v2', convKey: 'chat-keywords:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular con otras palabras?',
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta', backendUrl: ''
 };

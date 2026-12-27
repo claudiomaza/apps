@@ -1,7 +1,7 @@
 
 marked.setOptions({ breaks:true, gfm:true });
 const CONFIG = {
-  kbUrl: './knowledge-base.json?v=2', embUrl: './embeddings.json?v=2',
+  kbUrl: './knowledge-base.json?v=3', embUrl: './embeddings.json?v=3',
   cacheKey: 'chat-keyword-semantic:kb:v2', embCacheKey: 'chat-keyword-semantic:emb:v2', convKey: 'chat-keyword-semantic:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular?',
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta',

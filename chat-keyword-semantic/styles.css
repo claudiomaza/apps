@@ -121,8 +121,8 @@ body.dark{ background:linear-gradient(180deg,#131314 0%,#17181a 60%,#1b1c1e 100%
 header{ background:transparent; border-bottom:1px solid rgba(0,0,0,.06); backdrop-filter:blur(8px); }
 body.dark header{ border-bottom-color:rgba(255,255,255,.08); }
 #input-area{ background:transparent; border-top:none; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); justify-content:center; }
-#user-input{ flex:0 1 760px; max-width:760px; border:1px solid #d2d6dc; border-radius:999px; padding:14px 20px; background:var(--white); box-shadow:0 1px 6px rgba(60,64,67,.18); font-size:16px; }
-body.dark #user-input{ border-color:#3c4043; box-shadow:0 1px 6px rgba(0,0,0,.5); }
+#input-area #user-input{ flex:0 1 760px; max-width:760px; border:1px solid #d2d6dc; border-radius:999px; padding:14px 20px; background:var(--white); box-shadow:0 1px 6px rgba(60,64,67,.18); font-size:16px; }
+body.dark #input-area #user-input{ border-color:#3c4043; box-shadow:0 1px 6px rgba(0,0,0,.5); }
 #send-btn{ width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#4285f4,#9b72cb); color:#fff; box-shadow:0 2px 8px rgba(66,133,244,.4); flex:0 0 auto; }
 .msg.bot{ border-radius:20px 20px 20px 6px; box-shadow:0 1px 3px rgba(60,64,67,.15); }
 .msg.user{ border-radius:20px 20px 6px 20px; background:#d3e3fd; color:#041e49; }
