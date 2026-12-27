@@ -25,6 +25,15 @@ Planilla/fuentes → tools/build-kb.mjs → knowledge-base.json + embeddings.jso
 - `embeddings.json` — vectores por `id` (hoy `{}`); generarlos en VM1/navegador con el modelo multilingüe y versionarlos evita recalcularlos en cada visita.
 - `tests/hybrid.test.mjs` — `node chat-keyword-semantic/tests/hybrid.test.mjs`.
 
+
+> **UI simple (desde esta entrega):** esta app usa la UI simple compartida
+> (`shared/simple-ui.js` + `shared/simple-body.html` + `shared/simple.css`): una sola
+> conversación, píldora de entrada y las acciones esenciales sobre cada mensaje
+> (tocar un mensaje → 🔍 Buscar en el chat · 📤 Compartir · 📌 Fijar · 🗑️ Eliminar · ❌ Cancelar),
+> más menú ☰ con buscar, fijados, compartir chat, limpiar y tema. Sin pestañas, sin bloc
+> de notas y sin vista de tarjetas. La UI completa quedó en `chat/`.
+> Motor conservado: híbrido BM25 + semántico local + neuronal multilingüe.
+
 ## Pipeline recomendado
 
 ```bash

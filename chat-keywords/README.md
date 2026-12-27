@@ -11,11 +11,21 @@ Asistente de preguntas frecuentes que busca **solo por palabras clave** (sin sig
 
 ## Archivos
 
-- `index.html`, `styles.css`, `app.js` — UI compartida desde `../shared/` (chat-ui + chat.css copiados como base común; ver nota de consolidación abajo).
+- `index.html`, `styles.css`, `app.js` — UI simple desde `../shared/simple-ui.js` (+ `simple-body.html`/`simple.css`); la UI completa vive en `../chat/`.
 - `knowledge-base.json` — esquema Drive: `pregunta, respuesta, tema, intenciones, palabras_clave` (`_*` ignorado). Hoy **datos de ejemplo**.
 - `tests/keywords.test.mjs` — `node chat-keywords/tests/keywords.test.mjs`.
 
 > Nota UI compartida: esta entrega copia la base común a cada app (`styles.css`/`app.js` incluyen el código compartido de Drive) y centraliza los motores en `shared/engines.js`. La consolidación a un único `shared/chat-ui.js` cargado por ambas se deja como refactor siguiente para no romper los handlers `onclick` históricos en una sola pasada.
+
+
+
+> **UI simple (desde esta entrega):** esta app usa la UI simple compartida
+> (`shared/simple-ui.js` + `shared/simple-body.html` + `shared/simple.css`): una sola
+> conversación, píldora de entrada y las acciones esenciales sobre cada mensaje
+> (tocar un mensaje → 🔍 Buscar en el chat · 📤 Compartir · 📌 Fijar · 🗑️ Eliminar · ❌ Cancelar),
+> más menú ☰ con buscar, fijados, compartir chat, limpiar y tema. Sin pestañas, sin bloc
+> de notas y sin vista de tarjetas. La UI completa quedó en `chat/`.
+> Motor conservado: BM25 (solo palabras clave). Tests: ver abajo.
 
 ## Actualizar la base (pipeline)
 

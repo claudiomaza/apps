@@ -1,0 +1,23 @@
+
+    <header>
+        <div id="header-title" style="font-weight: bold;">Asistente Virtual</div>
+        <div id="menu-btn" onclick="openSearchSimple()" aria-label="Abrir menú" title="Menú">☰</div>
+    </header>
+
+    <div id="simple-menu" class="simple-menu" hidden>
+        <button type="button" onclick="searchInChat()">🔍 Buscar en el chat</button>
+        <button type="button" onclick="showPinnedSimple()">📌 Mensajes fijados</button>
+        <button type="button" onclick="exportSimple()">📤 Compartir chat (.txt)</button>
+        <button type="button" onclick="clearSimple()">🗑️ Limpiar chat</button>
+        <button type="button" onclick="toggleDarkModeSimple()">🌓 Cambiar tema</button>
+        <button type="button" onclick="toggleSimpleMenu()">❌ Cerrar menú</button>
+    </div>
+    <div id="simple-pinned" class="simple-pinned" hidden></div>
+
+    <div id="context-menu"></div>
+    <div id="chat-container"></div>
+
+    <div id="input-area">
+        <input type="text" id="user-input" placeholder="Escribe un mensaje..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button id="send-btn" onclick="sendMessage()">➤</button>
+    </div>

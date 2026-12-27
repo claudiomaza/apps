@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Chat por palabras clave — Asistente Virtual</title>
-<link rel="stylesheet" href="./styles.css?v=13">
+<link rel="stylesheet" href="./styles.css?v=14">
 <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2/dist/fuse.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
@@ -16,35 +16,18 @@
 
     <header>
         <div id="header-title" style="font-weight: bold;">Asistente Virtual</div>
-        <div id="menu-btn" onclick="toggleMenu()">☰</div>
+        <div id="menu-btn" onclick="openSearchSimple()" aria-label="Abrir menú" title="Menú">☰</div>
     </header>
 
-    <div id="tabs-container"></div>
-    <div id="overlay" onclick="toggleMenu()"></div>
-    
-    <div id="side-menu">
-        <h3 style="margin-top:0">Opciones</h3>
-        <ul>
-            <li onclick="openSearch()">🔍 Buscar en Chat</li>
-            <li onclick="showHighlights()">📌 Mensajes Destacados</li>
-            <li onclick="createNewConversation()">💬 Nueva conversación</li>
-            <li onclick="manageConversations()">📁 Administrar chats</li>
-            <li onclick="openNotes()">📝 Bloc de notas</li>
-            <li onclick="confirmExport()">📤 Exportar Conversación</li>
-            <li onclick="confirmClear()">🗑️ Limpiar Pantalla</li>
-            <li onclick="toggleDarkMode()">🌓 Cambiar Tema</li>
-            <li>🗂️ Pestañas: <select id="tabs-mode-select-menu" onchange="setTabsMode(this.value)" style="padding:6px 8px;border-radius:999px;border:1px solid #ddd;background:var(--white);color:var(--text)"><option value="bar">Barra</option><option value="list">Lista vertical</option><option value="cards">Tarjetas</option></select></li>
-            <li onclick="toggleMenu()">❌ Cerrar</li>
-        </ul>
+    <div id="simple-menu" class="simple-menu" hidden>
+        <button type="button" onclick="searchInChat()">🔍 Buscar en el chat</button>
+        <button type="button" onclick="showPinnedSimple()">📌 Mensajes fijados</button>
+        <button type="button" onclick="exportSimple()">📤 Compartir chat (.txt)</button>
+        <button type="button" onclick="clearSimple()">🗑️ Limpiar chat</button>
+        <button type="button" onclick="toggleDarkModeSimple()">🌓 Cambiar tema</button>
+        <button type="button" onclick="toggleSimpleMenu()">❌ Cerrar menú</button>
     </div>
-
-    <div id="full-view">
-        <div class="view-header">
-            <h2 id="view-title">Vista</h2>
-            <button type="button" id="back-btn" onclick="closeFullView()" style="background:var(--primary); color:white; border:none; padding:10px 20px; border-radius:20px;">Volver</button>
-        </div>
-        <div id="view-content"></div>
-    </div>
+    <div id="simple-pinned" class="simple-pinned" hidden></div>
 
     <div id="context-menu"></div>
     <div id="chat-container"></div>
@@ -54,8 +37,7 @@
         <button id="send-btn" onclick="sendMessage()">➤</button>
     </div>
 
-    
-<script src="../shared/engines.js?v=13"></script>
-<script src="./app.js?v=13"></script>
+<script src="../shared/engines.js?v=14"></script>
+<script src="./app.js?v=14"></script>
 </body>
 </html>
