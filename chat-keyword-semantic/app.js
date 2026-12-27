@@ -1,15 +1,13 @@
 
 marked.setOptions({ breaks:true, gfm:true });
 const CONFIG = {
+  // Ligero: sin modelo neuronal en el cliente (sin WASM, sin descarga de ~136 MB).
   // Misma base que keywords: Apps Script (apiUrl) o knowledge-base.json de respaldo.
-  apiUrl: '', kbUrl: './knowledge-base.json?v=3', embUrl: './embeddings.json?v=3',
+  apiUrl: '', kbUrl: './knowledge-base.json?v=3',
   cacheKey: 'chat-keyword-semantic:kb:v3', embCacheKey: 'chat-keyword-semantic:emb:v3', convKey: 'chat-keyword-semantic:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular?',
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta',
-  backendUrl: '', tabsModeKey: 'chat-keyword-semantic:tabsMode', semanticThresholdNeural: 0.70, semanticThresholdLocal: 0.12,
-  modelName: 'Xenova/paraphrase-multilingual-MiniLM-L12-v2', embeddingDimensions: 384,
-  transformersUrl: 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1/dist/transformers.min.js',
-  neuralPrefetchIdleMs: 6000,
+  backendUrl: '', tabsModeKey: 'chat-keyword-semantic:tabsMode', semanticThresholdLocal: 0.12,
   includeInSearch: ['pregunta','tema','intenciones','palabras_clave']
 };
 let DATABASE = [], HYBRID = null, EMBEDDINGS = {};
@@ -17,29 +15,10 @@ let CONVERSATIONS = [];
 try { CONVERSATIONS = JSON.parse(localStorage.getItem(CONFIG.convKey)) || []; } catch(e) { CONVERSATIONS = []; }
 if (!CONVERSATIONS.length) CONVERSATIONS = [{ id: Date.now(), name: "Chat Principal", messages: [] }];
 let activeConvIndex = 0, currentTargetMsg = null, pressTimer = null;
-let embedder = null, engineReady = false, neuralReady = false, neuralInitPromise = null;
-let neuralUsedForQuery = false;
+let engineReady = false;
+// Ligero sin WASM: no hay Transformers/Orama/modelo en el cliente.
 function persistConvs(){ try{ localStorage.setItem(CONFIG.convKey, JSON.stringify(CONVERSATIONS)); }catch(e){} }
 function setInitStatus(msg){ const el=document.getElementById('init-status'); if(el) el.innerHTML=msg; }
-async function waitForLibs(){
-  loadTransformersLazy().catch(e=>console.warn('No se pudo cargar Transformers.js', e));
-  const maxWait=15000, start=Date.now();
-  while(!window.Transformers){ if(Date.now()-start>maxWait) throw new Error('Timeout cargando librerías'); await new Promise(r=>setTimeout(r,100)); }
-}
-function loadTransformersLazy(){
-  // Inyecta Transformers.js (WASM) SOLO cuando hace falta: idle o primera
-  // consulta que puede usar vectores precalculados. Nada baja al abrir.
-  if(window.Transformers) return Promise.resolve(window.Transformers);
-  if(window.__tfPromise) return window.__tfPromise;
-  window.__tfPromise=(async()=>{
-    const mod=await import(CONFIG.transformersUrl);
-    if(mod.env) mod.env.allowLocalModels=false;
-    window.Transformers={ pipeline: mod.pipeline, env: mod.env };
-    return window.Transformers;
-  })();
-  return window.__tfPromise;
-}
-function cosineSimilarity(a,b){ let dot=0,na=0,nb=0; for(let i=0;i<a.length;i++){ dot+=a[i]*b[i]; na+=a[i]*a[i]; nb+=b[i]*b[i]; } return (na&&nb)?dot/(Math.sqrt(na)*Math.sqrt(nb)):0; }
 function expandVars(item){ let full=(item&&item.respuesta)||""; return full.replace(/\{\{(.*?)\}\}/g,(m,key)=>{ const k=key.trim().toLowerCase(); const v=item[k]; return (v==null||v==='')?m:String(v); }); }
 function withViewMore(fullText){
   const paras=String(fullText).split(/\n/); if(paras.length<=1) return fullText;
@@ -52,61 +31,17 @@ function commands(q){
   return null;
 }
 function searchableText(item){ return Object.keys(item).filter(k=>CONFIG.includeInSearch.includes(k.trim().toLowerCase()) && !k.startsWith('_')).map(k=>item[k]).filter(Boolean).join('. '); }
-async function initNeuralEngine(){
-  if(neuralInitPromise) return neuralInitPromise;
-  neuralInitPromise=(async()=>{
-    try{
-      setInitStatus('Motor neuronal en segundo plano…');
-      await waitForLibs();
-      embedder=await window.Transformers.pipeline('feature-extraction', CONFIG.modelName, { quantized:true });
-      // Base precalculada: NO se recalcula. Solo completa en segundo plano los
-      // documentos sin vector (respaldo cuando la API aun no los trae).
-      const faltantes=DATABASE.filter(item=>!(Array.isArray(EMBEDDINGS[item.id]) && EMBEDDINGS[item.id].length===CONFIG.embeddingDimensions));
-      for(const item of faltantes){
-        const output=await embedder(searchableText(item)||(item.pregunta||''), { pooling:'mean', normalize:true });
-        EMBEDDINGS[item.id]=Array.from(output.data);
-      }
-      if(window.ChatEngines && DATABASE.length) HYBRID=window.ChatEngines.buildHybrid(DATABASE, EMBEDDINGS);
-      neuralReady=true;
-    }catch(e){ console.warn('Motor neuronal multilingüe no disponible; sigo con híbrido local.',e); neuralReady=false; }
-  })();
-  return neuralInitPromise;
-}
-function preloadNeuralIdle(){
-  // Prefetch perezoso en idle: si el usuario no consulta antes, el modelo ya
-  // esta calentito; si consulta antes, findAnswer lo espera solo esa vez.
-  const kick=()=>{ initNeuralEngine(); };
-  if('requestIdleCallback' in window) requestIdleCallback(kick, { timeout: CONFIG.neuralPrefetchIdleMs || 6000 });
-  else setTimeout(kick, CONFIG.neuralPrefetchIdleMs || 6000);
-}
-async function getEmbedding(text){ const output=await embedder(text,{pooling:'mean',normalize:true}); return Array.from(output.data); }
-async function backendSearch(q){
-  if(!CONFIG.backendUrl) return null;
-  const resp=await fetch(CONFIG.backendUrl+'?mode=search&q='+encodeURIComponent(q));
-  if(!resp.ok) throw new Error('backend '+resp.status);
-  return await resp.json();
-}
 async function findAnswer(qText){
   if(!DATABASE.length) return CONFIG.fallbackMsg;
   const q=String(qText||"").trim();
   const cmd=commands(q); if(cmd) return cmd;
-  let results=[], neuralUsed=false, qEmb=null;
-  // Neuronal perezoso: vectoriza SOLO el texto del usuario (WASM) y matchea por
-  // coseno contra los vectores precalculados de Apps Script (EMBEDDINGS por id).
-  // Sin vectores precalculados y sin motor listo todavia, no espera: sigue local.
-  const hayPrecalc = DATABASE.some(d=>Array.isArray(EMBEDDINGS[d.id]));
-  if(!neuralReady && hayPrecalc) initNeuralEngine(); // dispara sin bloquear la respuesta
-  if(neuralReady && embedder){
-    try{
-      qEmb=await getEmbedding(q);
-      const scored=DATABASE.map((item,i)=>({index:i, item, score:cosineSimilarity(qEmb, EMBEDDINGS[item.id]||[])}))
-        .filter(r=>r.score>=CONFIG.semanticThresholdNeural)
-        .sort((a,b)=>b.score-a.score).slice(0, CONFIG.maxSuggestions+1);
-      if(scored.length){ neuralUsed=true; neuralUsedForQuery=true; results=scored; }
-    }catch(e){ console.warn('Fallo motor neuronal, uso híbrido local.',e); }
-  }
-  if(!results.length && HYBRID){
-    const hy=HYBRID.search(q, CONFIG.maxSuggestions+1, qEmb);
+  // Ligero sin WASM: BM25 + semantico local (sinonimos ES + TF-IDF/trigramas)
+  // de shared/engines.js. Los vectores precalculados (_embedding de Apps Script,
+  // si existen) viajan en la base pero aca NO se usan: sin vector de consulta
+  // neuronal no hay coseno. Quedan guardados para una futura via servidor.
+  let results=[];
+  if(HYBRID){
+    const hy=HYBRID.search(q, CONFIG.maxSuggestions+1, null);
     if(hy.length && hy[0].score>0) results=hy;
   }
   if(!results.length){
@@ -115,8 +50,8 @@ async function findAnswer(qText){
   }
   if(!results.length) return CONFIG.fallbackMsg;
   const top=results[0];
-  const pct=neuralUsed? Math.round(Math.max(0,Math.min(1,top.score))*100) : Math.round(Math.max(0,Math.min(1,top.score))*100);
-  const label=neuralUsed? 'neuronal multilingüe' : (HYBRID.hasEmbeddings? 'híbrido + embeddings' : 'híbrido local');
+  const pct=Math.round(Math.max(0,Math.min(1,top.score))*100);
+  const label='híbrido local · ligero sin WASM';
   const out={ respuesta:`<div class="confidence-badge">🧠 ${pct}% relevancia · ${label}</div>\n\n`+withViewMore(expandVars(top.item)) };
   const sugg=results.slice(1);
   if(CONFIG.showSuggestions && sugg.length) out.buttons=sugg.map(r=>({label:r.item[CONFIG.suggestionColumn]||r.item.pregunta,command:r.item.pregunta}));
@@ -141,11 +76,9 @@ async function init(){
     try{ const c=localStorage.getItem(CONFIG.cacheKey); if(c) docs=JSON.parse(c).documents; }catch(e){}
     try{ const c=localStorage.getItem(CONFIG.embCacheKey); if(c){ const ce=JSON.parse(c); emb=(ce && ce.vectors) ? ce.vectors : ce; } }catch(e){}
     if(!docs){ const loaded=await loadKb(); docs=loaded.docs; try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(loaded.raw)); }catch(e){} }
-    if(!emb){
-      try{ const r=await fetch(CONFIG.embUrl); if(r.ok){ const ej=await r.json(); emb=(ej && ej.vectors) ? ej.vectors : ej; try{ localStorage.setItem(CONFIG.embCacheKey, JSON.stringify(ej)); }catch(e){} } }catch(e){}
-    }
+    // Sin WASM no bajamos embeddings.json: los vectores de la API quedan en DATABASE (doc.embedding) sin usar por ahora.
     DATABASE=docs;
-    // Base precalculada: embeddings por id (columna embedding de la API o embeddings.json).
+    // Vectores precalculados de la API (doc.embedding): se conservan, sin uso neuronal en modo ligero.
     EMBEDDINGS=extractEmbeddings(DATABASE, emb);
     HYBRID=window.ChatEngines.buildHybrid(DATABASE, EMBEDDINGS);
     engineReady=true;
@@ -155,7 +88,6 @@ async function init(){
     if(!CONVERSATIONS[activeConvIndex].messages.length){ addMsg({respuesta:"¡Hola! Soy tu **Asistente Virtual** (keywords + semántico). ¿En qué puedo ayudarte hoy?",buttons:[{label:"📂 VER OPCIONES",command:"/temas"}]},'bot'); }
     else refreshChat();
     persistConvs();
-    preloadNeuralIdle(); // neuronal perezoso: no baja el modelo al abrir; idle o primera consulta
   }catch(e){
     console.error('Error en init:',e);
     const st=document.getElementById('init-status'); if(st) st.innerHTML=`<span style="color:#ff5252">⚠️ Error: ${e.message}</span><br><br><button onclick="location.reload()" style="background:white; color:black; border:none; padding:8px 16px; border-radius:4px; cursor:pointer">Reintentar</button>`;
@@ -187,8 +119,8 @@ async function loadKb(){
 function extractEmbeddings(docs, embObj){
   const out={};
   (docs||[]).forEach(d=>{
-    if(d && d.id && Array.isArray(d.embedding) && d.embedding.length===CONFIG.embeddingDimensions) out[d.id]=d.embedding;
-    else if(d && d.id && embObj && Array.isArray(embObj[d.id]) && embObj[d.id].length===CONFIG.embeddingDimensions) out[d.id]=embObj[d.id];
+    if(d && d.id && Array.isArray(d.embedding) && d.embedding.length) out[d.id]=d.embedding;
+    else if(d && d.id && embObj && Array.isArray(embObj[d.id]) && embObj[d.id].length) out[d.id]=embObj[d.id];
   });
   return out;
 }

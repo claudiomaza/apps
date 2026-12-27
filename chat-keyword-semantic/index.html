@@ -7,16 +7,12 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Chat keywords + semántico — Asistente Virtual</title>
-<link rel="stylesheet" href="./styles.css?v=19">
+<link rel="stylesheet" href="./styles.css?v=20">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
-<!-- Neuronal LAZY (WASM): no se cargan Orama ni Transformers al abrir.
-     El match es coseno directo contra los vectores precalculados (EMBEDDINGS).
-     El preload idle / primera consulta los inyecta desde CONFIG.transformersUrl.
-     Ver app.js: loadTransformersLazy() + initNeuralEngine(). -->
+<!-- Ligero sin WASM: sin Transformers/Orama/modelo en el cliente. Motor local en shared/engines.js. -->
 </head>
 <body>
-<div id="init-overlay" hidden><div id="init-status" hidden></div></div>
 
     <header>
         <div id="header-title" style="font-weight: bold;">Asistente Virtual</div>
@@ -41,7 +37,7 @@
         <button id="send-btn" onclick="sendMessage()">➤</button>
     </div>
 
-<script src="../shared/engines.js?v=19"></script>
-<script src="./app.js?v=19"></script>
+<script src="../shared/engines.js?v=20"></script>
+<script src="./app.js?v=20"></script>
 </body>
 </html>

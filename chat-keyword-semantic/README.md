@@ -7,20 +7,20 @@ Planilla/fuentes → tools/build-kb.mjs → knowledge-base.json + embeddings.jso
 → GitHub Pages → UI compartida
    ├─ KeywordEngine BM25
    ├─ SemanticLocal (TF-IDF + sinónimos ES + trigramas)
-   └─ Motor neuronal multilingüe en segundo plano (Transformers.js, bajo demanda)
+   └─ Ligero sin WASM: cero descarga de modelo; todo local (BM25 + sinónimos/TF-IDF)
    (fusión RRF; embeddings precomputados suman como señal extra)
 ```
 
 | Decisión | Full frontend (elegido) | Backend Apps Script (opcional) |
 |---|---|---|
 | Embeddings | `embeddings.json` versionado y/o calculados en el navegador | Mismos embeddings pegados en `Code.gs` |
-| IA en GAS | — | **Transformers.js/ONNX no corre en GAS** (V8 sin runtime WASM pesado, límites de memoria/tiempo). En GAS solo cosine sobre embeddings + `CacheService` |
-| Modelo elegido | `Xenova/paraphrase-multilingual-MiniLM-L12-v2` (384 dims, multilingüe, mejor en español que el `all-MiniLM-L6-v2` inglés de Drive) | — |
-| Arranque | Abre con híbrido local; el neuronal carga después sin bloquear | — |
+| IA en GAS | — | **Transformers.js/ONNX no corre en GAS** (sin runtime viable). GAS solo expone la tabla; el cálculo neuronal, si se usa, vive en GitHub Actions y el resultado (`_embedding`) hoy no se usa en el cliente ligero |
+| Modelo (solo pre-cálculo en Actions) | `Xenova/paraphrase-multilingual-MiniLM-L12-v2` (384 dims, onnx cuantizado ~118 MB + tokenizer ~17 MB). **No se descarga en el navegador** en modo ligero | — |
+| Arranque | Abre y responde al instante con el híbrido local; sin overlay, sin WASM, sin esperas | — |
 
 ## Archivos
 
-- `index.html` (importmap Orama + Transformers.js CDN, overlay), `styles.css`, `app.js` (híbrido, genera vector de consulta si el neuronal está listo y fusiona con BM25/local/embeddings).
+- `index.html` (sin Orama ni Transformers; solo marked + DOMPurify), `styles.css`, `app.js` (híbrido local: BM25 + sinónimos ES + TF-IDF/trigramas; sin vector de consulta neuronal).
 - `knowledge-base.json` — **datos de ejemplo** (mismo esquema Drive).
 - `embeddings.json` — vectores por `id` (hoy `{}`); generarlos en VM1/navegador con el modelo multilingüe y versionarlos evita recalcularlos en cada visita.
 - `tests/hybrid.test.mjs` — `node chat-keyword-semantic/tests/hybrid.test.mjs`.
@@ -32,14 +32,14 @@ Planilla/fuentes → tools/build-kb.mjs → knowledge-base.json + embeddings.jso
 > (tocar un mensaje → 🔍 Buscar en el chat · 📤 Compartir · 📌 Fijar · 🗑️ Eliminar · ❌ Cancelar),
 > más menú ☰ con buscar, fijados, compartir chat, limpiar y tema. Sin pestañas, sin bloc
 > de notas y sin vista de tarjetas. La UI completa quedó en `chat/`.
-> Motor conservado: híbrido BM25 + semántico local + neuronal multilingüe.
+> Motor actual: híbrido local ligero (BM25 + semántico local), sin WASM. Los vectores precalculados de Actions quedan en la base sin uso hasta adoptar la vía servidor.
 
 ## Pipeline recomendado
 
 ```bash
 node tools/build-kb.mjs --in mi-base.csv --out chat-keyword-semantic/knowledge-base.json --embeddings chat-keyword-semantic/embeddings.json
 ```
-Hoy el script valida/exporta y conserva/crea el `embeddings.json`; **la generación neuronal de embeddings es un paso manual en VM1** (descargar `paraphrase-multilingual-MiniLM-L12-v2` una vez, vectorizar y commitear el JSON), documentado acá a propósito para no prometer una corrida que este entorno no hizo.
+El pre-cálculo neuronal lo hace GitHub Actions (`tools/calc-embeddings.mjs`, mismo modelo) y lo devuelve a la hoja por `doPost`. En modo ligero el frontend **no lo usa** (sin vector de consulta no hay coseno útil): queda persistido para una futura vía servidor.
 
 ## Backend Apps Script: qué sí y qué no puede hacer
 
@@ -47,7 +47,7 @@ Hoy el script valida/exporta y conserva/crea el `embeddings.json`; **la generaci
 - **Sí puede**: cosine similarity en JS puro sobre `embeddings.json` precomputados + caché por consulta normalizada (`CacheService`, TTL 1 h). Hoy el frontend ni siquiera necesita ese respaldo.
 - `apps-script/Code.gs` implementa eso. **Manual: lo pegás y redesplegás vos; el agente no lo despliega.**
 
-Limitaciones: primera descarga neuronal ~decenas de MB (mitigada con híbrido local inmediato); embeddings vacíos = la señal neuronal queda solo en el motor de la página.
+Limitaciones: sin red neuronal en el cliente, el «semántico» es el local (sinónimos/TF-IDF). El peso al abrir es la web liviana (~50 KB gzip con la KB de ejemplo); la KB real suma según documentos.
 ## Base desde Apps Script (modelo MGD)
 
 La base ya no vive solo en el frontend: `apps-script/Code.gs` expone la tabla
