@@ -476,7 +476,7 @@ function formatMsg(text) {
           if(mode==='list'){
             html+=items.map(it=>`<div class="conv-item" onclick="${it.kind==='notes'?'openNotes()':`switchConv(${it.index})`}"><div class="conv-name">${it.title} <small style="opacity:.6">${it.sub}</small></div></div>`).join('');
           } else {
-            html+='<div class="tabs-cards">'+items.map(it=>`<div class="tab-card" onclick="${it.kind==='notes'?'openNotes()':`switchConv(${it.index})`}"><div style="font-weight:600">${it.title}</div><div style="font-size:.85rem;opacity:.7">${it.sub}</div></div>`).join('')+'</div>';
+            html+='<div class="tabs-cards">'+items.map(it=>`<div class="tab-card" onclick="${it.kind==='notes'?'openNotes()':`switchConv(${it.index})`}"><span class="tab-ico">${it.kind==='notes'?'📝':'💬'}</span><span style="flex:1;min-width:0"><span style="display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.title}</span><span style="display:block;font-size:.85rem;opacity:.7">${it.sub}</span></span>${it.kind==='notes'?'<span class="tab-pin">📌 fijada</span>':''}</div>`).join('')+'</div>';
           }
           content.innerHTML=html;
           const sel=document.getElementById('tabs-mode-select'); if(sel) sel.value=mode;

@@ -133,6 +133,8 @@ body.dark .note-item{ border-color:rgba(255,255,255,.1); }
 
 /* ─── Pestañas fijadas + vista general (lista/tarjetas) ─── */
 .tab-overview-btn{ margin-left:auto; font-size:15px; }
-.tabs-cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
-.tab-card{ background:var(--white); border:1px solid rgba(0,0,0,.08); border-radius:14px; padding:14px; cursor:pointer; box-shadow:0 1px 4px rgba(60,64,67,.15); }
+.tabs-cards{ display:flex; flex-direction:column; gap:10px; }
+.tab-card{ background:var(--white); border:1px solid rgba(0,0,0,.08); border-radius:14px; padding:14px 16px; cursor:pointer; box-shadow:0 1px 4px rgba(60,64,67,.15); width:100%; box-sizing:border-box; display:flex; align-items:center; gap:12px; text-align:left; }
+.tab-card .tab-pin{ margin-left:auto; opacity:.7; font-size:13px; flex:none; }
+.tab-card .tab-ico{ font-size:18px; flex:none; }
 body.dark .tab-card{ border-color:rgba(255,255,255,.1); }
