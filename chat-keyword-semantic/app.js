@@ -5,7 +5,7 @@ const CONFIG = {
   cacheKey: 'chat-keyword-semantic:kb:v2', embCacheKey: 'chat-keyword-semantic:emb:v2', convKey: 'chat-keyword-semantic:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular?',
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta',
-  backendUrl: '', semanticThresholdNeural: 0.70, semanticThresholdLocal: 0.12,
+  backendUrl: '', tabsModeKey: 'chat-keyword-semantic:tabsMode', semanticThresholdNeural: 0.70, semanticThresholdLocal: 0.12,
   modelName: 'Xenova/paraphrase-multilingual-MiniLM-L12-v2', embeddingDimensions: 384,
   includeInSearch: ['pregunta','tema','intenciones','palabras_clave']
 };
@@ -358,30 +358,31 @@ function formatMsg(text) {
         function renderTabs() {
             const container = document.getElementById("tabs-container");
             container.innerHTML = "";
+            // Pestaña fijada: Bloc de notas (siempre presente, junto a los chats)
+            const notesTab = document.createElement("div");
+            notesTab.className = `tab ${isNotesTabActive() ? 'active' : ''}`;
+            notesTab.innerHTML = `<span>📌 📝 Bloc de notas</span>`;
+            notesTab.title = "Bloc de notas (fijado, local)";
+            notesTab.onclick = () => openNotes();
+            container.appendChild(notesTab);
             CONVERSATIONS.forEach((c, i) => {
                 const tab = document.createElement("div");
-                tab.className = `tab ${i === activeConvIndex ? 'active' : ''}`;
+                tab.className = `tab ${i === activeConvIndex && !isNotesTabActive() ? 'active' : ''}`;
                 tab.innerHTML = `<span>${c.name}</span>`;
                 tab.onclick = () => switchConv(i);
-                
-                // Click sostenido / Context menu para opciones
-                tab.oncontextmenu = (e) => {
-                    e.preventDefault();
-                    showTabOptions(e, i);
-                };
-                
-                // Simulación para móviles (touch)
-                tab.ontouchstart = (e) => {
-                    pressTimer = window.setTimeout(() => showTabOptions(e.touches[0], i), 600);
-                };
+                tab.oncontextmenu = (e) => { e.preventDefault(); showTabOptions(e, i); };
+                tab.ontouchstart = (e) => { pressTimer = window.setTimeout(() => showTabOptions(e.touches[0], i), 600); };
                 tab.ontouchend = () => clearTimeout(pressTimer);
-                tab.onmousedown = (e) => {
-                    pressTimer = window.setTimeout(() => showTabOptions(e, i), 600);
-                };
+                tab.onmousedown = (e) => { pressTimer = window.setTimeout(() => showTabOptions(e, i), 600); };
                 tab.onmouseup = () => clearTimeout(pressTimer);
-
                 container.appendChild(tab);
             });
+            // Botón tipo Chrome/Brave: abre todas las pestañas (lista/tarjetas) o cicla el modo
+            const ov = document.createElement("div");
+            ov.className = "tab tab-overview-btn";
+            ov.innerHTML = `<span title="Ver todas las pestañas">🗂️</span>`;
+            ov.onclick = () => openTabsOverview();
+            container.appendChild(ov);
         }
 
         function showTabOptions(e, index) {
@@ -444,6 +445,7 @@ function formatMsg(text) {
         }
 
         function switchConv(index) {
+            window._notesTabActive=false;
             activeConvIndex = index;
             refreshChat();
             closeFullView();
@@ -527,29 +529,78 @@ function formatMsg(text) {
         function confirmClear() { if(confirm("¿Limpiar pantalla?")) { CONVERSATIONS[activeConvIndex].messages = []; refreshChat(); toggleMenu(); } }
         function toggleMenu() { document.getElementById('side-menu').classList.toggle('active'); document.getElementById('overlay').classList.toggle('active'); }
 
-        /* ─── Bloc de notas local (IndexedDB, sin red) ─── */
+        /* ─── Pestañas: barra / lista vertical / tarjetas (tipo Chrome/Brave), configurable ─── */
+        const TABS_MODE_KEY = CONFIG.tabsModeKey || 'chat:tabsMode';
+        function getTabsMode(){ try{ return localStorage.getItem(TABS_MODE_KEY) || 'bar'; }catch(e){ return 'bar'; } }
+        function setTabsMode(m){ try{ localStorage.setItem(TABS_MODE_KEY, m); }catch(e){} renderTabs(); const sel=document.getElementById('tabs-mode-select'); if(sel) sel.value=m; }
+        function cycleTabsMode(){ const order=['bar','list','cards']; setTabsMode(order[(order.indexOf(getTabsMode())+1)%order.length]); }
+        function openTabsOverview(){
+          const mode=getTabsMode();
+          if(mode==='bar'){ cycleTabsMode(); return; }
+          const content=document.getElementById("view-content");
+          document.getElementById("view-title").innerText = (mode==='list' ? "🗂️ Pestañas — lista" : "🗂️ Pestañas — tarjetas");
+          let html='<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><label style="font-size:.9rem">Vista de pestañas:</label><select id="tabs-mode-select" onchange="setTabsMode(this.value)" style="padding:8px 10px;border-radius:999px;border:1px solid #ddd;background:var(--white);color:var(--text)"><option value="bar">Barra</option><option value="list">Lista vertical</option><option value="cards">Tarjetas</option></select><span style="font-size:.85rem;opacity:.7">Tocá una pestaña para abrirla. 📌 = fijada.</span></div>';
+          const items=[];
+          CONVERSATIONS.forEach((c,i)=>items.push({kind:'chat', index:i, title:c.name, sub:c.messages.length+' mensajes'}));
+          items.push({kind:'notes', index:-1, title:'📝 Bloc de notas', sub:'Pestaña fijada · notas locales (IndexedDB)'});
+          if(mode==='list'){
+            html+=items.map(it=>`<div class="conv-item" onclick="${it.kind==='notes'?'openNotes()':`switchConv(${it.index})`}"><div class="conv-name">${it.title} <small style="opacity:.6">${it.sub}</small></div></div>`).join('');
+          } else {
+            html+='<div class="tabs-cards">'+items.map(it=>`<div class="tab-card" onclick="${it.kind==='notes'?'openNotes()':`switchConv(${it.index})`}"><div style="font-weight:600">${it.title}</div><div style="font-size:.85rem;opacity:.7">${it.sub}</div></div>`).join('')+'</div>';
+          }
+          content.innerHTML=html;
+          const sel=document.getElementById('tabs-mode-select'); if(sel) sel.value=mode;
+          openFullView();
+        }
+        function isNotesTabActive(){ return !!(window._notesTabActive); }
+
+        /* ─── Bloc de notas local CRUD (IndexedDB, sin red) — pestaña fijada en la barra ─── */
         const NOTES_DB = 'chat-notes-v1', NOTES_STORE = 'notes';
         function _notesOpen(){ return new Promise((res,rej)=>{ const r=indexedDB.open(NOTES_DB,1); r.onupgradeneeded=()=>{ r.result.createObjectStore(NOTES_STORE,{keyPath:'id'}); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
         async function _notesAll(){ const db=await _notesOpen(); return new Promise((res,rej)=>{ const tx=db.transaction(NOTES_STORE,'readonly'); const rq=tx.objectStore(NOTES_STORE).getAll(); rq.onsuccess=()=>res(rq.result||[]); rq.onerror=()=>rej(rq.error); }); }
         async function _notesPut(n){ const db=await _notesOpen(); return new Promise((res,rej)=>{ const tx=db.transaction(NOTES_STORE,'readwrite'); tx.objectStore(NOTES_STORE).put(n); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
         async function _notesDel(id){ const db=await _notesOpen(); return new Promise((res,rej)=>{ const tx=db.transaction(NOTES_STORE,'readwrite'); tx.objectStore(NOTES_STORE).delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
         function _notesEsc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-        function _notesFromText(){
+        let _editingNoteId = null;
+        function _notesEdit(id, text){
+          _editingNoteId=id;
+          const ta=document.getElementById('notes-source'); const btn=document.getElementById('notes-save-btn');
+          if(ta) ta.value=text||'';
+          if(btn) btn.textContent='Actualizar nota';
+          const view=document.getElementById('view-content'); if(view) view.scrollTop=0;
+          if(ta) ta.focus();
+        }
+        function _notesCancelEdit(){ _editingNoteId=null; const ta=document.getElementById('notes-source'); const btn=document.getElementById('notes-save-btn'); if(ta) ta.value=''; if(btn) btn.textContent='Guardar nota'; }
+        async function _notesSave(){
           const src=document.getElementById('notes-source');
           if(!src) return;
           const txt=src.value.trim();
           if(!txt){ alert('Escribí una nota primero.'); return; }
-          _notesPut({id:'n'+Date.now(), text:txt, updated:new Date().toISOString()}).then(()=>{ src.value=''; openNotes(); }).catch(e=>alert('No se pudo guardar: '+e.message));
+          try{
+            if(_editingNoteId){ await _notesPut({id:_editingNoteId, text:txt, updated:new Date().toISOString()}); }
+            else { await _notesPut({id:'n'+Date.now(), text:txt, updated:new Date().toISOString()}); }
+            _editingNoteId=null; src.value='';
+            const btn=document.getElementById('notes-save-btn'); if(btn) btn.textContent='Guardar nota';
+            await openNotes(true);
+          }catch(e){ alert('No se pudo guardar: '+e.message); }
         }
-        async function openNotes(){
-          toggleMenu();
+        function _notesFromText(){ return _notesSave(); }
+        async function _notesExport(){
+          const list=await _notesAll().catch(()=>[]);
+          const blob=new Blob(['\ufeff'+list.map(n=>`${n.updated||''}\n${n.text}`).join('\n---\n')],{type:'text/plain;charset=utf-8'});
+          const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='bloc-de-notas.txt'; a.click(); URL.revokeObjectURL(url);
+        }
+        async function openNotes(keepOpen){
+          window._notesTabActive=true;
+          if(!keepOpen){ const sm=document.getElementById('side-menu'); if(sm && sm.classList.contains('active')) toggleMenu(); }
+          renderTabs();
           const list=await _notesAll().catch(()=>[]);
           list.sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')));
-          document.getElementById('view-title').textContent='📝 Bloc de notas';
+          document.getElementById('view-title').textContent='📝 Bloc de notas (fijado)';
           document.getElementById('view-content').innerHTML =
-            '<p style="color:var(--muted,#666);font-size:.9rem">Notas locales en este navegador (IndexedDB). Sin red, sin sincronización.</p>' +
+            '<p style="color:var(--muted,#666);font-size:.9rem">Pestaña fijada junto a tus chats. Notas locales en este navegador (IndexedDB). Sin red, sin sincronización. CRUD completo: crear, leer, editar y borrar.</p>' +
             '<textarea id="notes-source" rows="4" placeholder="Escribí una nota…" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ddd;border-radius:12px;resize:vertical"></textarea>' +
-            '<div style="margin:8px 0 14px"><button onclick="_notesFromText()" style="background:var(--primary);color:#fff;border:none;padding:8px 16px;border-radius:20px;cursor:pointer">Guardar nota</button></div>' +
-            (list.length ? list.map(n=>`<div class="note-item"><div style="white-space:pre-wrap">${_notesEsc(n.text)}</div><small style="opacity:.6">${_notesEsc(n.updated||'')}</small> <button onclick="_notesDel('${n.id}').then(()=>openNotes())" title="Eliminar" style="border:none;background:none;cursor:pointer">🗑️</button></div>`).join('') : '<p>Sin notas todavía.</p>');
+            '<div style="margin:8px 0 14px;display:flex;gap:8px;flex-wrap:wrap"><button id="notes-save-btn" onclick="_notesSave()" style="background:var(--primary);color:#fff;border:none;padding:8px 16px;border-radius:20px;cursor:pointer">Guardar nota</button><button onclick="_notesCancelEdit()" style="background:transparent;border:1px solid #ddd;color:var(--text);padding:8px 16px;border-radius:20px;cursor:pointer">Cancelar edición</button><button onclick="_notesExport()" style="background:transparent;border:1px solid #ddd;color:var(--text);padding:8px 16px;border-radius:20px;cursor:pointer">Exportar .txt</button></div>' +
+            (list.length ? list.map(n=>`<div class="note-item"><div style="white-space:pre-wrap">${_notesEsc(n.text)}</div><small style="opacity:.6">${_notesEsc(n.updated||'')}</small> <button onclick="_notesEdit('${n.id}', ${_notesEsc(JSON.stringify(n.text))})" title="Editar" style="border:none;background:none;cursor:pointer">✏️</button> <button onclick="_notesDel('${n.id}').then(()=>openNotes(true))" title="Eliminar" style="border:none;background:none;cursor:pointer">🗑️</button></div>`).join('') : '<p>Sin notas todavía.</p>');
           document.getElementById('full-view').style.display='block';
         }
