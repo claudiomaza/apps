@@ -72,6 +72,27 @@ async function init(){
    sin vista tarjetas/lista: una sola conversacion local.
    Lo especifico de cada motor (sendMessage/init/findAnswer) vive en el boot
    de cada app ANTES de este bloque: este archivo solo pinta y actua. */
+
+/* UI simple para chat-keywords / chat-keyword-semantic.
+   Conserva las acciones esenciales sobre el mensaje: buscar en el chat,
+   compartir, eliminar, cancelar y fijar (destacar). Sin pestanas, sin bloc,
+   sin vista tarjetas/lista: una sola conversacion local.
+   Lo especifico de cada motor (sendMessage/init/findAnswer) vive en el boot
+   de cada app ANTES de este bloque: este archivo solo pinta y actua. */
+/* Formato de mensajes (el mismo de la UI completa): Markdown -> HTML seguro */
+function formatMsg(text){
+  return DOMPurify.sanitize(marked.parse(text), {
+    ALLOWED_TAGS: ['b','i','em','strong','a','div','br','hr','span','p','ul','li','small'],
+    ALLOWED_ATTR: ['href','target','id','style','class','data-target','data-command']
+  });
+}
+function stripMarkdown(text){
+  return String(text||'')
+    .replace(/\*\*(.*?)\*\*/g,'$1').replace(/\*(.*?)\*/g,'$1')
+    .replace(/__(.*?)__/g,'$1').replace(/_(.*?)_/g,'$1')
+    .replace(/\[(.*?)\]\(.*?\)/g,'$1').replace(/#{1,6}\s?(.*)/g,'$1')
+    .replace(/`{1,3}(.*?)`{1,3}/g,'$1').replace(/\\n/g,'\n').trim();
+}
 function _escSimple(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function _simpleScrollBottom(){
   const c=document.getElementById('chat-container'); if(!c) return;
