@@ -3,7 +3,7 @@ marked.setOptions({ breaks:true, gfm:true });
 const CONFIG = {
   // Base unica: Apps Script (apiUrl) con knowledge-base.json de respaldo.
   // Pegar la URL /exec del despliegue; vacia = solo el JSON local.
-  apiUrl: '', kbUrl: './knowledge-base.json?v=3', cacheKey: 'chat-keywords:kb:v2', convKey: 'chat-keywords:convs',
+  apiUrl: '', kbUrl: './knowledge-base.json?v=3', cacheKey: 'chat-keywords:kb:v3', convKey: 'chat-keywords:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular con otras palabras?',
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta', backendUrl: '', tabsModeKey: 'chat-keywords:tabsMode'
 };

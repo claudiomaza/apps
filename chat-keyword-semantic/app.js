@@ -3,7 +3,7 @@ marked.setOptions({ breaks:true, gfm:true });
 const CONFIG = {
   // Misma base que keywords: Apps Script (apiUrl) o knowledge-base.json de respaldo.
   apiUrl: '', kbUrl: './knowledge-base.json?v=3', embUrl: './embeddings.json?v=3',
-  cacheKey: 'chat-keyword-semantic:kb:v2', embCacheKey: 'chat-keyword-semantic:emb:v2', convKey: 'chat-keyword-semantic:convs',
+  cacheKey: 'chat-keyword-semantic:kb:v3', embCacheKey: 'chat-keyword-semantic:emb:v3', convKey: 'chat-keyword-semantic:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular?',
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta',
   backendUrl: '', tabsModeKey: 'chat-keyword-semantic:tabsMode', semanticThresholdNeural: 0.70, semanticThresholdLocal: 0.12,
