@@ -4,13 +4,13 @@ const CONFIG = {
   // Ligero: sin modelo neuronal en el cliente (sin WASM, sin descarga de ~136 MB).
   // Misma base que keywords: Apps Script (apiUrl) o knowledge-base.json de respaldo.
   apiUrl: '', kbUrl: './knowledge-base.json?v=3',
-  cacheKey: 'chat-keyword-semantic:kb:v3', embCacheKey: 'chat-keyword-semantic:emb:v3', convKey: 'chat-keyword-semantic:convs',
+  cacheKey: 'chat-keyword-semantic:kb:v3', convKey: 'chat-keyword-semantic:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular?',
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta',
   backendUrl: '', tabsModeKey: 'chat-keyword-semantic:tabsMode', semanticThresholdLocal: 0.12,
   includeInSearch: ['pregunta','tema','intenciones','palabras_clave']
 };
-let DATABASE = [], HYBRID = null, EMBEDDINGS = {};
+let DATABASE = [], HYBRID = null;
 let CONVERSATIONS = [];
 try { CONVERSATIONS = JSON.parse(localStorage.getItem(CONFIG.convKey)) || []; } catch(e) { CONVERSATIONS = []; }
 if (!CONVERSATIONS.length) CONVERSATIONS = [{ id: Date.now(), name: "Chat Principal", messages: [] }];
@@ -18,7 +18,6 @@ let activeConvIndex = 0, currentTargetMsg = null, pressTimer = null;
 let engineReady = false;
 // Ligero sin WASM: no hay Transformers/Orama/modelo en el cliente.
 function persistConvs(){ try{ localStorage.setItem(CONFIG.convKey, JSON.stringify(CONVERSATIONS)); }catch(e){} }
-function setInitStatus(msg){ const el=document.getElementById('init-status'); if(el) el.innerHTML=msg; }
 function expandVars(item){ let full=(item&&item.respuesta)||""; return full.replace(/\{\{(.*?)\}\}/g,(m,key)=>{ const k=key.trim().toLowerCase(); const v=item[k]; return (v==null||v==='')?m:String(v); }); }
 function withViewMore(fullText){
   const paras=String(fullText).split(/\n/); if(paras.length<=1) return fullText;
@@ -36,9 +35,8 @@ async function findAnswer(qText){
   const q=String(qText||"").trim();
   const cmd=commands(q); if(cmd) return cmd;
   // Ligero sin WASM: BM25 + semantico local (sinonimos ES + TF-IDF/trigramas)
-  // de shared/engines.js. Los vectores precalculados (_embedding de Apps Script,
-  // si existen) viajan en la base pero aca NO se usan: sin vector de consulta
-  // neuronal no hay coseno. Quedan guardados para una futura via servidor.
+  // de shared/engines.js. Apps Script solo convierte la tabla en JSON: sin
+  // vectores, sin Actions, sin descarga de modelo.
   let results=[];
   if(HYBRID){
     const hy=HYBRID.search(q, CONFIG.maxSuggestions+1, null);
@@ -71,18 +69,12 @@ async function sendMessage(){
 }
 async function init(){
   try{
-    setInitStatus('Iniciando...');
-    let docs=null, emb=null;
+    let docs=null;
     try{ const c=localStorage.getItem(CONFIG.cacheKey); if(c) docs=JSON.parse(c).documents; }catch(e){}
-    try{ const c=localStorage.getItem(CONFIG.embCacheKey); if(c){ const ce=JSON.parse(c); emb=(ce && ce.vectors) ? ce.vectors : ce; } }catch(e){}
     if(!docs){ const loaded=await loadKb(); docs=loaded.docs; try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(loaded.raw)); }catch(e){} }
-    // Sin WASM no bajamos embeddings.json: los vectores de la API quedan en DATABASE (doc.embedding) sin usar por ahora.
     DATABASE=docs;
-    // Vectores precalculados de la API (doc.embedding): se conservan, sin uso neuronal en modo ligero.
-    EMBEDDINGS=extractEmbeddings(DATABASE, emb);
-    HYBRID=window.ChatEngines.buildHybrid(DATABASE, EMBEDDINGS);
+    HYBRID=window.ChatEngines.buildHybrid(DATABASE, {});
     engineReady=true;
-    const ov=document.getElementById('init-overlay'); if(ov) ov.classList.add('hidden');
     const ui=document.getElementById('user-input'); if(ui) ui.disabled=false;
     const sb=document.getElementById('send-btn'); if(sb) sb.disabled=false;
     if(!CONVERSATIONS[activeConvIndex].messages.length){ addMsg({respuesta:"¡Hola! Soy tu **Asistente Virtual** (keywords + semántico). ¿En qué puedo ayudarte hoy?",buttons:[{label:"📂 VER OPCIONES",command:"/temas"}]},'bot'); }
@@ -90,7 +82,6 @@ async function init(){
     persistConvs();
   }catch(e){
     console.error('Error en init:',e);
-    const st=document.getElementById('init-status'); if(st) st.innerHTML=`<span style="color:#ff5252">⚠️ Error: ${e.message}</span><br><br><button onclick="location.reload()" style="background:white; color:black; border:none; padding:8px 16px; border-radius:4px; cursor:pointer">Reintentar</button>`;
     const ui=document.getElementById('user-input'); if(ui) ui.disabled=false;
     const sb=document.getElementById('send-btn'); if(sb) sb.disabled=false;
   }
@@ -115,14 +106,6 @@ async function loadKb(){
     }catch(e){ lastErr=e; console.warn('No se pudo cargar la base desde '+url, e); }
   }
   throw lastErr || new Error('Sin base disponible');
-}
-function extractEmbeddings(docs, embObj){
-  const out={};
-  (docs||[]).forEach(d=>{
-    if(d && d.id && Array.isArray(d.embedding) && d.embedding.length) out[d.id]=d.embedding;
-    else if(d && d.id && embObj && Array.isArray(embObj[d.id]) && embObj[d.id].length) out[d.id]=embObj[d.id];
-  });
-  return out;
 }
 
 /* UI simple para chat-keywords / chat-keyword-semantic.

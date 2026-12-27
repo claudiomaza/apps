@@ -14,8 +14,8 @@ Planilla/fuentes → tools/build-kb.mjs → knowledge-base.json + embeddings.jso
 | Decisión | Full frontend (elegido) | Backend Apps Script (opcional) |
 |---|---|---|
 | Embeddings | `embeddings.json` versionado y/o calculados en el navegador | Mismos embeddings pegados en `Code.gs` |
-| IA en GAS | — | **Transformers.js/ONNX no corre en GAS** (sin runtime viable). GAS solo expone la tabla; el cálculo neuronal, si se usa, vive en GitHub Actions y el resultado (`_embedding`) hoy no se usa en el cliente ligero |
-| Modelo (solo pre-cálculo en Actions) | `Xenova/paraphrase-multilingual-MiniLM-L12-v2` (384 dims, onnx cuantizado ~118 MB + tokenizer ~17 MB). **No se descarga en el navegador** en modo ligero | — |
+| IA en GAS | — | GAS solo expone la tabla como JSON (sin cálculo neuronal). La búsqueda corre 100% en local |
+| Modelo neuronal | — (ninguno en modo ligero: sin WASM, sin descarga de ~136 MB) | — |
 | Arranque | Abre y responde al instante con el híbrido local; sin overlay, sin WASM, sin esperas | — |
 
 ## Archivos
@@ -32,14 +32,14 @@ Planilla/fuentes → tools/build-kb.mjs → knowledge-base.json + embeddings.jso
 > (tocar un mensaje → 🔍 Buscar en el chat · 📤 Compartir · 📌 Fijar · 🗑️ Eliminar · ❌ Cancelar),
 > más menú ☰ con buscar, fijados, compartir chat, limpiar y tema. Sin pestañas, sin bloc
 > de notas y sin vista de tarjetas. La UI completa quedó en `chat/`.
-> Motor actual: híbrido local ligero (BM25 + semántico local), sin WASM. Los vectores precalculados de Actions quedan en la base sin uso hasta adoptar la vía servidor.
+> Motor actual: híbrido local ligero (BM25 + semántico local), sin WASM y sin vectores precalculados.
 
 ## Pipeline recomendado
 
 ```bash
 node tools/build-kb.mjs --in mi-base.csv --out chat-keyword-semantic/knowledge-base.json --embeddings chat-keyword-semantic/embeddings.json
 ```
-El pre-cálculo neuronal lo hace GitHub Actions (`tools/calc-embeddings.mjs`, mismo modelo) y lo devuelve a la hoja por `doPost`. En modo ligero el frontend **no lo usa** (sin vector de consulta no hay coseno útil): queda persistido para una futura vía servidor.
+No hay pre-cálculo: Apps Script convierte la tabla en JSON y el chat busca en local. El workflow de Actions y `tools/calc-embeddings.mjs` fueron retirados.
 
 ## Backend Apps Script: qué sí y qué no puede hacer
 

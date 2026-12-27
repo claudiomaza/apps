@@ -84,14 +84,6 @@ async function loadKb(){
   }
   throw lastErr || new Error('Sin base disponible');
 }
-function extractEmbeddings(docs, embObj){
-  const out={};
-  (docs||[]).forEach(d=>{
-    if(d && d.id && Array.isArray(d.embedding) && d.embedding.length===CONFIG.embeddingDimensions) out[d.id]=d.embedding;
-    else if(d && d.id && embObj && Array.isArray(embObj[d.id]) && embObj[d.id].length===CONFIG.embeddingDimensions) out[d.id]=embObj[d.id];
-  });
-  return out;
-}
 
 /* UI simple para chat-keywords / chat-keyword-semantic.
    Conserva las acciones esenciales sobre el mensaje: buscar en el chat,

@@ -69,8 +69,6 @@ function _docs_(sheetName) {
       if (v !== '' && v !== null && v !== undefined) tieneDatos = true;
       doc[h] = v;
     });
-    var hashIdx = headers.indexOf('_hash');
-    if (hashIdx >= 0 && row[hashIdx]) doc._hash = String(row[hashIdx]);
     if (!tieneDatos || !doc.pregunta) continue;
     if (!doc.id) doc.id = 'fila-' + (r + 1);
     docs.push(doc);
@@ -99,22 +97,14 @@ function _search_(q) {
   return retornarJsonRaw_(payload);
 }
 
-// ─── Administracion desde la hoja (menus) ────────────────────────────────
+// ─── Administracion desde la hoja (menu) ────────────────────────────────
 // Boton "Inicializar columnas": crea/asegura la estructura de la hoja Base.
-// Boton "Calcular vectores": marca lo pendiente y, si hay URL de GitHub
-// Actions configurada, lo dispara; si no, deja el paso a paso en pantalla.
-// El calculo neuronal NO corre en Apps Script (sin ONNX/WASM viable): lo
-// hace GitHub Actions con el mismo modelo de la consulta y devuelve los
-// vectores por doPost (write-back), que los escribe en _embedding.
+// Sin vectores ni Actions: el script solo convierte la tabla en JSON (doGet).
 var ADMIN_MENU = 'Chat KB';
-var EMBEDDING_MODEL = 'Xenova/paraphrase-multilingual-MiniLM-L12-v2';
-var EMBEDDING_DIMENSIONS = 384;
-var GITHUB_ACTIONS_WEBHOOK_URL = ''; // opcional: URL del workflow_dispatch (Actions)
 
 function onOpen() {
   _spreadsheet_().addMenu(ADMIN_MENU, [
-    { name: 'Inicializar columnas', functionName: 'adminInitColumns' },
-    { name: 'Calcular vectores', functionName: 'adminCalcVectors' }
+    { name: 'Inicializar columnas', functionName: 'adminInitColumns' }
   ]);
 }
 
@@ -147,128 +137,13 @@ function _ensureColumns_(sheet, names) {
 
 function adminInitColumns() {
   var sheet = _sheetBase_();
-  var created = _ensureColumns_(sheet, ['id', 'pregunta', 'respuesta', 'tema', 'intenciones', 'palabras_clave', '_embedding', '_hash', '_actualizado']);
+  var created = _ensureColumns_(sheet, ['id', 'pregunta', 'respuesta', 'tema', 'intenciones', 'palabras_clave']);
   var ui = SpreadsheetApp.getUi();
   ui.alert(created.length
-    ? 'Columnas creadas: ' + created.join(', ') + '. Completá pregunta/respuesta y luego usá «' + ADMIN_MENU + ' → Calcular vectores».'
+    ? 'Columnas creadas: ' + created.join(', ') + '. Completá pregunta/respuesta y luego usá «' + ADMIN_MENU + ' y completá la tabla».'
     : 'La estructura ya estaba creada. Nada que agregar.');
 }
 
-function adminCalcVectors() {
-  var sheet = _sheetBase_();
-  _ensureColumns_(sheet, ['_embedding', '_hash', '_actualizado']);
-  var stats = _markPending_(sheet);
-  var ui = SpreadsheetApp.getUi();
-  var msg = 'Pendientes de vector: ' + stats.pending + ' (de ' + stats.total + ' filas con pregunta).';
-  if (GITHUB_ACTIONS_WEBHOOK_URL) {
-    try {
-      UrlFetchApp.fetch(GITHUB_ACTIONS_WEBHOOK_URL, {
-        method: 'post',
-        contentType: 'application/json',
-        headers: { 'X-KB-Token': _token_() },
-        payload: JSON.stringify({ action: 'calc-embeddings', hoja: HOJAS_PERMITIDAS[0], pending: stats.pending }),
-        muteHttpExceptions: true
-      });
-      msg += '\n\nSe disparó GitHub Actions: calcula solo lo que falta y escribe los vectores de vuelta en _embedding.';
-    } catch (err) {
-      msg += '\n\nNo se pudo disparar Actions (' + err + '). Alternativa: GitHub → Actions → «Calcular embeddings» → Run workflow.';
-    }
-  } else {
-    msg += '\n\nCalculo neuronal: GitHub → Actions → «Calcular embeddings» → Run workflow (o: node tools/calc-embeddings.mjs --api <URL_API> --post <URL_POST> --token <TOKEN>).';
-  }
-  ui.alert(msg);
-}
-
-function _markPending_(sheet) {
-  var data = sheet.getDataRange().getValues();
-  if (data.length < 2) return { total: 0, pending: 0 };
-  var headers = _headers_(data);
-  var cPreg = headers.indexOf('pregunta');
-  var cEmb = headers.indexOf('_embedding');
-  var cHash = headers.indexOf('_hash');
-  var total = 0, pending = 0;
-  if (cPreg < 0) return { total: 0, pending: 0 };
-  for (var r = 1; r < data.length; r++) {
-    var pregunta = String(data[r][cPreg] || '');
-    if (!pregunta.trim()) continue;
-    total++;
-    var hash = _hashText_(data[r], headers);
-    var emb = cEmb >= 0 ? String(data[r][cEmb] || '') : '';
-    var ok = emb && cHash >= 0 && String(data[r][cHash] || '') === hash;
-    if (!ok) pending++;
-  }
-  return { total: total, pending: pending };
-}
-
-function _hashText_(row, headers) {
-  var parts = [];
-  ['pregunta', 'tema', 'intenciones', 'palabras_clave'].forEach(function (h) {
-    var i = headers.indexOf(h);
-    parts.push(i >= 0 ? String(row[i] || '') : '');
-  });
-  var texto = parts.join('. ');
-  var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, texto)
-    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
-  return digest;
-}
-
-function _token_() {
-  var props = PropertiesService.getScriptProperties();
-  var token = props.getProperty('KB_WRITE_TOKEN');
-  if (!token) {
-    token = Utilities.getUuid();
-    props.setProperty('KB_WRITE_TOKEN', token);
-  }
-  return token;
-}
-
-function doPost(e) {
-  var body = {};
-  try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) {}
-  var token = '';
-  if (e && e.parameter && e.parameter.token) token = String(e.parameter.token);
-  if (!token && e && e.headers) token = String(e.headers['X-KB-Token'] || '');
-  if (!token) {
-    try {
-      var raw = PropertiesService.getScriptProperties().getProperty('KB_WRITE_TOKEN') || '';
-      token = raw;
-    } catch (err) {}
-  }
-  if (!token || token !== _token_()) {
-    return retornarJson({ ok: false, error: 'Token invalido o no configurado' });
-  }
-  var hoja = (body.hoja && HOJAS_PERMITIDAS.indexOf(body.hoja) >= 0) ? body.hoja : HOJAS_PERMITIDAS[0];
-  var items = Array.isArray(body.items) ? body.items : [];
-  if (!items.length) return retornarJson({ ok: true, updated: 0 });
-  var sheet = _sheetBase_();
-  _ensureColumns_(sheet, ['_embedding', '_hash', '_actualizado']);
-  var data = sheet.getDataRange().getValues();
-  var headers = _headers_(data);
-  var cId = headers.indexOf('id');
-  var cPreg = headers.indexOf('pregunta');
-  var cEmb = headers.indexOf('_embedding');
-  var cHash = headers.indexOf('_hash');
-  var cUpd = headers.indexOf('_actualizado');
-  var byId = {};
-  items.forEach(function (it) { if (it && it.id) byId[String(it.id)] = it; });
-  var updated = 0;
-  var now = new Date().toISOString();
-  for (var r = 1; r < data.length; r++) {
-    var id = cId >= 0 && data[r][cId] ? String(data[r][cId]) : ('fila-' + (r + 1));
-    var it = byId[id];
-    if (!it || !Array.isArray(it.embedding)) continue;
-    if (cEmb >= 0) sheet.getRange(r + 1, cEmb + 1).setValue(JSON.stringify(it.embedding));
-    if (cHash >= 0) sheet.getRange(r + 1, cHash + 1).setValue(it.hash || _hashText_(data[r], headers));
-    if (cUpd >= 0) sheet.getRange(r + 1, cUpd + 1).setValue(now);
-    updated++;
-  }
-  try {
-    var cache = CacheService.getScriptCache();
-    cache.remove('kb:' + (SHEET_ID || 'bound') + ':' + hoja + ':v1');
-    cache.remove('kb:' + (SHEET_ID || 'bound') + ':' + hoja + ':v2-emb');
-  } catch (err) {}
-  return retornarJson({ ok: true, updated: updated, model: EMBEDDING_MODEL, dimensions: EMBEDDING_DIMENSIONS });
-}
 
 function retornarJson(contenido) {
   return ContentService.createTextOutput(JSON.stringify(contenido))
