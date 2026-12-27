@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chat keywords + semántico — Asistente Virtual</title>
-<link rel="stylesheet" href="./styles.css?v=8">
+<link rel="stylesheet" href="./styles.css?v=9">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
 <script type="importmap">{"imports":{"@orama/orama":"https://unpkg.com/@orama/orama@2.0.22/dist/index.js"}}</script>
@@ -41,7 +41,7 @@
     <div id="full-view">
         <div class="view-header">
             <h2 id="view-title">Vista</h2>
-            <button onclick="closeFullView()" style="background:var(--primary); color:white; border:none; padding:10px 20px; border-radius:20px;">Volver</button>
+            <button type="button" id="back-btn" onclick="closeFullView()" style="background:var(--primary); color:white; border:none; padding:10px 20px; border-radius:20px;">Volver</button>
         </div>
         <div id="view-content"></div>
     </div>
@@ -55,7 +55,7 @@
     </div>
 
     
-<script src="../shared/engines.js?v=8"></script>
-<script src="./app.js?v=8"></script>
+<script src="../shared/engines.js?v=9"></script>
+<script src="./app.js?v=9"></script>
 </body>
 </html>

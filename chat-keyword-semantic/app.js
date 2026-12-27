@@ -509,8 +509,8 @@ function formatMsg(text) {
             }
         }
 
-        function openFullView() { document.getElementById('full-view').classList.add('active'); }
-        function closeFullView() { document.getElementById('full-view').classList.remove('active'); }
+        function openFullView() { const el=document.getElementById('full-view'); el.style.display=''; el.classList.add('active'); }
+        function closeFullView() { const el=document.getElementById('full-view'); el.classList.remove('active'); el.style.display='none'; if(window._notesTabActive){ window._notesTabActive=false; } try{ _editingNoteId=null; }catch(e){} renderTabs(); }
         function toggleDarkMode() { document.body.classList.toggle('dark'); toggleMenu(); }
         function confirmExport() { exportOneChat(activeConvIndex); }
         
@@ -602,6 +602,6 @@ function formatMsg(text) {
             '<textarea id="notes-source" rows="4" placeholder="Escribí una nota…" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ddd;border-radius:12px;resize:vertical"></textarea>' +
             '<div style="margin:8px 0 14px;display:flex;gap:8px;flex-wrap:wrap"><button id="notes-save-btn" onclick="_notesSave()" style="background:var(--primary);color:#fff;border:none;padding:8px 16px;border-radius:20px;cursor:pointer">Guardar nota</button><button onclick="_notesCancelEdit()" style="background:transparent;border:1px solid #ddd;color:var(--text);padding:8px 16px;border-radius:20px;cursor:pointer">Cancelar edición</button><button onclick="_notesExport()" style="background:transparent;border:1px solid #ddd;color:var(--text);padding:8px 16px;border-radius:20px;cursor:pointer">Exportar .txt</button></div>' +
             (list.length ? list.map(n=>`<div class="note-item"><div style="white-space:pre-wrap">${_notesEsc(n.text)}</div><small style="opacity:.6">${_notesEsc(n.updated||'')}</small> <button onclick="_notesEdit('${n.id}', ${_notesEsc(JSON.stringify(n.text))})" title="Editar" style="border:none;background:none;cursor:pointer">✏️</button> <button onclick="_notesDel('${n.id}').then(()=>openNotes(true))" title="Eliminar" style="border:none;background:none;cursor:pointer">🗑️</button></div>`).join('') : '<p>Sin notas todavía.</p>');
-          document.getElementById('full-view').style.display='block';
+          openFullView();
         }
 window.onload = init;
