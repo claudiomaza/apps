@@ -109,3 +109,7 @@ Diagnóstico v38: en el entorno de prueba el hit-test del botón del bot daba `n
 ## v40 — un solo disparador para el (⋮)
 
 La v39 sumó apertura por `pointerup` además del `click`: el mismo toque abría con pointerup y cerraba con el click siguiente (doble toggle confirmado por instrumentación evento-por-evento). Se retira el handler de `pointerup` y el veto pasa a ser por índice+ventana temporal (800ms): un gesto = una sola apertura; el toque siguiente legitimo sí alterna. Queda solo el click delegado.
+
+## v41 — selección de texto bien visible
+
+El `::selection` usaba `--primary-soft` (`#e8f0fe`, azul casi blanco): sobre el fondo claro del chat la selección apenas se distinguía (visto en capturas de Claudio, claro y oscuro). Nueva variable dedicada `--sel-bg/--sel-fg`: azul pleno `#1a73e8` con texto blanco en claro, y `#8ab4f8` con texto oscuro en dark. Aplica a todo el chat y con peso 650 dentro de los globos. Las manijas azules del sistema (arrastre de selección) no son controlables por CSS — son del navegador/teléfono.
