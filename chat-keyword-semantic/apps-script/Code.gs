@@ -127,11 +127,33 @@ function onOpen() {
   ]);
 }
 
-function _ensureColumns_(sheet, names) {
-  var lastCol = Math.max(sheet.getLastColumn(), 1);
-  var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) {
-    return String(h == null ? '' : h).trim();
+function _headerRow_(sheet) {
+  // Lee SOLO las celdas con texto de la fila 1, sin asumir una columna inicial:
+  // en hoja vacia getLastColumn()=1 pero A1 esta vacia, y ahi debe ir 'id'.
+  var lastCol = sheet.getLastColumn();
+  if (!lastCol || lastCol < 1) return [];
+  var values = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  var headers = [];
+  values.forEach(function (h) {
+    var s = String(h == null ? '' : h).trim();
+    if (s) headers.push(s);
   });
+  return headers;
+}
+
+function _ensureColumns_(sheet, names) {
+  var lastCol = sheet.getLastColumn() || 0;
+  var headers = _headerRow_(sheet);
+  // Recalcular el ancho real por headers: si A1 esta vacia, lastCol=1 engaña
+  // (pondria la primera columna en B). El ancho util es el de la fila 1 con texto.
+  var anchoUtil = headers.length;
+  var ancho = Math.max(lastCol, anchoUtil);
+  if (ancho > anchoUtil) {
+    // Hay celdas con contenido mas alla de la fila 1: respetar getLastColumn()
+    // para no pisar datos. Solo si la fila 1 esta vacia arrancamos en A.
+    if (anchoUtil === 0) ancho = Math.max(lastCol - 1, 0);
+  }
+  lastCol = ancho;
   var created = [];
   names.forEach(function (name) {
     if (headers.indexOf(name) < 0) {
