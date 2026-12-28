@@ -121,3 +121,7 @@ Todo enlace `http(s)` dentro de un mensaje se renderiza con `target=_blank rel="
 ## v43 — enlaces: interceptación de click (ventana nueva garantizada)
 
 El enlace suelto `https://forms.gle/...` de la fila `secundaria-distancia` ya salía con `target=_blank` en las pruebas, pero en el teléfono de Claudio no abrió en ventana nueva (probable versión vieja en memoria/caché del navegador). v43 no depende del atributo: el click delegado intercepta todo `a[href]` http(s) dentro de `.msg`, hace `preventDefault` y `window.open(href,'_blank','noopener,noreferrer')`; si el popup es bloqueado, cae a `location` como último recurso. Internos `#`/`javascript:` se cancelan sin navegar.
+
+## v44 — QA intenso (diagnose): umbral de confianza + Ver más persistente
+
+Batería E2E `qaA/B/C/D` (Moli, v43): seguridad sólida (XSS de usuario/planilla/tema neutralizado, 0 errores). Defectos confirmados y corregidos: (1) **sin umbral**: gibberish (`asdf qwer…`, score RRF 0.016) y saludos cortos (`hola`, `sí`) contestaban cualquier fila; válida ~0.033. `minConfidence: 0.022` en `findAnswer` separa ambos mundos → fallback honesto. (2) **“Ver más” se cerraba al refrescar**: el estado expandido ahora se guarda en `msg.expanded` al alternar y se reaplica en `normalizeRenderedMsg` (refresco, fijados, búsqueda). (3) Fila `secundaria-cens`: reforzadas `intenciones`/`palabras_clave` (papeles/documentos/requisitos) para ganarle a `diferencia-cens-cebja` ante “¿qué papeles necesito para el CENS?”.

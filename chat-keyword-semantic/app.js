@@ -7,7 +7,7 @@ const CONFIG = {
   cacheKey: 'chat-keyword-semantic:kb:v5', // v5: MODO TESTEO sin cache de datos; produccion: reactivar convKey: 'chat-keyword-semantic:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular?',
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta',
-  backendUrl: '', tabsModeKey: 'chat-keyword-semantic:tabsMode', semanticThresholdLocal: 0.12,
+  backendUrl: '', tabsModeKey: 'chat-keyword-semantic:tabsMode', semanticThresholdLocal: 0.12, minConfidence: 0.022,
   includeInSearch: ['pregunta','tema','intenciones','palabras_clave']
 };
 let DATABASE = [], HYBRID = null;
@@ -91,6 +91,15 @@ function normalizeRenderedMsg(contentDiv){
     el.removeAttribute('style');
     if(open) el.style.display='block';
   });
+  // Estado expandido persistido (QA v44): si el mensaje guardado estaba abierto,
+  // reabrir su Ver mas al renderizar (boton + contenido sincronizados).
+  const hostEl=contentDiv.closest?contentDiv.closest('.msg'):null;
+  const hostIdx=hostEl?parseInt(hostEl.dataset.index,10):NaN;
+  const hostMsg=(!isNaN(hostIdx) && CONVERSATIONS[activeConvIndex])?CONVERSATIONS[activeConvIndex].messages[hostIdx]:null;
+  if(hostMsg && hostMsg.expanded){
+    contentDiv.querySelectorAll('.extra-content').forEach(el=>{ el.style.display='block'; });
+    contentDiv.querySelectorAll('.view-more-btn').forEach(b=>{ b.textContent='Ver menos \u25b4'; b.setAttribute('aria-expanded','true'); });
+  }
 }
 function docTema(d){ return (d && (d.tema || d._hoja)) || ''; }
 function commands(q){
@@ -109,7 +118,10 @@ async function findAnswer(qText){
   let results=[];
   if(HYBRID){
     const hy=HYBRID.search(q, CONFIG.maxSuggestions+1, null);
-    if(hy.length && hy[0].score>0) results=hy;
+    // Umbral de confianza (QA v44): la fusion RRF da ~0.016 a texto sin relacion
+    // (ej. "asdf qwer...") y ~0.033 a consultas validas. Sin umbral, el gibberish
+    // contestaba cualquier cosa. CONFIG.minConfidence separa ambos mundos.
+    if(hy.length && hy[0].score>=(CONFIG.minConfidence||0)) results=hy;
   }
   if(!results.length){
     let remote=null; try{ remote=await backendSearch(q); }catch(e){ console.warn('Backend no disponible.',e); }
@@ -559,6 +571,13 @@ document.addEventListener('click', function(e){
       t.style.display = abrir ? 'block' : 'none';
       vmBtn.textContent = abrir ? 'Ver menos \u25b4' : 'Ver más \u25be';
       vmBtn.setAttribute('aria-expanded', String(abrir));
+      // Recordar el estado expandido (QA v44): refreshChat/re-render no lo cierra
+      // solo. Se guarda por indice en msg.expanded y se reaplica al renderizar.
+      const _host=vmBtn.closest('.msg');
+      const _idx=_host?parseInt(_host.dataset.index,10):NaN;
+      if(!isNaN(_idx) && CONVERSATIONS[activeConvIndex] && CONVERSATIONS[activeConvIndex].messages[_idx]){
+        CONVERSATIONS[activeConvIndex].messages[_idx].expanded=abrir;
+      }
     }
     e.preventDefault();
     return;
