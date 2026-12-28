@@ -97,3 +97,7 @@ La v35 pasó el menú a `position:fixed` en `body` posicionado por `getBoundingC
 
 - **Badge retirado:** las respuestas nuevas ya no anteponen `✦ 3% relevancia · híbrido local · ligero sin WASM`; los mensajes viejos guardados lo pierden al renderizar (`formatMsg` elimina `.confidence-badge`) y al copiar/exportar (`stripMarkdown`). Red de seguridad CSS: `.confidence-badge{display:none}`.
 - **⋮ en la respuesta del bot:** el botón suma listener directo (además de la delegación global, con corte de propagación para no togglear dos veces) y queda sin callout de selección. El menú pasa a **fixed en el viewport** cuando el navegador da medidas reales (teléfono): vive en `body`, bajo el botón, siempre visible y tocable; en entornos sin layout medible cae al modo absoluto dentro de la burbuja. Se elimina el cierre por scroll del contenedor (podía cerrar el menú recién abierto al ajustar el scroll tras el toque). El tuyo sigue igual de bien.
+
+## v38 — causa raíz del (⋮) mudo en el globo del bot
+
+La v37 agregó un listener *directo* en el botón ⋮ además de la delegación global: un solo toque disparaba `showContextMenu` dos veces y la segunda toggleaba el menú recién abierto → se veía muerto (en el globo del usuario no había listener directo, por eso ahí andaba). Corrección: **solo delegación** + veto anti doble-disparo por `event.timeStamp` en `showContextMenu`. El badge de relevancia sigue retirado.

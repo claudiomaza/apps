@@ -316,12 +316,9 @@ function renderMessage(msg, index, targetContainer){
   menuBtn.type='button'; menuBtn.className='msg-menu-btn'; menuBtn.textContent='\u22ee';
   menuBtn.setAttribute('aria-label','Opciones del mensaje'); menuBtn.title='Opciones del mensaje';
   menuBtn.dataset.msgIndex=index;
-  // Doble via intencional: listener directo (este boton, siempre) + delegacion
-  // global de respaldo. El directo corta la propagacion para no togglear 2 veces.
-  menuBtn.addEventListener('click', function(ev){
-    ev.preventDefault(); ev.stopPropagation();
-    showContextMenu(ev, div);
-  });
+  // Solo delegacion global: un listener directo ADEMAS del delegado disparaba
+  // showContextMenu dos veces por toque y el segundo toggle cerraba el menu
+  // recien abierto (bug v37, causa raiz del (⋮) mudo en el globo del bot).
   div.appendChild(menuBtn);
   container.appendChild(div);
 }
@@ -338,6 +335,11 @@ function showContextMenu(e, msgDiv){
   const index=parseInt(msgDiv.dataset.index,10);
   const msgObj=CONVERSATIONS[activeConvIndex].messages[index];
   if(!msgObj) return;
+  // Veto anti doble-disparo: si el MISMO evento llega dos veces (directo +
+  // delegado, o re-despachos), la segunda llamada se ignora en vez de togglear.
+  const _evtId = e && e.timeStamp ? (index+':'+e.timeStamp) : null;
+  if(_evtId && showContextMenu._lastEvt===_evtId) return;
+  showContextMenu._lastEvt=_evtId;
   // Toggle via FSM: mismo (⋮) abierto -> cierra; otro (⋮) -> mueve el menu.
   if(MenuFSM.state==='msg' && MenuFSM.targetIdx===index){ MenuFSM.close(); return; }
   menu.innerHTML='<div data-act="copy" data-idx="'+index+'">📋 Copiar</div>'
