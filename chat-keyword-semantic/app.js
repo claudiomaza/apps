@@ -3,7 +3,7 @@ marked.setOptions({ breaks:true, gfm:true });
 const CONFIG = {
   // Ligero: sin modelo neuronal en el cliente (sin WASM, sin descarga de ~136 MB).
   // Unico chat ligero. Base: Apps Script multi-hoja (apiUrl) o JSON de respaldo.
-  apiUrl: 'https://script.google.com/a/macros/mendoza.edu.ar/s/AKfycby-dI74Fd-LdRJPP7oQ9KRQ1YrW0lmbG7zStG9Z5g6Sb_ymXawthaL84o87TcDov6IbCQ/exec', kbUrl: './knowledge-base.json?v=3',
+  apiUrl: 'https://script.google.com/macros/s/AKfycbz87rMwywrHCNpmHqggNoCtmopzkmPAoDWOqmqK7Mg2J_BwE_1xYYqJWP1EOm9hZa6flA/exec', kbUrl: './knowledge-base.json?v=3',
   cacheKey: 'chat-keyword-semantic:kb:v4', convKey: 'chat-keyword-semantic:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular?',
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta',
