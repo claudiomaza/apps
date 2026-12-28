@@ -244,13 +244,14 @@ function showContextMenu(e, msgDiv){
     <div onclick="deleteMessage(${index})">🗑️ Eliminar</div>
     <div onclick="hideContextMenu()" style="border-top:1px solid #eee">❌ Cancelar</div>`;
   menu.style.display='block';
-  // Popover compacto anclado al boton (⋮): chico, junto al mensaje, sin desbordar.
-  const rBtn=(e && e.currentTarget && e.currentTarget.getBoundingClientRect)?e.currentTarget.getBoundingClientRect():null;
+  // Popover compacto anclado a la burbuja (arriba-derecha): chico, junto al
+  // mensaje y sin desbordar, siempre dentro del viewport. La burbuja es el
+  // ancla confiable (en click sintetico no hay boton/currentTarget medible).
   const rMsg=msgDiv.getBoundingClientRect();
   const mw=menu.offsetWidth||168, mh=menu.offsetHeight||150;
-  let left, top;
-  if(rBtn){ left=rBtn.right-mw; top=rBtn.bottom+6; }
-  else { left=rMsg.right-mw-6; top=rMsg.top+6; }
+  let left=rMsg.right-mw-8;
+  let top=rMsg.top+44;
+  if(top+mh>window.innerHeight-6) top=rMsg.bottom-mh-8;
   menu.style.left=Math.max(6, Math.min(left, window.innerWidth-mw-6))+'px';
   menu.style.top=Math.max(6, Math.min(top, window.innerHeight-mh-6))+'px';
   document.addEventListener('click', hideContextMenuOutside);
