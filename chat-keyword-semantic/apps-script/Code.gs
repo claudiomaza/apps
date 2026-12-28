@@ -24,6 +24,9 @@
 // Menu en la hoja: Chat KB -> Inicializar columnas (crea/asegura HOJAS_PERMITIDAS[0]
 // = la hoja principal; las demas se crean a mano o desde Inicializar todas).
 //
+// MODO TESTEO (2026-12-27): sin cache de ningun nivel. Para volver a produccion,
+// poner CACHE_TTL_SECONDS = 3600 y USE_CACHE = true (y reversionar la clave).
+//
 // Deploy manual (Claudio):
 //   1) Pegar este archivo en tu proyecto Apps Script vinculado a la planilla.
 //   2) Ajustar HOJAS_PERMITIDAS a tus hojas (una o varias por tema).
@@ -32,14 +35,15 @@
 var SHEET_ID = ''; // vacio = planilla vinculada (getActiveSpreadsheet); o poner el ID.
 var HOJAS_PERMITIDAS = ['Base']; // <-- UNA o VARIAS hojas por tema, ej: ['Inscripcion', 'Aulas Virtuales']
 var CACHE_TTL_SECONDS = 3600;
+var USE_CACHE = false; // MODO TESTEO: false = lee la planilla en vivo en cada llamada
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.mode === 'search' && p.q) return _search_(p.q);
-  var cache = CacheService.getScriptCache();
-  var cacheKey = 'kb:' + (SHEET_ID || 'bound') + ':multi:' + HOJAS_PERMITIDAS.join('|') + ':v2';
+  var cache = USE_CACHE ? CacheService.getScriptCache() : null;
+  var cacheKey = 'kb:' + (SHEET_ID || 'bound') + ':multi:' + HOJAS_PERMITIDAS.join('|') + ':v3';
   var cached = null;
-  try { cached = cache.get(cacheKey); } catch (err) {}
+  if (cache) { try { cached = cache.get(cacheKey); } catch (err) {} }
   if (cached) return retornarJsonRaw_(cached);
   var ss = _spreadsheet_();
   var docs = [];
@@ -54,7 +58,7 @@ function doGet(e) {
     hojas: HOJAS_PERMITIDAS,
     documents: docs
   });
-  try { cache.put(cacheKey, payload, CACHE_TTL_SECONDS); } catch (err) {}
+  if (cache) { try { cache.put(cacheKey, payload, CACHE_TTL_SECONDS); } catch (err) {} }
   return retornarJsonRaw_(payload);
 }
 
@@ -97,12 +101,12 @@ function _docs_(ss, sheetName) {
 function _search_(q) {
   var needle = String(q || '').toLowerCase().trim();
   if (!needle) return retornarJsonRaw_(JSON.stringify({ results: [] }));
-  var cache = CacheService.getScriptCache();
+  var cache = USE_CACHE ? CacheService.getScriptCache() : null;
   var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, needle)
     .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
   var ckey = 'ans:' + digest;
   var hit = null;
-  try { hit = cache.get(ckey); } catch (err) {}
+  if (cache) { try { hit = cache.get(ckey); } catch (err) {} }
   if (hit) return retornarJsonRaw_(hit);
   var ss = _spreadsheet_();
   var docs = [];
@@ -113,7 +117,7 @@ function _search_(q) {
     return { id: d.id, pregunta: d.pregunta, item: d, score: score };
   }).filter(function (r) { return r.score > 0; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 4);
   var payload = JSON.stringify({ results: results });
-  try { cache.put(ckey, payload, CACHE_TTL_SECONDS); } catch (err) {}
+  if (cache) { try { cache.put(ckey, payload, CACHE_TTL_SECONDS); } catch (err) {} }
   return retornarJsonRaw_(payload);
 }
 

@@ -4,7 +4,7 @@ const CONFIG = {
   // Ligero: sin modelo neuronal en el cliente (sin WASM, sin descarga de ~136 MB).
   // Unico chat ligero. Base: Apps Script multi-hoja (apiUrl) o JSON de respaldo.
   apiUrl: 'https://script.google.com/macros/s/AKfycbz87rMwywrHCNpmHqggNoCtmopzkmPAoDWOqmqK7Mg2J_BwE_1xYYqJWP1EOm9hZa6flA/exec', kbUrl: './knowledge-base.json?v=3',
-  cacheKey: 'chat-keyword-semantic:kb:v4', convKey: 'chat-keyword-semantic:convs',
+  cacheKey: 'chat-keyword-semantic:kb:v5', // v5: MODO TESTEO sin cache de datos; produccion: reactivar convKey: 'chat-keyword-semantic:convs',
   fallbackMsg: 'Lo siento, no tengo una respuesta exacta para eso. ¿Podés reformular?',
   showSuggestions: true, maxSuggestions: 3, suggestionColumn: 'pregunta',
   backendUrl: '', tabsModeKey: 'chat-keyword-semantic:tabsMode', semanticThresholdLocal: 0.12,
@@ -72,10 +72,11 @@ async function init(){
   try{
     let docs=null;
     if(CONFIG.apiUrl){
-      // 1 sola llamada al Sheet al abrir (sin cache de navegador/localStorage):
-      // asi cada edicion en la planilla se ve al recargar. Sin red por consulta ni timer.
+      // MODO TESTEO sin cache: 1 llamada fresca al Sheet al abrir (sin localStorage
+      // de datos ni cache de navegador). Sin red por consulta ni timer.
+      // Produccion: volver a guardar/leer localStorage (respaldo offline).
+      try{ localStorage.removeItem(CONFIG.cacheKey); }catch(e){}
       const loaded=await loadKb(); docs=loaded.docs;
-      try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(loaded.raw)); }catch(e){}
     } else {
       try{ const c=localStorage.getItem(CONFIG.cacheKey); if(c) docs=JSON.parse(c).documents; }catch(e){}
       if(!docs){ const loaded=await loadKb(); docs=loaded.docs; try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(loaded.raw)); }catch(e){} }
