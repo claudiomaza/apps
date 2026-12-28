@@ -67,3 +67,4 @@ ver `apps-script/DESC.md`. El agente no despliega el backend.
 
 - v28: se retiró el botón ⋮; las opciones Buscar/Compartir/Fijar del mensaje ya no se ofrecen.
 - v30: vuelven los tres puntos (decisión final de Claudio); sin pulsación larga.
+- v31: la burbuja ya no se selecciona al tocarla (sin cursor pointer); el menú ⋮ es un popover compacto de 168px anclado al botón.
