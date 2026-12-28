@@ -113,3 +113,7 @@ La v39 sumó apertura por `pointerup` además del `click`: el mismo toque abría
 ## v41 — selección de texto bien visible
 
 El `::selection` usaba `--primary-soft` (`#e8f0fe`, azul casi blanco): sobre el fondo claro del chat la selección apenas se distinguía (visto en capturas de Claudio, claro y oscuro). Nueva variable dedicada `--sel-bg/--sel-fg`: azul pleno `#1a73e8` con texto blanco en claro, y `#8ab4f8` con texto oscuro en dark. Aplica a todo el chat y con peso 650 dentro de los globos. Las manijas azules del sistema (arrastre de selección) no son controlables por CSS — son del navegador/teléfono.
+
+## v42 — enlaces siempre en ventana nueva
+
+Todo enlace `http(s)` dentro de un mensaje se renderiza con `target=_blank rel="noopener noreferrer"` en `formatMsg`, con red de seguridad en `normalizeRenderedMsg` y en el click delegado global (para mensajes ya pintados). Los enlaces internos (`#`) o `javascript:` pierden el `href` (no navegan). El botón Ver más y los botones de sugerencia no son enlaces: siguen sin navegar.

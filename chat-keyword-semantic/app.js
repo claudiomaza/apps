@@ -72,6 +72,10 @@ function migrateLegacyMessages(){
   return changed;
 }
 function normalizeRenderedMsg(contentDiv){
+  contentDiv.querySelectorAll('a[href^="http"]').forEach(a=>{
+    a.setAttribute('target','_blank');
+    a.setAttribute('rel','noopener noreferrer');
+  });
   // Seguridad extra: cualquier <a class="view-more-link"> que sobreviva se vuelve boton.
   contentDiv.querySelectorAll('a.view-more-link').forEach(a=>{
     const b=document.createElement('button');
@@ -222,7 +226,7 @@ function formatMsg(text){
   catch(e){ html='<p>'+_escSimple(String(text||''))+'</p>'; }
   html=DOMPurify.sanitize(html, {
     ALLOWED_TAGS: ['b','i','em','strong','a','div','br','hr','span','p','ul','li','small','button'],
-    ALLOWED_ATTR: ['href','target','id','style','class','data-target','data-command','type','aria-expanded']
+    ALLOWED_ATTR: ['href','target','rel','id','style','class','data-target','data-command','type','aria-expanded']
   });
   const tmp=document.createElement('div');
   tmp.innerHTML=html;
@@ -230,6 +234,17 @@ function formatMsg(text){
   // Badge de relevancia retirado (pedido Claudio): los mensajes viejos guardados
   // lo traen en el texto; se elimina al renderizar (nunca se recrea).
   tmp.querySelectorAll('.confidence-badge').forEach(el=>el.remove());
+  // Enlaces: siempre en ventana/pestana nueva (pedido Claudio): el chat no se
+  // navega lejos. Los internos (#...) y javascript: tampoco se abren aca.
+  tmp.querySelectorAll('a[href]').forEach(a=>{
+    const href=(a.getAttribute('href')||'').trim();
+    if(/^https?:\/\//i.test(href)){
+      a.setAttribute('target','_blank');
+      a.setAttribute('rel','noopener noreferrer');
+    } else if(href==='' || href.startsWith('#') || /^javascript:/i.test(href)){
+      a.removeAttribute('href');
+    }
+  });
   return tmp.innerHTML;
 }
 function stripMarkdown(text){
@@ -508,6 +523,13 @@ document.addEventListener('click', function(e){
    sigue detras eso toggles dos veces (abre y cierra). No re-agregar: el unico
    disparador del (⋮) es el click delegado, con veto anti doble-disparo. */
 document.addEventListener('click', function(e){
+  // Enlaces del chat: nunca navegar en esta misma vista (red de seguridad para
+  // mensajes ya pintados sin target). Los del menu contextual y botones no son <a>.
+  const link = e.target.closest ? e.target.closest('.msg a[href]') : null;
+  if(link && /^https?:\/\//i.test(link.getAttribute('href')||'')){
+    link.setAttribute('target','_blank');
+    link.setAttribute('rel','noopener noreferrer');
+  }
   const mBtn = e.target.closest ? e.target.closest('.msg-menu-btn') : null;
   if(mBtn){
     const host=mBtn.closest('.msg');
