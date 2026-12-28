@@ -4,7 +4,7 @@
 > implementado en repo, no deployado, y **retirado el 2026-12-25** por
 > decisión de Claudio: queda diferido.
 > Este documento deja el diseño de la migración
-> completa listo para decidir con costos reales a la vista.
+> completa listo para decidir con costos reales a la vista. Migración diferida por decisión de Claudio (2026-12-25).
 
 ## 1. Por qué migrar (y por qué no apurarse)
 

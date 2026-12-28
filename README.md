@@ -19,6 +19,13 @@ No hay una única app “principal”: el repo organiza varias herramientas que 
 - **Datos sensibles fuera del repo.** Al ser un repositorio (y un sitio) público, nunca se incluyen claves, contraseñas, tokens, datos personales ni identificadores operativos privados. La autenticación y la autorización se validan siempre del lado del backend.
 - **Cache-busting con `?v=`.** Cada app versiona sus assets para que los navegadores no queden con código viejo tras un despliegue.
 
+## Documentación por app
+
+La documentación propia de cada app vive en  (planes, diagnósticos, migraciones). La raíz  es solo para documentación común a todas las apps.
+- MGD:  (incluye  y )
+- Registro Único: 
+- Chat:  y el snippet embebible en 
+
 ## Documentación común
 
 - [`SPEC-PERFORMANCE.md`](./SPEC-PERFORMANCE.md): contratos comunes y reglas para futuras apps.

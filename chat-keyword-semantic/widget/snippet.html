@@ -3,7 +3,7 @@
   Botón flotante "💬 Consultas" (abajo a la derecha) que abre el
   Asistente Virtual en un panel tipo celular. El chat NO se carga
   hasta el primer clic (lazy load): no frena tu web.
-  Personalización: leé widget/README.md (ícono, texto, colores, tamaño).
+  Personalización: leé chat-keyword-semantic/widget/README.md (ícono, texto, colores, tamaño).
   ============================================================ -->
 <style>
   /* --- Botón flotante --- */
@@ -57,7 +57,7 @@
     var abierto = panel.hidden;
     if (abierto && !frame.src) {
       /* Lazy load: el chat (y su llamada a la planilla) recién se
-         carga en el primer clic. Si cambiás la URL, mirá widget/README.md */
+         carga en el primer clic. Si cambiás la URL, mirá chat-keyword-semantic/widget/README.md */
       frame.src = 'https://claudiomaza.github.io/apps/chat-keyword-semantic/?v=45';
     }
     panel.hidden = !abierto;
