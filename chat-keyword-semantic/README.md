@@ -83,3 +83,8 @@ ver `apps-script/DESC.md`. El agente no despliega el backend.
 - **Un solo estado para los dos menús (`MenuFSM`):** `closed | msg | hamburger`. Abrir uno cierra el otro; tocar el mismo ⋮/☰ lo alterna. **Tocar fuera** de la ventana abierta lo cierra en `pointerdown` (antes de que el elemento de abajo reciba la acción). Escape y scroll también cierran el de mensaje.
 - **`formatMsg` a prueba de `**` literales:** renderiza con `marked` y limpia residuos `**` de los nodos de texto (excepto en `code`); `stripMarkdown` (Copiar/Exportar) renderiza y extrae texto limpio. Mismo tratamiento para mensajes guardados viejos.
 - **Estilo Gemini:** header transparente, globo del bot sin caja (texto plano), pill de usuario suave, input pill grande con sombra y foco azul, enviar con degradado Gemini, “Ver más” suave, badge como chip. Dark mode con las mismas variables.
+
+## v35 — diagnóstico ⋮ + selección por pulsación larga
+
+- **Tres puntos:** el menú contextual dejó de montarse *dentro* de la burbuja (`position:absolute` + `appendChild`): pasa a `position:fixed` en `body` (z-index alto), posicionado bajo el botón con clamp al viewport. En algunos navegadores el popover dentro del globo quedaba fuera del área visible/táctil. Los ítems Copiar/Eliminar/Cancelar se despachan por **delegación** (`data-act`), sin `onclick` inline. El botón ⋮ crece a 44px con fondo visible.
+- **Selección con pulsación larga:** se revierte el bloqueo v31 — `.msg{ user-select:text; -webkit-touch-callout:default }` — tocar rápido no selecciona nada (no hay selección sin gesto), pero mantener presionado selecciona el texto del globo como en cualquier chat (Gemini/WhatsApp). Copiar sigue disponible desde el ⋮.

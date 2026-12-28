@@ -22,15 +22,13 @@ const MenuFSM = {
   apply(next, idx){
     const ctx=document.getElementById('context-menu');
     const ham=document.getElementById('simple-menu');
-    if(ctx){ ctx.style.display = (next==='msg') ? 'block' : 'none'; }
+    if(ctx){
+      ctx.style.display = (next==='msg') ? 'block' : 'none';
+      if(next!=='msg'){ ctx.style.left=''; ctx.style.top=''; ctx.style.right=''; ctx.style.bottom=''; if(ctx.parentNode===document.body){} }
+    }
     if(ham){ ham.hidden = (next!=='hamburger'); }
     this.state=next;
     this.targetIdx = (next==='msg') ? (idx==null?null:idx) : null;
-    if(next==='closed' && ctx && ctx.parentNode!==document.body){
-      // el popover vive dentro de la burbuja solo mientras esta abierto
-      document.body.appendChild(ctx);
-      ctx.style.left=''; ctx.style.top=''; ctx.style.right=''; ctx.style.bottom='';
-    }
   },
   close(){ this.apply('closed'); },
   toggleMsg(idx){ (this.state==='msg' && this.targetIdx===idx) ? this.close() : this.apply('msg', idx); },
@@ -148,6 +146,7 @@ async function init(){
       if(!docs){ const loaded=await loadKb(); docs=loaded.docs; try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(loaded.raw)); }catch(e){} }
     }
     DATABASE=docs;
+    { const _cm=document.getElementById('context-menu'); if(_cm && _cm.parentNode!==document.body) document.body.appendChild(_cm); }
     migrateLegacyMessages();
     HYBRID=window.ChatEngines.buildHybrid(DATABASE, {});
     engineReady=true;
@@ -259,7 +258,7 @@ function _simpleScrollBottom(){
 function refreshChat(){
   const c=document.getElementById('chat-container'); if(!c) return;
   const menuEl=document.getElementById('context-menu');
-  if(menuEl){ menuEl.style.display='none'; document.body.appendChild(menuEl); menuEl.style.left=''; menuEl.style.top=''; menuEl.style.right=''; menuEl.style.bottom=''; }
+  if(menuEl){ if(menuEl.parentNode!==document.body) document.body.appendChild(menuEl); MenuFSM.close(); menuEl.style.left=''; menuEl.style.top=''; menuEl.style.right=''; menuEl.style.bottom=''; }
   c.innerHTML='';
   CONVERSATIONS[activeConvIndex].messages.forEach((m,i)=>renderMessage(m,i));
   const t=document.getElementById('header-title'); if(t) t.innerText=CONVERSATIONS[activeConvIndex].name;
@@ -333,21 +332,22 @@ function showContextMenu(e, msgDiv){
   if(!msgObj) return;
   // Toggle via FSM: mismo (⋮) abierto -> cierra; otro (⋮) -> mueve el menu.
   if(MenuFSM.state==='msg' && MenuFSM.targetIdx===index){ MenuFSM.close(); return; }
-  menu.innerHTML=`
-    <div onclick="copyMessage(${index})">📋 Copiar</div>
-    <div onclick="deleteMessage(${index})">🗑️ Eliminar</div>
-    <div onclick="hideContextMenu()" style="border-top:1px solid #eee">❌ Cancelar</div>`;
-  // Popover absoluto dentro de la propia burbuja: anclado al boton (⋮) por
-  // CSS (top/right), sin calculos de viewport ni rects (que en algunos
-  // navegadores/QA vienen en 0 y mandaban el menu a una esquina).
-  msgDiv.appendChild(menu);
-  menu.style.left='auto'; menu.style.right='8px';
-  menu.style.top='46px'; menu.style.bottom='auto';
-  const rMsg=msgDiv.getBoundingClientRect();
-  if(rMsg && rMsg.height>0 && rMsg.bottom>window.innerHeight-190){
-    menu.style.top='auto'; menu.style.bottom='52px';
-  }
+  menu.innerHTML='<div data-act="copy" data-idx="'+index+'">📋 Copiar</div>'
+    +'<div data-act="delete" data-idx="'+index+'">🗑️ Eliminar</div>'
+    +'<div data-act="cancel" style="border-top:1px solid var(--border)">❌ Cancelar</div>';
+  // Popover fixed en body (nunca dentro de la burbuja): clamp al viewport.
+  if(menu.parentNode!==document.body) document.body.appendChild(menu);
+  menu.style.left='auto'; menu.style.right='auto'; menu.style.top='auto'; menu.style.bottom='auto';
   MenuFSM.apply('msg', index);
+  const rBtn=msgDiv.querySelector('.msg-menu-btn'), rMsg=msgDiv.getBoundingClientRect();
+  const mw=menu.offsetWidth||176, mh=menu.offsetHeight||150;
+  let left, top;
+  if(rBtn){ const rb=rBtn.getBoundingClientRect(); left=rb.right-mw; top=rb.bottom+4; }
+  else { left=rMsg.right-mw-8; top=rMsg.top+46; }
+  if(top+mh>window.innerHeight-8) top=(rMsg?rMsg.top-mh-8:window.innerHeight-mh-8);
+  left=Math.max(8, Math.min(left, window.innerWidth-mw-8));
+  top=Math.max(8, Math.min(top, window.innerHeight-mh-8));
+  menu.style.left=left+'px'; menu.style.top=top+'px';
   if(e && e.stopPropagation) e.stopPropagation();
 }
 function hideContextMenu(){ MenuFSM.close(); }
@@ -462,6 +462,17 @@ document.addEventListener('click', function(e){
     if(!inAnyMenu) MenuFSM.close();
   }
 }, true);
+// Items del menu contextual por delegacion (sin onclick inline fragiles).
+document.addEventListener('click', function(e){
+  const it=e.target.closest ? e.target.closest('#context-menu [data-act]') : null;
+  if(!it) return;
+  const idx=parseInt(it.dataset.idx||'',10);
+  const act=it.dataset.act;
+  e.preventDefault(); e.stopPropagation();
+  if(act==='copy' && !isNaN(idx)) copyMessage(idx);
+  else if(act==='delete' && !isNaN(idx)) deleteMessage(idx);
+  else hideContextMenu();
+});
 document.addEventListener('click', function(e){
   const mBtn = e.target.closest ? e.target.closest('.msg-menu-btn') : null;
   if(mBtn){

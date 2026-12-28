@@ -88,8 +88,8 @@ header{
   max-width:min(85%,560px); padding:11px 46px 9px 15px; position:relative;
   font-size:15.5px; line-height:1.5; word-wrap:break-word; overflow-wrap:anywhere;
   border:1px solid transparent; box-shadow:var(--shadow-sm);
-  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
-  touch-action:manipulation; cursor:default;
+  user-select:text; -webkit-user-select:text; -webkit-touch-callout:default;
+  touch-action:manipulation; cursor:text;
 }
 .msg.user{ align-self:flex-end; background:var(--user-bg); color:var(--user-text); border-radius:20px 20px 6px 20px; }
 .msg.bot{ align-self:flex-start; background:transparent; color:var(--bot-text); border-color:transparent; border-radius:0; box-shadow:none; padding-left:2px; padding-right:46px; }
@@ -98,6 +98,7 @@ header{
 .msg.highlight{ border-color:var(--highlight-border); background:var(--highlight-bg) !important; }
 .timestamp{ font-size:11px; color:var(--muted); margin-top:5px; display:block; text-align:right; font-variant-numeric:tabular-nums; }
 .msg.user .timestamp{ color:inherit; opacity:.65; }
+.msg p,.msg li,.msg strong,.msg span{ user-select:text; -webkit-user-select:text; }
 .msg p{ margin:0 0 8px 0; }
 .msg p:last-child{ margin-bottom:0; }
 .msg ul,.msg ol{ margin:8px 0; padding-left:22px; }
@@ -107,9 +108,9 @@ header{
 
 /* Botón ⋮ de la burbuja */
 .msg-menu-btn{
-  position:absolute; top:6px; right:6px; width:40px; height:40px; z-index:3;
-  border:none; border-radius:50%; background:transparent; color:var(--muted);
-  font-size:19px; line-height:1; cursor:pointer;
+  position:absolute; top:4px; right:4px; width:44px; height:44px; z-index:30;
+  border:none; border-radius:50%; background:rgba(128,134,139,.14); color:var(--muted);
+  font-size:20px; line-height:1; cursor:pointer; touch-action:manipulation;
   display:flex; align-items:center; justify-content:center; transition:background .15s,color .15s;
 }
 .msg-menu-btn:hover{ background:var(--surface-2); color:var(--text); }
@@ -117,7 +118,7 @@ header{
 
 /* Menú contextual: popover compacto anclado dentro de la burbuja */
 #context-menu{
-  position:absolute; width:172px; max-width:calc(100vw - 24px); z-index:60;
+  position:fixed; width:176px; max-width:calc(100vw - 24px); z-index:9999;
   background:var(--surface); color:var(--text); border:1px solid var(--border);
   border-radius:14px; padding:5px; box-shadow:var(--shadow-md); display:none;
 }
