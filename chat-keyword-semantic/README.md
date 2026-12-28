@@ -129,3 +129,10 @@ Batería E2E `qaA/B/C/D` (Moli, v43): seguridad sólida (XSS de usuario/planilla
 ## v45 — fix del fix: índice explícito para reabrir Ver más
 
 En v44 `normalizeRenderedMsg` buscaba `data-index` subiendo a `.msg`, pero al normalizar el `contentDiv` aún no cuelga del globo: el índice era NaN y el estado expandido nunca se reaplicaba. Ahora `renderMessage` pasa `index` por parámetro.
+
+## Posibles mejoras del motor (solo si la base crece)
+
+- **[Model2Vec ultraliviano recortado](escalones-model2vec.md#escalón-a--model2vec-ultraliviano-recortado-semántica-real-≤500-kb)**: vectores densos destilados, podados al vocabulario de la base (≤500 KB estimados), sin WASM ni red por consulta. Aporta semántica real (sinónimos no escritos a mano) cuando la base es grande o fallan consultas por vocabulario nuevo.
+- **[Model2Vec shimmer (sparse)](escalones-model2vec.md#escalón-b--model2vec-shimmer-sparse-reemplazo-de-bm25)**: reemplazo <1 MB de BM25 con pesos aprendidos; mejora incremental de ranking léxico con base grande, sin semántica densa.
+
+Detalle completo (cómo se construye, cuándo conviene, costos y validación): [`escalones-model2vec.md`](escalones-model2vec.md). Son escalones **opcionales**: se adoptan solo con batería comparativa que demuestre mejora sobre el motor actual.
