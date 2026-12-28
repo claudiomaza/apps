@@ -69,3 +69,10 @@ ver `apps-script/DESC.md`. El agente no despliega el backend.
 - v30: vuelven los tres puntos (decisión final de Claudio); sin pulsación larga.
 - v31: la burbuja ya no se selecciona al tocarla (sin cursor pointer); el menú ⋮ es un popover compacto de 168px anclado al botón.
 - v32: el menú ⋮ se ancla a la burbuja (arriba-derecha, clamp al viewport); antes dependía de la geometría del botón y en click sintético salía lejos.
+
+## Modernización v33
+
+- **CSS reescrito** (superficies planas, sombra suave, radios 20px, targets ≥44px, tipografía del sistema, dark mode con variables).
+- **Ver más unificado:** mensajes viejos guardados con `<a class=view-more-link>` (texto subrayado) se convierten al botón píldora al abrir (`migrateLegacyMessages` + `normalizeRenderedMsg`); el toggle es idéntico para ambos formatos.
+- **Sin selección al tocar:** `.msg{ user-select:none; -webkit-touch-callout:none; touch-action:manipulation }` (Copiar sigue funcionando desde el menú ⋮).
+- **Menú ⋮ anclado dentro de la burbuja** (popover absoluto, sin depender de `getBoundingClientRect`).

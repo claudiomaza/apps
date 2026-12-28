@@ -32,7 +32,43 @@ function withViewMore(fullText){
   // <div>, el parser externo lo deja como bloque HTML y se ven los ** literales.
   let restHtml=rest;
   try{ if(window.marked && marked.parse) restHtml=marked.parse(rest); }catch(e){}
-  return preview+`\n\n<div id="${id}" class="extra-content" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #eee;">${restHtml}</div>`+`\n\n<button type="button" class="view-more-btn" data-target="${id}" aria-expanded="false">Ver más \u25be</button>`;
+  return preview+`\n\n<div id="${id}" class="extra-content">${restHtml}</div>`+`\n\n<button type="button" class="view-more-btn" data-target="${id}" aria-expanded="false">Ver más \u25be</button>`;
+}
+function convertLegacyViewMoreHtml(text){
+  return String(text||'').replace(/<a\b([^>]*)>(.*?)<\/a>/gi,(m,attrs)=>{
+    if(!/view-more-link/.test(attrs)) return m;
+    const dt=((attrs.match(/data-target\s*=\s*"([^"]+)"/)||attrs.match(/data-target\s*=\s*'([^']+)'/)||[])[1])||'';
+    if(!dt) return m;
+    return `<button type="button" class="view-more-btn" data-target="${dt}" aria-expanded="false">Ver más \u25be</button>`;
+  });
+}
+function migrateLegacyMessages(){
+  let changed=false;
+  CONVERSATIONS.forEach(c=>(c.messages||[]).forEach(m=>{
+    if(m.text && m.text.includes('view-more-link')){
+      const nv=convertLegacyViewMoreHtml(m.text);
+      if(nv!==m.text){ m.text=nv; changed=true; }
+    }
+  }));
+  if(changed) persistConvs();
+  return changed;
+}
+function normalizeRenderedMsg(contentDiv){
+  // Seguridad extra: cualquier <a class="view-more-link"> que sobreviva se vuelve boton.
+  contentDiv.querySelectorAll('a.view-more-link').forEach(a=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='view-more-btn';
+    b.dataset.target=a.getAttribute('data-target')||'';
+    b.setAttribute('aria-expanded','false');
+    b.textContent='Ver más \u25be';
+    a.replaceWith(b);
+  });
+  // El contenido expandible pierde estilos inline viejos: manda .extra-content del CSS.
+  contentDiv.querySelectorAll('.extra-content').forEach(el=>{
+    const open=el.style.display==='block';
+    el.removeAttribute('style');
+    if(open) el.style.display='block';
+  });
 }
 function docTema(d){ return (d && (d.tema || d._hoja)) || ''; }
 function commands(q){
@@ -61,7 +97,7 @@ async function findAnswer(qText){
   const top=results[0];
   const pct=Math.round(Math.max(0,Math.min(1,top.score))*100);
   const label='híbrido local · ligero sin WASM';
-  const out={ respuesta:`<div class="confidence-badge">🧠 ${pct}% relevancia · ${label}</div>\n\n`+withViewMore(expandVars(top.item)) };
+  const out={ respuesta:`<div class="confidence-badge">\u2726 ${pct}% relevancia · ${label}</div>\n\n`+withViewMore(expandVars(top.item)) };
   const sugg=results.slice(1);
   if(CONFIG.showSuggestions && sugg.length) out.buttons=sugg.map(r=>({label:r.item[CONFIG.suggestionColumn]||r.item.pregunta,command:r.item.pregunta}));
   return out;
@@ -92,6 +128,7 @@ async function init(){
       if(!docs){ const loaded=await loadKb(); docs=loaded.docs; try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(loaded.raw)); }catch(e){} }
     }
     DATABASE=docs;
+    migrateLegacyMessages();
     HYBRID=window.ChatEngines.buildHybrid(DATABASE, {});
     engineReady=true;
     const ui=document.getElementById('user-input'); if(ui) ui.disabled=false;
@@ -172,6 +209,8 @@ function _simpleScrollBottom(){
 }
 function refreshChat(){
   const c=document.getElementById('chat-container'); if(!c) return;
+  const menuEl=document.getElementById('context-menu');
+  if(menuEl){ menuEl.style.display='none'; document.body.appendChild(menuEl); menuEl.style.left=''; menuEl.style.top=''; menuEl.style.right=''; menuEl.style.bottom=''; }
   c.innerHTML='';
   CONVERSATIONS[activeConvIndex].messages.forEach((m,i)=>renderMessage(m,i));
   const t=document.getElementById('header-title'); if(t) t.innerText=CONVERSATIONS[activeConvIndex].name;
@@ -204,6 +243,7 @@ function renderMessage(msg, index, targetContainer){
   const contentDiv = document.createElement('div');
   const rawText = msg.text || msg.respuesta || '';
   contentDiv.innerHTML = (msg.type==='bot' ? formatMsg(rawText) : _escSimple(rawText));
+  if(msg.type==='bot') normalizeRenderedMsg(contentDiv);
   div.appendChild(contentDiv);
   if (msg.buttons && msg.buttons.length){
     const bContainer=document.createElement('div'); bContainer.className='msg-buttons';
@@ -243,19 +283,19 @@ function showContextMenu(e, msgDiv){
     <div onclick="copyMessage(${index})">📋 Copiar</div>
     <div onclick="deleteMessage(${index})">🗑️ Eliminar</div>
     <div onclick="hideContextMenu()" style="border-top:1px solid #eee">❌ Cancelar</div>`;
+  // Popover absoluto dentro de la propia burbuja: anclado al boton (⋮) por
+  // CSS (top/right), sin calculos de viewport ni rects (que en algunos
+  // navegadores/QA vienen en 0 y mandaban el menu a una esquina).
+  msgDiv.appendChild(menu);
   menu.style.display='block';
-  // Popover compacto anclado a la burbuja (arriba-derecha): chico, junto al
-  // mensaje y sin desbordar, siempre dentro del viewport. La burbuja es el
-  // ancla confiable (en click sintetico no hay boton/currentTarget medible).
+  menu.style.left='auto'; menu.style.right='8px';
+  menu.style.top='46px'; menu.style.bottom='auto';
   const rMsg=msgDiv.getBoundingClientRect();
-  const mw=menu.offsetWidth||168, mh=menu.offsetHeight||150;
-  let left=rMsg.right-mw-8;
-  let top=rMsg.top+44;
-  if(top+mh>window.innerHeight-6) top=rMsg.bottom-mh-8;
-  menu.style.left=Math.max(6, Math.min(left, window.innerWidth-mw-6))+'px';
-  menu.style.top=Math.max(6, Math.min(top, window.innerHeight-mh-6))+'px';
+  if(rMsg && rMsg.height>0 && rMsg.bottom>window.innerHeight-190){
+    menu.style.top='auto'; menu.style.bottom='52px';
+  }
   document.addEventListener('click', hideContextMenuOutside);
-  e.stopPropagation();
+  if(e && e.stopPropagation) e.stopPropagation();
 }
 function hideContextMenu(){ const m=document.getElementById('context-menu'); if(m) m.style.display='none'; }
 function hideContextMenuOutside(e){ if(!e.target.closest('#context-menu')) hideContextMenu(); }
@@ -351,10 +391,8 @@ document.addEventListener('click', function(e){
     if(t){
       const abrir = t.style.display==='none' || t.style.display==='';
       t.style.display = abrir ? 'block' : 'none';
-      if(vmBtn.classList.contains('view-more-btn')){
-        vmBtn.textContent = abrir ? 'Ver menos \u25b4' : 'Ver más \u25be';
-        vmBtn.setAttribute('aria-expanded', String(abrir));
-      } else if(abrir){ vmBtn.style.display='none'; }
+      vmBtn.textContent = abrir ? 'Ver menos \u25b4' : 'Ver más \u25be';
+      vmBtn.setAttribute('aria-expanded', String(abrir));
     }
     e.preventDefault();
     return;
