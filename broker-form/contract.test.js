@@ -6,7 +6,7 @@ const js=await readFile(new URL('./intake.js',import.meta.url),'utf8');
 const css=await readFile(new URL('./intake.css',import.meta.url),'utf8');
 const crypto=await readFile(new URL('./crypto.js',import.meta.url),'utf8');
 const link=await readFile(new URL('./link.js',import.meta.url),'utf8');
-test('standalone /apps/form route reuses secure Broker intake and fails closed until key pin',()=>{
+test('standalone /apps/broker-form route reuses secure Broker intake and fails closed until key pin',()=>{
  assert.match(html,/<form id="intake-form" hidden/);
  assert.match(html,/src="intake.js\?v=[^"]+"/);
  assert.match(html,/href="base\.css\?v=[^"]*"/);assert.match(html,/href="\/apps\/"/);
