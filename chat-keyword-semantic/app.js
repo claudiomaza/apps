@@ -20,9 +20,15 @@ let engineReady = false;
 function persistConvs(){ try{ localStorage.setItem(CONFIG.convKey, JSON.stringify(CONVERSATIONS)); }catch(e){} }
 function expandVars(item){ let full=(item&&item.respuesta)||""; return full.replace(/\{\{(.*?)\}\}/g,(m,key)=>{ const k=key.trim().toLowerCase(); const v=item[k]; return (v==null||v==='')?m:String(v); }); }
 function withViewMore(fullText){
-  const paras=String(fullText).split(/\n/); if(paras.length<=1) return fullText;
+  const text=String(fullText||"");
+  if(text.length<=220) return fullText;
+  const paras=text.split(/\n\s*\n/);
+  let preview=paras[0]||"", i=1;
+  while(preview.trim().length<180 && i<paras.length && i<3){ preview+="\n\n"+paras[i]; i++; }
+  if(i>=paras.length) return fullText;
   const id="expand_"+Math.random().toString(36).substr(2,9);
-  return paras[0]+`\n\n<div id="${id}" class="extra-content" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #eee;">${paras.slice(1).join("\n")}</div>`+`\n\n<a href="javascript:void(0)" class="view-more-link" data-target="${id}" style="color:#007bff; font-weight:bold; text-decoration:none;">... Ver más</a>`;
+  const rest=paras.slice(i).join("\n\n");
+  return preview+`\n\n<div id="${id}" class="extra-content" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #eee;">${rest}</div>`+`\n\n<button type="button" class="view-more-btn" data-target="${id}" aria-expanded="false">Ver más \u25be</button>`;
 }
 function docTema(d){ return (d && (d.tema || d._hoja)) || ''; }
 function commands(q){
@@ -142,8 +148,8 @@ async function loadKb(){
 /* Formato de mensajes (el mismo de la UI completa): Markdown -> HTML seguro */
 function formatMsg(text){
   return DOMPurify.sanitize(marked.parse(text), {
-    ALLOWED_TAGS: ['b','i','em','strong','a','div','br','hr','span','p','ul','li','small'],
-    ALLOWED_ATTR: ['href','target','id','style','class','data-target','data-command']
+    ALLOWED_TAGS: ['b','i','em','strong','a','div','br','hr','span','p','ul','li','small','button'],
+    ALLOWED_ATTR: ['href','target','id','style','class','data-target','data-command','type','aria-expanded']
   });
 }
 function stripMarkdown(text){
@@ -207,7 +213,26 @@ function renderMessage(msg, index, targetContainer){
   }
   const ts=document.createElement('span'); ts.className='timestamp'; ts.innerText=msg.time||'';
   div.appendChild(ts);
-  div.onclick=(e)=>showContextMenu(e, div);
+  // El menu de acciones NO se abre con un toque comun (tapaba la navegacion y
+  // robaba el click del "Ver mas"): va en el botoncito (⋮) y en long-press.
+  const menuBtn=document.createElement('button');
+  menuBtn.type='button'; menuBtn.className='msg-menu-btn'; menuBtn.textContent='\u22ee';
+  menuBtn.setAttribute('aria-label','Opciones del mensaje'); menuBtn.title='Opciones del mensaje';
+  menuBtn.onclick=(e)=>{ e.stopPropagation(); showContextMenu(e, div); };
+  div.appendChild(menuBtn);
+  let pressStart=null;
+  const cancelPress=()=>{ if(pressTimer){ clearTimeout(pressTimer); pressTimer=null; } pressStart=null; };
+  div.addEventListener('pointerdown',(e)=>{
+    if(e.target.closest('a,button')) return;
+    pressStart={x:e.clientX,y:e.clientY};
+    cancelPressSilent();
+    pressTimer=setTimeout(()=>{ const pt=pressStart; pressTimer=null; pressStart=null; if(pt) showContextMenu({clientX:pt.x,clientY:pt.y,stopPropagation(){}}, div); },550);
+  });
+  function cancelPressSilent(){ if(pressTimer){ clearTimeout(pressTimer); pressTimer=null; } }
+  div.addEventListener('pointerup',cancelPress);
+  div.addEventListener('pointercancel',cancelPress);
+  div.addEventListener('pointermove',(e)=>{ if(pressStart && Math.hypot(e.clientX-pressStart.x,e.clientY-pressStart.y)>12) cancelPress(); });
+  div.addEventListener('contextmenu',(e)=>{ if(e.target.closest('a,button')) return; e.preventDefault(); showContextMenu(e, div); });
   container.appendChild(div);
 }
 function handleCommand(cmd){
@@ -228,8 +253,11 @@ function showContextMenu(e, msgDiv){
     <div onclick="deleteMessage(${index})">🗑️ Eliminar</div>
     <div onclick="hideContextMenu()" style="border-top:1px solid #eee">❌ Cancelar</div>`;
   menu.style.display='block';
-  menu.style.left=Math.min(e.pageX||e.clientX||0, Math.max(0,window.innerWidth-190))+'px';
-  menu.style.top=Math.min(e.pageY||e.clientY||0, Math.max(0,window.innerHeight-240))+'px';
+  const mw=menu.offsetWidth||200, mh=menu.offsetHeight||240;
+  const cx=(typeof e.clientX==='number'&&e.clientX)?e.clientX:(e.pageX||0);
+  const cy=(typeof e.clientY==='number'&&e.clientY)?e.clientY:(e.pageY||0);
+  menu.style.left=Math.max(8, Math.min(cx, window.innerWidth-mw-8))+'px';
+  menu.style.top=Math.max(8, Math.min(cy, window.innerHeight-mh-8))+'px';
   document.addEventListener('click', hideContextMenuOutside);
   e.stopPropagation();
 }
@@ -302,15 +330,26 @@ function applySearch(term){
 }
 /* Cerrar el menu contextual al tocar fuera (listener global) */
 document.addEventListener('click', function(e){
-  if(e.target.classList.contains('view-more-link')){
-    const t=document.getElementById(e.target.getAttribute('data-target'));
-    if(t){ t.style.display='block'; e.target.style.display='none'; const c=document.getElementById('chat-container'); if(c) c.scrollTop=c.scrollHeight; }
+  const vmBtn = e.target.closest ? e.target.closest('.view-more-btn,.view-more-link') : null;
+  if(vmBtn){
+    const t=document.getElementById(vmBtn.getAttribute('data-target'));
+    if(t){
+      const abrir = t.style.display==='none' || t.style.display==='';
+      t.style.display = abrir ? 'block' : 'none';
+      if(vmBtn.classList.contains('view-more-btn')){
+        vmBtn.textContent = abrir ? 'Ver menos \u25b4' : 'Ver más \u25be';
+        vmBtn.setAttribute('aria-expanded', String(abrir));
+      } else if(abrir){ vmBtn.style.display='none'; }
+    }
+    e.preventDefault();
     return;
   }
   if(e.target.classList.contains('suggestion-link')){
     const cmd=e.target.getAttribute('data-command'); if(cmd) handleCommand(cmd);
   }
 });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') hideContextMenu(); });
+(function(){ const c0=document.getElementById('chat-container'); if(c0) c0.addEventListener('scroll', hideContextMenu, {passive:true}); })();
 
 function toggleSimpleMenu(){
   const m=document.getElementById('simple-menu'); if(!m) return;
