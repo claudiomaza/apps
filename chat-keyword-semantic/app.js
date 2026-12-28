@@ -24,7 +24,7 @@ const MenuFSM = {
     const ham=document.getElementById('simple-menu');
     if(ctx){
       ctx.style.display = (next==='msg') ? 'block' : 'none';
-      if(next!=='msg'){ ctx.style.left=''; ctx.style.top=''; ctx.style.right=''; ctx.style.bottom=''; if(ctx.parentNode===document.body){} }
+      if(next!=='msg'){ ctx.style.left=''; ctx.style.top=''; ctx.style.right=''; ctx.style.bottom=''; ctx.style.position=''; }
     }
     if(ham){ ham.hidden = (next!=='hamburger'); }
     this.state=next;
@@ -113,9 +113,7 @@ async function findAnswer(qText){
   }
   if(!results.length) return CONFIG.fallbackMsg;
   const top=results[0];
-  const pct=Math.round(Math.max(0,Math.min(1,top.score))*100);
-  const label='híbrido local · ligero sin WASM';
-  const out={ respuesta:`<div class="confidence-badge">\u2726 ${pct}% relevancia · ${label}</div>\n\n`+withViewMore(expandVars(top.item)) };
+  const out={ respuesta:withViewMore(expandVars(top.item)) };
   const sugg=results.slice(1);
   if(CONFIG.showSuggestions && sugg.length) out.buttons=sugg.map(r=>({label:r.item[CONFIG.suggestionColumn]||r.item.pregunta,command:r.item.pregunta}));
   return out;
@@ -229,12 +227,17 @@ function formatMsg(text){
   const tmp=document.createElement('div');
   tmp.innerHTML=html;
   cleanStrayMarkdownStars(tmp);
+  // Badge de relevancia retirado (pedido Claudio): los mensajes viejos guardados
+  // lo traen en el texto; se elimina al renderizar (nunca se recrea).
+  tmp.querySelectorAll('.confidence-badge').forEach(el=>el.remove());
   return tmp.innerHTML;
 }
 function stripMarkdown(text){
   // Copia limpia: primero se renderiza con marked (la fuente de verdad del
   // markdown), se saca el HTML y se quitan los residuos ** / ## que queden.
   let raw=String(text||'');
+  raw=raw.replace(/<div[^>]*class="[^"]*confidence-badge[^"]*"[^>]*>[\s\S]*?<\/div>/gi,'')
+         .replace(/\u2726?\s*\d+%\s*relevancia[^*\n]*/g,'');
   try{
     if(window.marked && marked.parse){
       const tmp=document.createElement('div');
@@ -313,8 +316,12 @@ function renderMessage(msg, index, targetContainer){
   menuBtn.type='button'; menuBtn.className='msg-menu-btn'; menuBtn.textContent='\u22ee';
   menuBtn.setAttribute('aria-label','Opciones del mensaje'); menuBtn.title='Opciones del mensaje';
   menuBtn.dataset.msgIndex=index;
-  // Sin onclick: el handler global delegado abre el menu (funciona igual en
-  // globos nuevos y en los re-renderizados desde localStorage).
+  // Doble via intencional: listener directo (este boton, siempre) + delegacion
+  // global de respaldo. El directo corta la propagacion para no togglear 2 veces.
+  menuBtn.addEventListener('click', function(ev){
+    ev.preventDefault(); ev.stopPropagation();
+    showContextMenu(ev, div);
+  });
   div.appendChild(menuBtn);
   container.appendChild(div);
 }
@@ -324,6 +331,7 @@ function handleCommand(cmd){
 }
 /* Acciones sobre el contenido (menu contextual del mensaje) */
 var _ctxOpenFor=null;
+function menuBtnOf(msgDiv){ return msgDiv ? msgDiv.querySelector('.msg-menu-btn') : null; }
 function showContextMenu(e, msgDiv){
   const menu=document.getElementById('context-menu'); if(!menu) return;
   currentTargetMsg=msgDiv;
@@ -335,16 +343,33 @@ function showContextMenu(e, msgDiv){
   menu.innerHTML='<div data-act="copy" data-idx="'+index+'">📋 Copiar</div>'
     +'<div data-act="delete" data-idx="'+index+'">🗑️ Eliminar</div>'
     +'<div data-act="cancel" style="border-top:1px solid var(--border)">❌ Cancelar</div>';
-  // Popover dentro de la burbuja (anclado por CSS al (⋮)): no depende de
-  // medir rects (en algunos entornos devuelven 0 y el menu caia en una esquina).
-  msgDiv.appendChild(menu);
-  menu.style.left='auto'; menu.style.right='8px';
-  menu.style.top='48px'; menu.style.bottom='auto';
-  const rMsg=msgDiv.getBoundingClientRect();
-  if(rMsg && rMsg.height>0 && rMsg.bottom>window.innerHeight-190){
-    menu.style.top='auto'; menu.style.bottom='52px';
+  // Dos modos segun el entorno:
+  // - Navegador real (rects > 0): menu FIXED en body, bajo el (⋮), clamp al
+  //   viewport. No queda dentro del flujo del globo (nada lo tapa/recorta).
+  // - Entorno sin layout medible (rects 0, QA): absoluto dentro de la burbuja
+  //   anclado por CSS. Nunca depende de una medicion para aparecer.
+  menu.style.left=''; menu.style.top=''; menu.style.right=''; menu.style.bottom=''; menu.style.position='';
+  const rBtn=menuBtnOf(msgDiv), rMsg=msgDiv.getBoundingClientRect();
+  const rb=rBtn?rBtn.getBoundingClientRect():null;
+  if(rb && rb.width>0 && rb.height>0){
+    if(menu.parentNode!==document.body) document.body.appendChild(menu);
+    menu.style.position='fixed';
+    MenuFSM.apply('msg', index);
+    const mw=menu.offsetWidth||176, mh=menu.offsetHeight||150;
+    let left=rb.right-mw, top=rb.bottom+6;
+    if(top+mh>window.innerHeight-8) top=Math.max(8, rb.top-mh-6);
+    menu.style.left=Math.max(8,Math.min(left,window.innerWidth-mw-8))+'px';
+    menu.style.top=Math.max(8,Math.min(top,window.innerHeight-mh-8))+'px';
+  } else {
+    menu.style.position='absolute';
+    msgDiv.appendChild(menu);
+    menu.style.left='auto'; menu.style.right='8px';
+    menu.style.top='48px'; menu.style.bottom='auto';
+    if(rMsg && rMsg.height>0 && rMsg.bottom>window.innerHeight-190){
+      menu.style.top='auto'; menu.style.bottom='52px';
+    }
+    MenuFSM.apply('msg', index);
   }
-  MenuFSM.apply('msg', index);
   if(e && e.stopPropagation) e.stopPropagation();
 }
 function hideContextMenu(){ MenuFSM.close(); }
@@ -495,7 +520,9 @@ document.addEventListener('click', function(e){
   }
 });
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') hideAllMenus(); });
-(function(){ const c0=document.getElementById('chat-container'); if(c0) c0.addEventListener('scroll', function(){ if(MenuFSM.state==='msg') MenuFSM.close(); }, {passive:true}); })();
+/* Sin cierre por scroll: al tocar el (⋮) el navegador puede ajustar el scroll
+   del contenedor y eso cerraba el menu recien abierto en el telefono.
+   Cierran: tocar fuera (pointerdown/click), Escape y los items. */
 
 function closeSimpleMenu(){ MenuFSM.close(); }
 function toggleSimpleMenu(){ MenuFSM.toggleHam(); }
