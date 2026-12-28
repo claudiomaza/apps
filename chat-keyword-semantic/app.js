@@ -339,7 +339,8 @@ function showContextMenu(e, msgDiv){
   // delegado, o re-despachos), la segunda llamada se ignora en vez de togglear.
   const _evtId = e && e.timeStamp ? (index+':'+e.timeStamp) : null;
   if(_evtId && showContextMenu._lastEvt===_evtId) return;
-  showContextMenu._lastEvt=_evtId;
+  if(showContextMenu._lastIdx===index && showContextMenu._lastAt && (Date.now()-showContextMenu._lastAt)<500 && e && e.type==='pointerup') return;
+  showContextMenu._lastEvt=_evtId; showContextMenu._lastIdx=index; showContextMenu._lastAt=Date.now();
   // Toggle via FSM: mismo (⋮) abierto -> cierra; otro (⋮) -> mueve el menu.
   if(MenuFSM.state==='msg' && MenuFSM.targetIdx===index){ MenuFSM.close(); return; }
   menu.innerHTML='<div data-act="copy" data-idx="'+index+'">📋 Copiar</div>'
@@ -467,6 +468,9 @@ function applySearch(term){
    - tocar FUERA de cualquier menu abierto lo cierra */
 function hideAllMenusIfOutside(e){
   if(MenuFSM.state==='closed') return;
+  // Guardia: un pointerdown sobre cualquier (⋮) nunca se trata como "tocar fuera".
+  const _t0=e.target;
+  if(_t0 && _t0.closest && _t0.closest('.msg-menu-btn')) return;
   const t=e.target;
   const inMsgMenu = !!(t.closest && t.closest('#context-menu'));
   const inHamMenu = !!(t.closest && t.closest('#simple-menu'));
@@ -497,12 +501,20 @@ document.addEventListener('click', function(e){
   else if(act==='delete' && !isNaN(idx)) deleteMessage(idx);
   else hideContextMenu();
 });
+document.addEventListener('pointerup', function(e){
+  const mBtn = e.target.closest ? e.target.closest('.msg-menu-btn') : null;
+  if(!mBtn) return;
+  const host=mBtn.closest('.msg');
+  if(host) showContextMenu(e, host);
+});
 document.addEventListener('click', function(e){
   const mBtn = e.target.closest ? e.target.closest('.msg-menu-btn') : null;
   if(mBtn){
     const host=mBtn.closest('.msg');
     if(host) showContextMenu(e, host);
     e.preventDefault();
+    // Marcar el evento para que un pointerup tardio no lo re-dispare.
+    showContextMenu._lastEvt = host ? (host.dataset.index+':'+e.timeStamp) : null;
     return;
   }
   const vmBtn = e.target.closest ? e.target.closest('.view-more-btn,.view-more-link') : null;

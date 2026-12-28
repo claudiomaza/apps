@@ -101,3 +101,7 @@ La v35 pasó el menú a `position:fixed` en `body` posicionado por `getBoundingC
 ## v38 — causa raíz del (⋮) mudo en el globo del bot
 
 La v37 agregó un listener *directo* en el botón ⋮ además de la delegación global: un solo toque disparaba `showContextMenu` dos veces y la segunda toggleaba el menú recién abierto → se veía muerto (en el globo del usuario no había listener directo, por eso ahí andaba). Corrección: **solo delegación** + veto anti doble-disparo por `event.timeStamp` en `showContextMenu`. El badge de relevancia sigue retirado.
+
+## v39 — (⋮) del bot: pointerup + guardias
+
+Diagnóstico v38: en el entorno de prueba el hit-test del botón del bot daba `null` (fuera del viewport de QA, no reproducible como bug). Refuerzo transversal: el (⋮) también responde a `pointerup` (con el veto anti doble-disparo para no togglear dos veces), el cierre-por-fuera ignora todo `pointerdown` sobre un (⋮), y el botón declara `pointer-events:auto`. Aplica igual a tu globo y al del bot.
