@@ -217,13 +217,9 @@ function renderMessage(msg, index, targetContainer){
   }
   const ts=document.createElement('span'); ts.className='timestamp'; ts.innerText=msg.time||'';
   div.appendChild(ts);
-  // El menu de acciones NO se abre con un toque comun (tapaba la navegacion y
-  // robaba el click del "Ver mas"): va en el botoncito (⋮) y en long-press.
-  const menuBtn=document.createElement('button');
-  menuBtn.type='button'; menuBtn.className='msg-menu-btn'; menuBtn.textContent='\u22ee';
-  menuBtn.setAttribute('aria-label','Opciones del mensaje'); menuBtn.title='Opciones del mensaje';
-  menuBtn.onclick=(e)=>{ e.stopPropagation(); showContextMenu(e, div); };
-  div.appendChild(menuBtn);
+  // Sin boton de tres puntos (pedido Claudio v28): el menu de acciones NO se
+  // abre con un toque comun; solo con pulsacion larga o click derecho, y trae
+  // unicamente Copiar / Eliminar / Cancelar.
   let pressStart=null;
   const cancelPress=()=>{ if(pressTimer){ clearTimeout(pressTimer); pressTimer=null; } pressStart=null; };
   div.addEventListener('pointerdown',(e)=>{
@@ -251,9 +247,7 @@ function showContextMenu(e, msgDiv){
   const msgObj=CONVERSATIONS[activeConvIndex].messages[index];
   if(!msgObj) return;
   menu.innerHTML=`
-    <div onclick="searchInChat()">🔍 Buscar en chat</div>
-    <div onclick="shareMessage(${index})">📤 Compartir</div>
-    <div onclick="toggleHighlight(${index})">📌 ${msgObj.highlight?'Quitar fijado':'Fijar'} mensaje</div>
+    <div onclick="copyMessage(${index})">📋 Copiar</div>
     <div onclick="deleteMessage(${index})">🗑️ Eliminar</div>
     <div onclick="hideContextMenu()" style="border-top:1px solid #eee">❌ Cancelar</div>`;
   menu.style.display='block';
@@ -273,6 +267,25 @@ function toggleHighlight(index){
     msg.highlight=!msg.highlight; persistAndRender();
   }
   hideContextMenu();
+}
+function copyMessage(index){
+  const msg=CONVERSATIONS[activeConvIndex].messages[index]; if(!msg) return;
+  const text=stripMarkdown(msg.text||'');
+  hideContextMenu();
+  const aviso=()=>alert('Mensaje copiado al portapapeles.');
+  const fallback=()=>{
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      const ok=document.execCommand && document.execCommand('copy');
+      ta.remove();
+      if(ok) aviso(); else alert(text);
+    }catch(e){ alert(text); }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(aviso).catch(fallback);
+  } else fallback();
 }
 function shareMessage(index){
   const msg=CONVERSATIONS[activeConvIndex].messages[index]; if(!msg) return;
