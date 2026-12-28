@@ -71,7 +71,7 @@ function migrateLegacyMessages(){
   if(changed) persistConvs();
   return changed;
 }
-function normalizeRenderedMsg(contentDiv){
+function normalizeRenderedMsg(contentDiv, msgIndex){
   contentDiv.querySelectorAll('a[href^="http"]').forEach(a=>{
     a.setAttribute('target','_blank');
     a.setAttribute('rel','noopener noreferrer');
@@ -93,8 +93,9 @@ function normalizeRenderedMsg(contentDiv){
   });
   // Estado expandido persistido (QA v44): si el mensaje guardado estaba abierto,
   // reabrir su Ver mas al renderizar (boton + contenido sincronizados).
-  const hostEl=contentDiv.closest?contentDiv.closest('.msg'):null;
-  const hostIdx=hostEl?parseInt(hostEl.dataset.index,10):NaN;
+  // El indice viene por parametro: al normalizar, contentDiv todavia no cuelga
+  // de .msg (dataset no visible). Sin esto, expanded nunca se reaplica (QA v44).
+  const hostIdx=(typeof msgIndex==='number' && !isNaN(msgIndex))?msgIndex:NaN;
   const hostMsg=(!isNaN(hostIdx) && CONVERSATIONS[activeConvIndex])?CONVERSATIONS[activeConvIndex].messages[hostIdx]:null;
   if(hostMsg && hostMsg.expanded){
     contentDiv.querySelectorAll('.extra-content').forEach(el=>{ el.style.display='block'; });
@@ -321,7 +322,7 @@ function renderMessage(msg, index, targetContainer){
   const contentDiv = document.createElement('div');
   const rawText = msg.text || msg.respuesta || '';
   contentDiv.innerHTML = (msg.type==='bot' ? formatMsg(rawText) : _escSimple(rawText));
-  if(msg.type==='bot') normalizeRenderedMsg(contentDiv);
+  if(msg.type==='bot') normalizeRenderedMsg(contentDiv, index);
   div.appendChild(contentDiv);
   if (msg.buttons && msg.buttons.length){
     const bContainer=document.createElement('div'); bContainer.className='msg-buttons';

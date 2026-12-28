@@ -125,3 +125,7 @@ El enlace suelto `https://forms.gle/...` de la fila `secundaria-distancia` ya sa
 ## v44 — QA intenso (diagnose): umbral de confianza + Ver más persistente
 
 Batería E2E `qaA/B/C/D` (Moli, v43): seguridad sólida (XSS de usuario/planilla/tema neutralizado, 0 errores). Defectos confirmados y corregidos: (1) **sin umbral**: gibberish (`asdf qwer…`, score RRF 0.016) y saludos cortos (`hola`, `sí`) contestaban cualquier fila; válida ~0.033. `minConfidence: 0.022` en `findAnswer` separa ambos mundos → fallback honesto. (2) **“Ver más” se cerraba al refrescar**: el estado expandido ahora se guarda en `msg.expanded` al alternar y se reaplica en `normalizeRenderedMsg` (refresco, fijados, búsqueda). (3) Fila `secundaria-cens`: reforzadas `intenciones`/`palabras_clave` (papeles/documentos/requisitos) para ganarle a `diferencia-cens-cebja` ante “¿qué papeles necesito para el CENS?”.
+
+## v45 — fix del fix: índice explícito para reabrir Ver más
+
+En v44 `normalizeRenderedMsg` buscaba `data-index` subiendo a `.msg`, pero al normalizar el `contentDiv` aún no cuelga del globo: el índice era NaN y el estado expandido nunca se reaplicaba. Ahora `renderMessage` pasa `index` por parámetro.
