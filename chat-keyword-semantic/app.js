@@ -335,19 +335,16 @@ function showContextMenu(e, msgDiv){
   menu.innerHTML='<div data-act="copy" data-idx="'+index+'">📋 Copiar</div>'
     +'<div data-act="delete" data-idx="'+index+'">🗑️ Eliminar</div>'
     +'<div data-act="cancel" style="border-top:1px solid var(--border)">❌ Cancelar</div>';
-  // Popover fixed en body (nunca dentro de la burbuja): clamp al viewport.
-  if(menu.parentNode!==document.body) document.body.appendChild(menu);
-  menu.style.left='auto'; menu.style.right='auto'; menu.style.top='auto'; menu.style.bottom='auto';
+  // Popover dentro de la burbuja (anclado por CSS al (⋮)): no depende de
+  // medir rects (en algunos entornos devuelven 0 y el menu caia en una esquina).
+  msgDiv.appendChild(menu);
+  menu.style.left='auto'; menu.style.right='8px';
+  menu.style.top='48px'; menu.style.bottom='auto';
+  const rMsg=msgDiv.getBoundingClientRect();
+  if(rMsg && rMsg.height>0 && rMsg.bottom>window.innerHeight-190){
+    menu.style.top='auto'; menu.style.bottom='52px';
+  }
   MenuFSM.apply('msg', index);
-  const rBtn=msgDiv.querySelector('.msg-menu-btn'), rMsg=msgDiv.getBoundingClientRect();
-  const mw=menu.offsetWidth||176, mh=menu.offsetHeight||150;
-  let left, top;
-  if(rBtn){ const rb=rBtn.getBoundingClientRect(); left=rb.right-mw; top=rb.bottom+4; }
-  else { left=rMsg.right-mw-8; top=rMsg.top+46; }
-  if(top+mh>window.innerHeight-8) top=(rMsg?rMsg.top-mh-8:window.innerHeight-mh-8);
-  left=Math.max(8, Math.min(left, window.innerWidth-mw-8));
-  top=Math.max(8, Math.min(top, window.innerHeight-mh-8));
-  menu.style.left=left+'px'; menu.style.top=top+'px';
   if(e && e.stopPropagation) e.stopPropagation();
 }
 function hideContextMenu(){ MenuFSM.close(); }

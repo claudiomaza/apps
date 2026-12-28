@@ -89,7 +89,7 @@ header{
   font-size:15.5px; line-height:1.5; word-wrap:break-word; overflow-wrap:anywhere;
   border:1px solid transparent; box-shadow:var(--shadow-sm);
   user-select:text; -webkit-user-select:text; -webkit-touch-callout:default;
-  touch-action:manipulation; cursor:text;
+  touch-action:manipulation; cursor:text; overflow:visible;
 }
 .msg.user{ align-self:flex-end; background:var(--user-bg); color:var(--user-text); border-radius:20px 20px 6px 20px; }
 .msg.bot{ align-self:flex-start; background:transparent; color:var(--bot-text); border-color:transparent; border-radius:0; box-shadow:none; padding-left:2px; padding-right:46px; }
@@ -118,7 +118,7 @@ header{
 
 /* Menú contextual: popover compacto anclado dentro de la burbuja */
 #context-menu{
-  position:fixed; width:176px; max-width:calc(100vw - 24px); z-index:9999;
+  position:absolute; width:176px; max-width:calc(100vw - 24px); z-index:9999;
   background:var(--surface); color:var(--text); border:1px solid var(--border);
   border-radius:14px; padding:5px; box-shadow:var(--shadow-md); display:none;
 }

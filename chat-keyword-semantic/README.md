@@ -88,3 +88,7 @@ ver `apps-script/DESC.md`. El agente no despliega el backend.
 
 - **Tres puntos:** el menú contextual dejó de montarse *dentro* de la burbuja (`position:absolute` + `appendChild`): pasa a `position:fixed` en `body` (z-index alto), posicionado bajo el botón con clamp al viewport. En algunos navegadores el popover dentro del globo quedaba fuera del área visible/táctil. Los ítems Copiar/Eliminar/Cancelar se despachan por **delegación** (`data-act`), sin `onclick` inline. El botón ⋮ crece a 44px con fondo visible.
 - **Selección con pulsación larga:** se revierte el bloqueo v31 — `.msg{ user-select:text; -webkit-touch-callout:default }` — tocar rápido no selecciona nada (no hay selección sin gesto), pero mantener presionado selecciona el texto del globo como en cualquier chat (Gemini/WhatsApp). Copiar sigue disponible desde el ⋮.
+
+## v36 — menú anclado en la burbuja (sin depender de mediciones)
+
+La v35 pasó el menú a `position:fixed` en `body` posicionado por `getBoundingClientRect()`: en entornos donde esas mediciones dan 0 el menú caía en una esquina (visto en captura QA). Vuelve el popover **absoluto dentro de la burbuja** (CSS puro, sin mediciones), con `overflow:visible`, ítems por delegación (`data-act`), botón ⋮ de 44px visible y selección de texto por pulsación larga de la v35.
