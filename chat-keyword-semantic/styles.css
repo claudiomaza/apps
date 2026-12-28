@@ -113,3 +113,6 @@ body.dark .tab-card{ border-color:rgba(255,255,255,.1); }
 #context-menu{ width:min(78vw,300px); max-width:calc(100vw - 16px); border-radius:16px; padding:6px; }
 #context-menu div{ padding:13px 14px; font-size:15px; border-radius:12px; min-height:46px; display:flex; align-items:center; }
 #context-menu div:active{ background:rgba(120,130,150,.15); }
+
+.msg.user .timestamp{ color:#5f6368; }
+body.dark .msg.user .timestamp{ color:#e0e0e0; }

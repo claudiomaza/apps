@@ -28,7 +28,11 @@ function withViewMore(fullText){
   if(i>=paras.length) return fullText;
   const id="expand_"+Math.random().toString(36).substr(2,9);
   const rest=paras.slice(i).join("\n\n");
-  return preview+`\n\n<div id="${id}" class="extra-content" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #eee;">${rest}</div>`+`\n\n<button type="button" class="view-more-btn" data-target="${id}" aria-expanded="false">Ver más \u25be</button>`;
+  // Renderizar el resto con marked ANTES de inyectarlo: si va crudo dentro del
+  // <div>, el parser externo lo deja como bloque HTML y se ven los ** literales.
+  let restHtml=rest;
+  try{ if(window.marked && marked.parse) restHtml=marked.parse(rest); }catch(e){}
+  return preview+`\n\n<div id="${id}" class="extra-content" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #eee;">${restHtml}</div>`+`\n\n<button type="button" class="view-more-btn" data-target="${id}" aria-expanded="false">Ver más \u25be</button>`;
 }
 function docTema(d){ return (d && (d.tema || d._hoja)) || ''; }
 function commands(q){
