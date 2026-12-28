@@ -76,3 +76,10 @@ ver `apps-script/DESC.md`. El agente no despliega el backend.
 - **Ver más unificado:** mensajes viejos guardados con `<a class=view-more-link>` (texto subrayado) se convierten al botón píldora al abrir (`migrateLegacyMessages` + `normalizeRenderedMsg`); el toggle es idéntico para ambos formatos.
 - **Sin selección al tocar:** `.msg{ user-select:none; -webkit-touch-callout:none; touch-action:manipulation }` (Copiar sigue funcionando desde el menú ⋮).
 - **Menú ⋮ anclado dentro de la burbuja** (popover absoluto, sin depender de `getBoundingClientRect`).
+
+## v34 — ⋮ por delegación, menús FSM y estilo Gemini
+
+- **Tres puntos en todo globo:** el ⋮ se abre por *delegación global* (un solo handler en `document`), ya no por `onclick` del botón; los globos re-renderizados desde `localStorage` también lo tienen activo. Antes el `onclick` se perdía al re-renderizar y el bot quedaba mudo.
+- **Un solo estado para los dos menús (`MenuFSM`):** `closed | msg | hamburger`. Abrir uno cierra el otro; tocar el mismo ⋮/☰ lo alterna. **Tocar fuera** de la ventana abierta lo cierra en `pointerdown` (antes de que el elemento de abajo reciba la acción). Escape y scroll también cierran el de mensaje.
+- **`formatMsg` a prueba de `**` literales:** renderiza con `marked` y limpia residuos `**` de los nodos de texto (excepto en `code`); `stripMarkdown` (Copiar/Exportar) renderiza y extrae texto limpio. Mismo tratamiento para mensajes guardados viejos.
+- **Estilo Gemini:** header transparente, globo del bot sin caja (texto plano), pill de usuario suave, input pill grande con sombra y foco azul, enviar con degradado Gemini, “Ver más” suave, badge como chip. Dark mode con las mismas variables.

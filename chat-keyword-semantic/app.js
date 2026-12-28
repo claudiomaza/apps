@@ -16,6 +16,26 @@ try { CONVERSATIONS = JSON.parse(localStorage.getItem(CONFIG.convKey)) || []; } 
 if (!CONVERSATIONS.length) CONVERSATIONS = [{ id: Date.now(), name: "Chat Principal", messages: [] }];
 let activeConvIndex = 0, currentTargetMsg = null, pressTimer = null;
 let engineReady = false;
+const MenuFSM = {
+  state: 'closed',          // 'closed' | 'msg' | 'hamburger'
+  targetIdx: null,          // indice del mensaje cuando state==='msg'
+  apply(next, idx){
+    const ctx=document.getElementById('context-menu');
+    const ham=document.getElementById('simple-menu');
+    if(ctx){ ctx.style.display = (next==='msg') ? 'block' : 'none'; }
+    if(ham){ ham.hidden = (next!=='hamburger'); }
+    this.state=next;
+    this.targetIdx = (next==='msg') ? (idx==null?null:idx) : null;
+    if(next==='closed' && ctx && ctx.parentNode!==document.body){
+      // el popover vive dentro de la burbuja solo mientras esta abierto
+      document.body.appendChild(ctx);
+      ctx.style.left=''; ctx.style.top=''; ctx.style.right=''; ctx.style.bottom='';
+    }
+  },
+  close(){ this.apply('closed'); },
+  toggleMsg(idx){ (this.state==='msg' && this.targetIdx===idx) ? this.close() : this.apply('msg', idx); },
+  toggleHam(){ this.state==='hamburger' ? this.close() : this.apply('hamburger'); }
+};
 // Ligero sin WASM: no hay Transformers/Orama/modelo en el cliente.
 function persistConvs(){ try{ localStorage.setItem(CONFIG.convKey, JSON.stringify(CONVERSATIONS)); }catch(e){} }
 function expandVars(item){ let full=(item&&item.respuesta)||""; return full.replace(/\{\{(.*?)\}\}/g,(m,key)=>{ const k=key.trim().toLowerCase(); const v=item[k]; return (v==null||v==='')?m:String(v); }); }
@@ -187,19 +207,48 @@ async function loadKb(){
    Lo especifico de cada motor (sendMessage/init/findAnswer) vive en el boot
    de cada app ANTES de este bloque: este archivo solo pinta y actua. */
 /* Formato de mensajes (el mismo de la UI completa): Markdown -> HTML seguro */
+function cleanStrayMarkdownStars(html){
+  // Textos viejos guardados pueden traer ** sueltos (markdown que quedo como
+  // texto plano dentro de HTML ya renderizado): los sacamos de los nodos de texto.
+  const walker=document.createTreeWalker(html.ownerDocument||document, NodeFilter.SHOW_TEXT, null);
+  const tocados=[];
+  while(walker.nextNode()){
+    const n=walker.currentNode;
+    if(n.parentNode && n.parentNode.closest && n.parentNode.closest('pre,code')) continue;
+    if(/\*\*/.test(n.nodeValue)) tocados.push(n);
+  }
+  tocados.forEach(n=>{ n.nodeValue=n.nodeValue.replace(/\*\*/g,''); });
+}
 function formatMsg(text){
-  return DOMPurify.sanitize(marked.parse(text), {
+  let html='';
+  try{ html=marked.parse(String(text||''),{ breaks:true, gfm:true }); }
+  catch(e){ html='<p>'+_escSimple(String(text||''))+'</p>'; }
+  html=DOMPurify.sanitize(html, {
     ALLOWED_TAGS: ['b','i','em','strong','a','div','br','hr','span','p','ul','li','small','button'],
     ALLOWED_ATTR: ['href','target','id','style','class','data-target','data-command','type','aria-expanded']
   });
+  const tmp=document.createElement('div');
+  tmp.innerHTML=html;
+  cleanStrayMarkdownStars(tmp);
+  return tmp.innerHTML;
 }
 function stripMarkdown(text){
-  const plain=String(text||'').replace(/<[^>]*>/g,' ');
-  return plain
-    .replace(/\*\*(.*?)\*\*/g,'$1').replace(/\*(.*?)\*/g,'$1')
-    .replace(/__(.*?)__/g,'$1').replace(/_(.*?)_/g,'$1')
-    .replace(/\[(.*?)\]\(.*?\)/g,'$1').replace(/#{1,6}\s?(.*)/g,'$1')
-    .replace(/`{1,3}(.*?)`{1,3}/g,'$1').replace(/\\n/g,'\n').trim();
+  // Copia limpia: primero se renderiza con marked (la fuente de verdad del
+  // markdown), se saca el HTML y se quitan los residuos ** / ## que queden.
+  let raw=String(text||'');
+  try{
+    if(window.marked && marked.parse){
+      const tmp=document.createElement('div');
+      tmp.innerHTML=marked.parse(raw,{ breaks:true, gfm:true });
+      raw=tmp.innerText||tmp.textContent||'';
+    } else { raw=raw.replace(/<[^>]*>/g,' '); }
+  }catch(e){ raw=raw.replace(/<[^>]*>/g,' '); }
+  return raw
+    .replace(/\*\*([^*]*?)\*\*/g,'$1').replace(/\*\*/g,'')
+    .replace(/__([^_]*?)__/g,'$1').replace(/__/g,'')
+    .replace(/\*([^*]*?)\*/g,'$1')
+    .replace(/^#{1,6}\s+/gm,'')
+    .replace(/\s+\n/g,'\n').trim();
 }
 function _escSimple(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function _simpleScrollBottom(){
@@ -264,7 +313,9 @@ function renderMessage(msg, index, targetContainer){
   const menuBtn=document.createElement('button');
   menuBtn.type='button'; menuBtn.className='msg-menu-btn'; menuBtn.textContent='\u22ee';
   menuBtn.setAttribute('aria-label','Opciones del mensaje'); menuBtn.title='Opciones del mensaje';
-  menuBtn.onclick=(e)=>{ e.stopPropagation(); showContextMenu(e, div); };
+  menuBtn.dataset.msgIndex=index;
+  // Sin onclick: el handler global delegado abre el menu (funciona igual en
+  // globos nuevos y en los re-renderizados desde localStorage).
   div.appendChild(menuBtn);
   container.appendChild(div);
 }
@@ -273,12 +324,15 @@ function handleCommand(cmd){
   sendMessage();
 }
 /* Acciones sobre el contenido (menu contextual del mensaje) */
+var _ctxOpenFor=null;
 function showContextMenu(e, msgDiv){
   const menu=document.getElementById('context-menu'); if(!menu) return;
   currentTargetMsg=msgDiv;
   const index=parseInt(msgDiv.dataset.index,10);
   const msgObj=CONVERSATIONS[activeConvIndex].messages[index];
   if(!msgObj) return;
+  // Toggle via FSM: mismo (⋮) abierto -> cierra; otro (⋮) -> mueve el menu.
+  if(MenuFSM.state==='msg' && MenuFSM.targetIdx===index){ MenuFSM.close(); return; }
   menu.innerHTML=`
     <div onclick="copyMessage(${index})">📋 Copiar</div>
     <div onclick="deleteMessage(${index})">🗑️ Eliminar</div>
@@ -287,18 +341,18 @@ function showContextMenu(e, msgDiv){
   // CSS (top/right), sin calculos de viewport ni rects (que en algunos
   // navegadores/QA vienen en 0 y mandaban el menu a una esquina).
   msgDiv.appendChild(menu);
-  menu.style.display='block';
   menu.style.left='auto'; menu.style.right='8px';
   menu.style.top='46px'; menu.style.bottom='auto';
   const rMsg=msgDiv.getBoundingClientRect();
   if(rMsg && rMsg.height>0 && rMsg.bottom>window.innerHeight-190){
     menu.style.top='auto'; menu.style.bottom='52px';
   }
-  document.addEventListener('click', hideContextMenuOutside);
+  MenuFSM.apply('msg', index);
   if(e && e.stopPropagation) e.stopPropagation();
 }
-function hideContextMenu(){ const m=document.getElementById('context-menu'); if(m) m.style.display='none'; }
-function hideContextMenuOutside(e){ if(!e.target.closest('#context-menu')) hideContextMenu(); }
+function hideContextMenu(){ MenuFSM.close(); }
+function hideContextMenuOutside(e){ if(!e.target.closest('#context-menu')) MenuFSM.close(); }
+function hideAllMenus(){ MenuFSM.close(); }
 function toggleHighlight(index){
   const msg=CONVERSATIONS[activeConvIndex].messages[index]; if(!msg) return;
   if(confirm(`¿Deseas ${msg.highlight?'quitar el fijado de':'fijar'} este mensaje?`)){
@@ -383,8 +437,39 @@ function applySearch(term){
   const first=chat.querySelector('.msg[style*="outline"]');
   if(first) first.scrollIntoView({block:'center'});
 }
-/* Cerrar el menu contextual al tocar fuera (listener global) */
+/* Listener global unico:
+   - ⋮ (ambos globos) abre/cierra el menu del mensaje (delegacion)
+   - Ver mas / Ver menos
+   - tocar FUERA de cualquier menu abierto lo cierra */
+function hideAllMenusIfOutside(e){
+  if(MenuFSM.state==='closed') return;
+  const t=e.target;
+  const inMsgMenu = !!(t.closest && t.closest('#context-menu'));
+  const inHamMenu = !!(t.closest && t.closest('#simple-menu'));
+  const onMsgBtn = !!(t.closest && t.closest('.msg-menu-btn'));
+  const onHamBtn = !!(t.closest && t.closest('#menu-btn'));
+  if(MenuFSM.state==='msg' && (inMsgMenu || onMsgBtn)) return;
+  if(MenuFSM.state==='hamburger' && (inHamMenu || onHamBtn)) return;
+  MenuFSM.close();
+}
+// pointerdown (no click): el toque cierra ANTES de que el elemento de abajo
+// reciba su accion; asi "tocar fuera" nunca dispara lo que hay debajo.
+document.addEventListener('pointerdown', hideAllMenusIfOutside, true);
 document.addEventListener('click', function(e){
+  if(MenuFSM.state!=='closed'){
+    const t=e.target;
+    const inAnyMenu = !!(t.closest && (t.closest('#context-menu')||t.closest('#simple-menu')||t.closest('.msg-menu-btn')||t.closest('#menu-btn')));
+    if(!inAnyMenu) MenuFSM.close();
+  }
+}, true);
+document.addEventListener('click', function(e){
+  const mBtn = e.target.closest ? e.target.closest('.msg-menu-btn') : null;
+  if(mBtn){
+    const host=mBtn.closest('.msg');
+    if(host) showContextMenu(e, host);
+    e.preventDefault();
+    return;
+  }
   const vmBtn = e.target.closest ? e.target.closest('.view-more-btn,.view-more-link') : null;
   if(vmBtn){
     const t=document.getElementById(vmBtn.getAttribute('data-target'));
@@ -401,13 +486,11 @@ document.addEventListener('click', function(e){
     const cmd=e.target.getAttribute('data-command'); if(cmd) handleCommand(cmd);
   }
 });
-document.addEventListener('keydown', function(e){ if(e.key==='Escape') hideContextMenu(); });
-(function(){ const c0=document.getElementById('chat-container'); if(c0) c0.addEventListener('scroll', hideContextMenu, {passive:true}); })();
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') hideAllMenus(); });
+(function(){ const c0=document.getElementById('chat-container'); if(c0) c0.addEventListener('scroll', function(){ if(MenuFSM.state==='msg') MenuFSM.close(); }, {passive:true}); })();
 
-function toggleSimpleMenu(){
-  const m=document.getElementById('simple-menu'); if(!m) return;
-  m.hidden=!m.hidden;
-}
+function closeSimpleMenu(){ MenuFSM.close(); }
+function toggleSimpleMenu(){ MenuFSM.toggleHam(); }
 function openSearchSimple(){ toggleSimpleMenu(); }
 function toggleDarkModeSimple(){ document.body.classList.toggle('dark'); }
 function clearSimple(){
