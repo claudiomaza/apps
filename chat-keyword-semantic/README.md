@@ -117,3 +117,7 @@ El `::selection` usaba `--primary-soft` (`#e8f0fe`, azul casi blanco): sobre el 
 ## v42 — enlaces siempre en ventana nueva
 
 Todo enlace `http(s)` dentro de un mensaje se renderiza con `target=_blank rel="noopener noreferrer"` en `formatMsg`, con red de seguridad en `normalizeRenderedMsg` y en el click delegado global (para mensajes ya pintados). Los enlaces internos (`#`) o `javascript:` pierden el `href` (no navegan). El botón Ver más y los botones de sugerencia no son enlaces: siguen sin navegar.
+
+## v43 — enlaces: interceptación de click (ventana nueva garantizada)
+
+El enlace suelto `https://forms.gle/...` de la fila `secundaria-distancia` ya salía con `target=_blank` en las pruebas, pero en el teléfono de Claudio no abrió en ventana nueva (probable versión vieja en memoria/caché del navegador). v43 no depende del atributo: el click delegado intercepta todo `a[href]` http(s) dentro de `.msg`, hace `preventDefault` y `window.open(href,'_blank','noopener,noreferrer')`; si el popup es bloqueado, cae a `location` como último recurso. Internos `#`/`javascript:` se cancelan sin navegar.

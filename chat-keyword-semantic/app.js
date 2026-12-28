@@ -523,12 +523,26 @@ document.addEventListener('click', function(e){
    sigue detras eso toggles dos veces (abre y cierra). No re-agregar: el unico
    disparador del (⋮) es el click delegado, con veto anti doble-disparo. */
 document.addEventListener('click', function(e){
-  // Enlaces del chat: nunca navegar en esta misma vista (red de seguridad para
-  // mensajes ya pintados sin target). Los del menu contextual y botones no son <a>.
+  // Enlaces del chat: NUNCA navegar en esta misma vista (pedido Claudio v43).
+  // Interceptamos el click: marcamos target=_blank y abrimos SIEMPRE en pestana
+  // nueva con preventDefault, sin depender de que el atributo haya quedado en
+  // el HTML (mensajes viejos guardados / cache). Solo enlaces http(s) dentro
+  // de un .msg; el resto (menu, botones) no es <a> y sigue su camino.
   const link = e.target.closest ? e.target.closest('.msg a[href]') : null;
-  if(link && /^https?:\/\//i.test(link.getAttribute('href')||'')){
-    link.setAttribute('target','_blank');
-    link.setAttribute('rel','noopener noreferrer');
+  if(link){
+    const href=(link.getAttribute('href')||'').trim();
+    if(/^https?:\/\//i.test(href)){
+      link.setAttribute('target','_blank');
+      link.setAttribute('rel','noopener noreferrer');
+      e.preventDefault();
+      e.stopPropagation();
+      const w=window.open(href,'_blank','noopener,noreferrer');
+      if(!w) window.location.href=href; // popup bloqueado: ultimo recurso
+      return;
+    }
+    if(href==='' || href.startsWith('#') || /^javascript:/i.test(href)){
+      e.preventDefault(); e.stopPropagation(); return;
+    }
   }
   const mBtn = e.target.closest ? e.target.closest('.msg-menu-btn') : null;
   if(mBtn){
