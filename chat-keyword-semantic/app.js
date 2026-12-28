@@ -71,8 +71,15 @@ async function sendMessage(){
 async function init(){
   try{
     let docs=null;
-    try{ const c=localStorage.getItem(CONFIG.cacheKey); if(c) docs=JSON.parse(c).documents; }catch(e){}
-    if(!docs){ const loaded=await loadKb(); docs=loaded.docs; try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(loaded.raw)); }catch(e){} }
+    if(CONFIG.apiUrl){
+      // 1 sola llamada al Sheet al abrir (sin cache de navegador/localStorage):
+      // asi cada edicion en la planilla se ve al recargar. Sin red por consulta ni timer.
+      const loaded=await loadKb(); docs=loaded.docs;
+      try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(loaded.raw)); }catch(e){}
+    } else {
+      try{ const c=localStorage.getItem(CONFIG.cacheKey); if(c) docs=JSON.parse(c).documents; }catch(e){}
+      if(!docs){ const loaded=await loadKb(); docs=loaded.docs; try{ localStorage.setItem(CONFIG.cacheKey, JSON.stringify(loaded.raw)); }catch(e){} }
+    }
     DATABASE=docs;
     HYBRID=window.ChatEngines.buildHybrid(DATABASE, {});
     engineReady=true;
@@ -98,7 +105,8 @@ async function loadKb(){
   let lastErr=null;
   for(const url of urls){
     try{
-      const resp=await fetch(url);
+      const fetchUrl = (url === CONFIG.apiUrl) ? (url + (url.includes('?') ? '&' : '?') + '_=' + Date.now()) : url;
+      const resp=await fetch(fetchUrl);
       if(!resp.ok) throw new Error('HTTP '+resp.status);
       const kb=await resp.json();
       const docs=(kb && kb.documents) ? kb.documents : kb;
