@@ -157,7 +157,8 @@ function formatMsg(text){
   });
 }
 function stripMarkdown(text){
-  return String(text||'')
+  const plain=String(text||'').replace(/<[^>]*>/g,' ');
+  return plain
     .replace(/\*\*(.*?)\*\*/g,'$1').replace(/\*(.*?)\*/g,'$1')
     .replace(/__(.*?)__/g,'$1').replace(/_(.*?)_/g,'$1')
     .replace(/\[(.*?)\]\(.*?\)/g,'$1').replace(/#{1,6}\s?(.*)/g,'$1')
