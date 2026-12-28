@@ -105,3 +105,7 @@ La v37 agregó un listener *directo* en el botón ⋮ además de la delegación 
 ## v39 — (⋮) del bot: pointerup + guardias
 
 Diagnóstico v38: en el entorno de prueba el hit-test del botón del bot daba `null` (fuera del viewport de QA, no reproducible como bug). Refuerzo transversal: el (⋮) también responde a `pointerup` (con el veto anti doble-disparo para no togglear dos veces), el cierre-por-fuera ignora todo `pointerdown` sobre un (⋮), y el botón declara `pointer-events:auto`. Aplica igual a tu globo y al del bot.
+
+## v40 — un solo disparador para el (⋮)
+
+La v39 sumó apertura por `pointerup` además del `click`: el mismo toque abría con pointerup y cerraba con el click siguiente (doble toggle confirmado por instrumentación evento-por-evento). Se retira el handler de `pointerup` y el veto pasa a ser por índice+ventana temporal (800ms): un gesto = una sola apertura; el toque siguiente legitimo sí alterna. Queda solo el click delegado.

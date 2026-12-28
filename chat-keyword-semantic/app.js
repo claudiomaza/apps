@@ -337,10 +337,13 @@ function showContextMenu(e, msgDiv){
   if(!msgObj) return;
   // Veto anti doble-disparo: si el MISMO evento llega dos veces (directo +
   // delegado, o re-despachos), la segunda llamada se ignora en vez de togglear.
-  const _evtId = e && e.timeStamp ? (index+':'+e.timeStamp) : null;
-  if(_evtId && showContextMenu._lastEvt===_evtId) return;
-  if(showContextMenu._lastIdx===index && showContextMenu._lastAt && (Date.now()-showContextMenu._lastAt)<500 && e && e.type==='pointerup') return;
-  showContextMenu._lastEvt=_evtId; showContextMenu._lastIdx=index; showContextMenu._lastAt=Date.now();
+  // Veto anti doble-disparo: el mismo gesto puede llegar dos veces
+  // (pointerup + click, o click directo + delegado). El segundo evento del
+  // MISMO indice dentro de 800ms se ignora; un toque legitimo posterior
+  // (evento nuevo, >800ms) si togglea.
+  const _now=Date.now();
+  if(showContextMenu._lastIdx===index && showContextMenu._lastAt && (_now-showContextMenu._lastAt)<800) return;
+  showContextMenu._lastIdx=index; showContextMenu._lastAt=_now;
   // Toggle via FSM: mismo (⋮) abierto -> cierra; otro (⋮) -> mueve el menu.
   if(MenuFSM.state==='msg' && MenuFSM.targetIdx===index){ MenuFSM.close(); return; }
   menu.innerHTML='<div data-act="copy" data-idx="'+index+'">📋 Copiar</div>'
@@ -501,20 +504,15 @@ document.addEventListener('click', function(e){
   else if(act==='delete' && !isNaN(idx)) deleteMessage(idx);
   else hideContextMenu();
 });
-document.addEventListener('pointerup', function(e){
-  const mBtn = e.target.closest ? e.target.closest('.msg-menu-btn') : null;
-  if(!mBtn) return;
-  const host=mBtn.closest('.msg');
-  if(host) showContextMenu(e, host);
-});
+/* NOTA v40: hubo un handler pointerup que abria el menu; con el click que
+   sigue detras eso toggles dos veces (abre y cierra). No re-agregar: el unico
+   disparador del (⋮) es el click delegado, con veto anti doble-disparo. */
 document.addEventListener('click', function(e){
   const mBtn = e.target.closest ? e.target.closest('.msg-menu-btn') : null;
   if(mBtn){
     const host=mBtn.closest('.msg');
     if(host) showContextMenu(e, host);
     e.preventDefault();
-    // Marcar el evento para que un pointerup tardio no lo re-dispare.
-    showContextMenu._lastEvt = host ? (host.dataset.index+':'+e.timeStamp) : null;
     return;
   }
   const vmBtn = e.target.closest ? e.target.closest('.view-more-btn,.view-more-link') : null;
