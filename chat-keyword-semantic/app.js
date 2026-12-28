@@ -218,22 +218,14 @@ function renderMessage(msg, index, targetContainer){
   }
   const ts=document.createElement('span'); ts.className='timestamp'; ts.innerText=msg.time||'';
   div.appendChild(ts);
-  // Sin boton de tres puntos (pedido Claudio v28): el menu de acciones NO se
-  // abre con un toque comun; solo con pulsacion larga o click derecho, y trae
-  // unicamente Copiar / Eliminar / Cancelar.
-  let pressStart=null;
-  const cancelPress=()=>{ if(pressTimer){ clearTimeout(pressTimer); pressTimer=null; } pressStart=null; };
-  div.addEventListener('pointerdown',(e)=>{
-    if(e.target.closest('a,button')) return;
-    pressStart={x:e.clientX,y:e.clientY};
-    cancelPressSilent();
-    pressTimer=setTimeout(()=>{ const pt=pressStart; pressTimer=null; pressStart=null; if(pt) showContextMenu({clientX:pt.x,clientY:pt.y,stopPropagation(){}}, div); },550);
-  });
-  function cancelPressSilent(){ if(pressTimer){ clearTimeout(pressTimer); pressTimer=null; } }
-  div.addEventListener('pointerup',cancelPress);
-  div.addEventListener('pointercancel',cancelPress);
-  div.addEventListener('pointermove',(e)=>{ if(pressStart && Math.hypot(e.clientX-pressStart.x,e.clientY-pressStart.y)>12) cancelPress(); });
-  div.addEventListener('contextmenu',(e)=>{ if(e.target.closest('a,button')) return; e.preventDefault(); showContextMenu(e, div); });
+  // Boton de tres puntos (pedido Claudio v30): el menu de acciones se abre
+  // SOLO tocando el (⋮). Un toque comun en la burbuja no abre nada (no tapa
+  // la navegacion ni roba el click del "Ver mas"). Sin pulsacion larga.
+  const menuBtn=document.createElement('button');
+  menuBtn.type='button'; menuBtn.className='msg-menu-btn'; menuBtn.textContent='\u22ee';
+  menuBtn.setAttribute('aria-label','Opciones del mensaje'); menuBtn.title='Opciones del mensaje';
+  menuBtn.onclick=(e)=>{ e.stopPropagation(); showContextMenu(e, div); };
+  div.appendChild(menuBtn);
   container.appendChild(div);
 }
 function handleCommand(cmd){

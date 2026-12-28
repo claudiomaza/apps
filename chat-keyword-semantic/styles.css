@@ -112,3 +112,8 @@ body.dark .tab-card{ border-color:rgba(255,255,255,.1); }
 
 .msg.user .timestamp{ color:#5f6368; }
 body.dark .msg.user .timestamp{ color:#e0e0e0; }
+
+.msg-menu-btn{ position:absolute; top:6px; right:8px; width:42px; height:42px; border:none; border-radius:50%; background:transparent; color:var(--text); font-size:20px; line-height:1; cursor:pointer; opacity:.55; z-index:3; display:flex; align-items:center; justify-content:center; }
+.msg-menu-btn:hover{ background:rgba(120,130,150,.18); opacity:1; }
+.msg-menu-btn:active{ background:rgba(120,130,150,.28); }
+.msg{ padding-right:52px; }

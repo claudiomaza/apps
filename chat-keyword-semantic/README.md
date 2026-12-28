@@ -61,8 +61,9 @@ ver `apps-script/DESC.md`. El agente no despliega el backend.
 
 ## Interacción del mensaje (v26)
 
-- El menú *Buscar en chat / Compartir / Fijar / Eliminar* **no** se abre con un toque común: va solo con **pulsación larga** o click derecho (sin botón de tres puntos) y trae únicamente **Copiar · Eliminar · Cancelar**.
+- El menú *Buscar en chat / Compartir / Fijar / Eliminar* **no** se abre con un toque común: va solo con el botón **⋮** de cada burbuja (un toque común no abre nada) y trae únicamente **Copiar · Eliminar · Cancelar**.
 - **Ver más** es un botón real (azul, pill) que despliega el resto de la respuesta **dentro de la misma burbuja** y alterna a *Ver menos*; la vista previa muestra título/subtítulo y el inicio útil del texto.
 - El menú contextual se posiciona dentro del viewport (con clamp por tamaño) y se cierra al scrollear el chat o con Escape.
 
 - v28: se retiró el botón ⋮; las opciones Buscar/Compartir/Fijar del mensaje ya no se ofrecen.
+- v30: vuelven los tres puntos (decisión final de Claudio); sin pulsación larga.
