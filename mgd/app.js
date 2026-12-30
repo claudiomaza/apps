@@ -36,7 +36,22 @@ function recordWithinScopes(r,scopes=currentScopes){const d=r.data||{};if(r.type
 function scopeMatches(d,s){return d.schoolId===s.schoolId&&d.subjectId===s.subjectId&&d.courseId===s.courseId&&d.divisionId===s.divisionId;}
 function getOne(type,id){return live(type).find(r=>type==='student'?String(r.id)===String(id):r.id===id);}
 
-async function apiRequest(action,data={},timeout=30000){if(action!=='auth'&&!sessionToken)throw Error('LOGIN_REQUIRED');if(!window.APP_CONFIG.API_URL)throw Error('API_NOT_CONFIGURED');const c=new AbortController(),timer=setTimeout(()=>c.abort(),timeout);try{const res=await fetch(window.APP_CONFIG.API_URL,{method:'POST',redirect:'follow',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...data,...(sessionToken?{sessionToken}:{})}),signal:c.signal}),d=await res.json();if(!d.ok){if(['UNAUTHORIZED','SESSION_EXPIRED'].includes(d.error)){document.body.classList.remove('app-authenticated');sessionToken='';sessionStorage.removeItem('gradesSession');sessionStorage.removeItem('gradesAccess');currentUsername='';currentRole='docente';currentScopes=[];currentProfile={};stagedRecords.clear();records=[];$('#login-panel').hidden=false;$('#app-content').hidden=true;}throw Error(humanErrorMessage(d.error));}return d;}catch(e){if(c.signal.aborted)throw Error('REQUEST_TIMEOUT');throw e;}finally{clearTimeout(timer);}}
+async function apiRequestOnce(action,data={},timeout=30000){if(action!=='auth'&&!sessionToken)throw Error('LOGIN_REQUIRED');if(!window.APP_CONFIG.API_URL)throw Error('API_NOT_CONFIGURED');const c=new AbortController(),timer=setTimeout(()=>c.abort(),timeout);try{const res=await fetch(window.APP_CONFIG.API_URL,{method:'POST',redirect:'follow',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...data,...(sessionToken?{sessionToken}:{})}),signal:c.signal}),d=await res.json();if(!d.ok){if(['UNAUTHORIZED','SESSION_EXPIRED'].includes(d.error)){document.body.classList.remove('app-authenticated');sessionToken='';sessionStorage.removeItem('gradesSession');sessionStorage.removeItem('gradesAccess');currentUsername='';currentRole='docente';currentScopes=[];currentProfile={};stagedRecords.clear();records=[];$('#login-panel').hidden=false;$('#app-content').hidden=true;}throw Error(humanErrorMessage(d.error));}return d;}catch(e){if(c.signal.aborted)throw Error('REQUEST_TIMEOUT');throw e;}finally{clearTimeout(timer);}}
+// Reintento automatico ante BUSY_RETRY (lock de escritura ocupado en el backend:
+// tryLock de 5 s en Code.gs). Solo para ese error transitorio: backoff creciente
+// con jitter, intentos acotados; el borrador sigue en IndexedDB si se agotan.
+async function apiRequest(action,data={},timeout=30000){
+ const busyText=ERROR_MESSAGES.BUSY_RETRY;
+ for(let attempt=0;;attempt++){
+  try{return await apiRequestOnce(action,data,timeout);}
+  catch(e){
+   const transitorio=e&&e.message===busyText;
+   if(!transitorio||attempt>=3)throw e;
+   const base=[3000,6000,12000][attempt]||12000;
+   await new Promise(r=>setTimeout(r,base+Math.floor(Math.random()*1000)));
+  }
+ }
+}
 
 const ERROR_MESSAGES={
 DATA_CONFLICT:'El registro cambió en Sheets mientras trabajabas. Recargá los datos y volvé a aplicar tu cambio.',
