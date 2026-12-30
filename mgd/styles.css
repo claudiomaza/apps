@@ -602,3 +602,22 @@ body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap
 .grades-pending-count{font-weight:700}
 @media(pointer:coarse){.grade-context-shortcut-button{min-height:56px;font-size:1rem}}
 
+/* P-cards (2026-12-30): pantallas clave de MGD como tarjetas en mobile.
+   La clase vive en <table>; en <=760px cada fila es una tarjeta apilada
+   (titulo + datos + accion). Desktop conserva la tabla completa. */
+@media(max-width:760px){
+  .table-cards tbody tr{padding:.7rem .8rem;margin:.55rem 0}
+  .table-cards td{padding:.16rem 0}
+  .table-cards td:first-child{font-weight:650}
+  .att-cards .attendance-check{white-space:normal}
+  .att-cards input[type=checkbox]{width:26px;height:26px;flex:none}
+  .table-wrap:has(.table-cards){overflow-x:auto;max-width:100%}
+  .table-wrap:has(.table-cards)::-webkit-scrollbar{display:none}
+  .table-wrap:has(.table-cards){scrollbar-width:none}
+  .table-cards,.table-cards tbody,.table-cards tr,.table-cards td{max-width:100%;box-sizing:border-box}
+  .table-cards td{min-width:0;display:block;width:auto}
+  .table-cards tbody tr > td button,.table-cards tbody tr > td input:not([type=checkbox]),.table-cards tbody tr > td select{max-width:100%;box-sizing:border-box}
+  .table-wrap:has(.table-cards) .admin-table{min-width:0!important;width:100%!important}
+  .table-wrap:has(.table-cards) .admin-table td:first-child{min-width:0!important}
+  .table-wrap:has(.table-cards) tbody tr[hidden]{display:none!important}
+}
