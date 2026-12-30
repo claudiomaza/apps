@@ -10,21 +10,21 @@ const {parseAccess_,scopeMatches_,recordVisible_,assertRecordWriteAllowed_,listR
 const a={schoolId:'s1',subjectId:'sub1',courseId:'c1',divisionId:'d1'}, b={schoolId:'s2',subjectId:'sub2',courseId:'c2',divisionId:'d2'};
 const teacher={role:'docente',scopes:[a],profile:{mail:'a@example.test',name:'Docente A'}};
 assert.deepEqual(JSON.parse(JSON.stringify(parseAccess_('admin',''))),{role:'admin',scopes:[]});
-assert.equal(CONFIG.MAX_USERS,200);assert.equal(CONFIG.MAX_SCOPES,20);
+assert.equal(CONFIG.MAX_USERS,5000);assert.equal(CONFIG.MAX_SCOPES,200);assert.equal(CONFIG.MAX_PAGE_SIZE,1000);assert.equal(CONFIG.MAX_BATCH_SIZE,500);assert.equal(CONFIG.MAX_RECORDS,1000000);
 context.SpreadsheetApp={openById:()=>({getSheetByName:()=>({getDataRange:()=>({getDisplayValues:()=>[['usuario','pass','rol','alcances','mail','nombre'],['admin','not-a-real-password','admin','[]','admin@example.test','Administración'],['teacher-a','not-a-real-password','docente',JSON.stringify([a]),'a@example.test','Docente A'],['teacher-b','not-a-real-password','docente',JSON.stringify([b]),'b@example.test','Docente B']]})})})};
 assert.deepEqual(Array.from(users_(),x=>x.username),['admin','teacher-a','teacher-b']);assert.equal(users_()[1].profile.mail,'a@example.test');assert.equal(users_()[1].profile.name,'Docente A');
 context.SpreadsheetApp={openById:()=>({getSheetByName:()=>({getDataRange:()=>({getDisplayValues:()=>[['usuario','pass','rol','alcances','mail','nombre'],['admin','not-a-real-password','admin','[{}]','admin@example.test','Admin']]})})})};
 assert.throws(()=>users_(),e=>e.message==='USERS_SHEET_INVALID');
 context.SpreadsheetApp={openById:()=>({getSheetByName:()=>({getDataRange:()=>({getDisplayValues:()=>[['usuario','pass','rol','alcances','mail','nombre'],['admin','x','admin','[]','admin@example.test','Admin'],['bad-user','x','docente','[{}]','bad@example.test','Bad']]})})})};
 assert.throws(()=>users_(),e=>e.message==='USERS_SHEET_INVALID');
-const userHeaders=['usuario','pass','rol','alcances','mail','nombre'];context.SpreadsheetApp={openById:()=>({getSheetByName:()=>({getDataRange:()=>({getDisplayValues:()=>[userHeaders,...Array.from({length:201},(_,i)=>['u'+i,'x','admin','[]','u'+i+'@example.test','Admin'])]})})})};assert.throws(()=>users_(),e=>e.message==='USERS_SHEET_INVALID');
+const userHeaders=['usuario','pass','rol','alcances','mail','nombre'];context.SpreadsheetApp={openById:()=>({getSheetByName:()=>({getDataRange:()=>({getDisplayValues:()=>[userHeaders,...Array.from({length:5001},(_,i)=>['u'+i,'x','admin','[]','u'+i+'@example.test','Admin'])]})})})};assert.throws(()=>users_(),e=>e.message==='USERS_SHEET_INVALID');
 context.SpreadsheetApp={openById:()=>({getSheetByName:()=>({getDataRange:()=>({getDisplayValues:()=>[userHeaders,['admin','x','admin','[]','a@example.test','Admin'],['admin','x','admin','[]','a@example.test','Admin']]})})})};assert.throws(()=>users_(),e=>e.message==='USERS_SHEET_INVALID');
 context.SpreadsheetApp={openById:()=>({getSheetByName:()=>({getDataRange:()=>({getDisplayValues:()=>[userHeaders,['admin','x','admin','[]','a@example.test','Admin'],[' ',' ',' ',' ',' ',' ']]})})})};assert.equal(Array.from(users_()).length,1);assert.equal(users_()[0].profile.name,'Admin');
 context.SpreadsheetApp={openById:()=>({getSheetByName:()=>({getDataRange:()=>({getDisplayValues:()=>[['usuario','pass','rol','alcances'],['admin','x','admin','[]']]})})})};assert.throws(()=>users_(),e=>e.message==='USERS_SHEET_INVALID');
 context.SpreadsheetApp={openById:()=>({getSheetByName:()=>({getDataRange:()=>({getDisplayValues:()=>[['usuario','pass','rol','alcances','mail','nombre'],['admin','x','admin','[]','','Admin']]})})})};assert.throws(()=>users_(),e=>e.message==='USERS_SHEET_INVALID');
 assert.deepEqual(JSON.parse(JSON.stringify(parseAccess_('docente',JSON.stringify([a,b])))),{role:'docente',scopes:[a,b]});
 for(const [role,scopes] of [['', '[]'],['docente','{}'],['docente','[{}]'],['admin','[{}]'],['root','[]'],['docente','bad'],['docente',JSON.stringify([{...a,other:'x'}])],[ 'docente',JSON.stringify([a,a]) ]]) assert.throws(()=>parseAccess_(role,scopes),e=>e.message==='USERS_SHEET_INVALID');
-assert.throws(()=>parseAccess_('docente',JSON.stringify(Array.from({length:21},(_,i)=>({...a,divisionId:'d'+i})))),e=>e.message==='USERS_SHEET_INVALID');
+assert.throws(()=>parseAccess_('docente',JSON.stringify(Array.from({length:201},(_,i)=>({...a,divisionId:'d'+i})))),e=>e.message==='USERS_SHEET_INVALID');
 assert.equal(scopeMatches_({...a,extra:'ignored'},teacher.scopes),true);
 assert.equal(scopeMatches_(b,teacher.scopes),false);
 const rows=[

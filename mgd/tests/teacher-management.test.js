@@ -26,7 +26,7 @@ assert.throws(()=>validateTeacherInput_({...input,password:'short'},[],dataRows.
 assert.throws(()=>validateTeacherInput_({...input,mail:'no-mail'},[],dataRows.slice(1)),e=>e.message==='INVALID_USER');
 assert.throws(()=>validateTeacherInput_({...input,name:'Bad\u0000Name'},[],dataRows.slice(1)),e=>e.message==='INVALID_USER');
 assert.doesNotThrow(()=>validateTeacherInput_({...input,scopes:[]},[],dataRows.slice(1)),'creating a teacher without group assignments is allowed');
-assert.throws(()=>validateTeacherInput_({...input,scopes:Array.from({length:21},(_,i)=>({...scope,divisionId:'d'+i}))},[],dataRows.slice(1)),e=>e.message==='INVALID_USER_SCOPES');
+assert.throws(()=>validateTeacherInput_({...input,scopes:Array.from({length:201},(_,i)=>({...scope,divisionId:'d'+i}))},[],dataRows.slice(1)),e=>e.message==='INVALID_USER_SCOPES');
 assert.throws(()=>validateTeacherInput_({...input,scopes:[{...scope,divisionId:'missing'}]},[],dataRows.slice(1)),e=>e.message==='USER_SCOPE_NOT_FOUND');
 assert.throws(()=>validateTeacherInput_({...input,scopes:[{schoolId:scope.schoolId,subjectId:'m2',courseId:'c2',divisionId:'d2'}]},[],dataRows.slice(1)),e=>e.message==='USER_SCOPE_NOT_FOUND');
 assert.throws(()=>saveTeacher_(input,teacher),e=>e.message==='ACCESS_DENIED');
