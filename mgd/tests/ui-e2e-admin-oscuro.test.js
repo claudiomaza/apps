@@ -17,4 +17,7 @@ assert.match(qa,/\.table-cards td\.empty,\.table-cards td\[colspan\]\{[^}]*width
 assert.match(qa,/\.table-cards td\.empty,\.table-cards td\[colspan\]\{[^}]*white-space:normal/, 'empty envuelve');
 // En tarjetas no va sticky ni ancho minimo de acciones
 assert.match(qa,/\.table-wrap:has\(\.table-cards\) \.admin-table td:last-child\{position:static/, 'acciones sin sticky en tarjetas');
+assert.match(qa,/body\.theme-dark h1,body\.theme-dark h2,body\.theme-dark h3\{color:var\(--ink\)\}/,'titulos oscuro');
+assert.match(qa,/body\.theme-dark \.helper\{background:var\(--card\);color:var\(--muted\)\}/,'helper oscuro sin fondo claro');
+assert.match(qa,/body\.theme-dark input,body\.theme-dark select,body\.theme-dark textarea\{[^}]*color:var\(--ink\)/,'inputs oscuro');
 console.log('PASS: UI E2E admin movil + oscuro (registros, vacios, contraste)');
