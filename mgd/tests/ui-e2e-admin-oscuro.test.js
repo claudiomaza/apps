@@ -43,4 +43,7 @@ assert.match(fotos,/body\.theme-dark \.trajectory-structure[^}]*background:var\(
 assert.match(fotos,/\.admin-step>summary\{display:flex/,'pasos admin flex');
 assert.match(fotos,/\.step-number\{[^}]*border-radius:50%/,'step-number circulo');
 assert.match(fotos,/\.admin-step>summary>span:nth-child\(2\)\{display:flex;flex-direction:column/,'paso titulo/sub separado');
+const toastFin=css.slice(css.indexOf('Toast compacto final 2027-01-02'));
+assert.match(toastFin,/\\.toast\\{[^}]*max-height:120px!important/, 'toast final compacto');
+assert.match(html,/styles\\.css\\?v=20270102-uifotos1/, 'css cache-bust nuevo');
 console.log('PASS: UI E2E admin movil + oscuro (registros, vacios, contraste)');
