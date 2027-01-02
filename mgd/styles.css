@@ -733,3 +733,13 @@ body.theme-dark .app-main .record-filters,body.theme-dark .app-main .summary-fil
 .toast-message{overflow:hidden;overflow-wrap:anywhere}
 #app-loading{margin:16px auto 0!important}
 .app-loading{margin:16px auto 0!important;padding:14px 16px!important}
+
+/* Appbar vertical 2027-01-02: titulo y clase en una linea, perfil a la derecha */
+@media(max-width:850px){
+  body[data-mobile-nav="vertical"] .mobile-appbar{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-rows:auto!important;align-items:center;gap:8px}
+  body[data-mobile-nav="vertical"] .mobile-header-title{grid-column:1;grid-row:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body[data-mobile-nav="vertical"] #mobile-class-route{grid-column:auto;grid-row:1;min-width:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+  body[data-mobile-nav="vertical"] #sidebar-menu-button{grid-column:auto;grid-row:1;justify-self:auto}
+  body[data-mobile-nav="vertical"] .mobile-profile,body[data-mobile-nav="vertical"] #account-menu{grid-column:auto;grid-row:1}
+  .mobile-appbar .mobile-header-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
