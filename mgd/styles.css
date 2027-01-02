@@ -634,3 +634,15 @@ body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap
 .row-actions button,.admin-table td:last-child button{min-height:44px}
 .student-actions button{min-height:44px}
 .app-main>.panel{overflow:clip}
+
+/* UI E2E 2027-01-01 (admin movil + oscuro): registros como tarjetas, vacios legibles y contraste oscuro */
+body.theme-dark .class-context-current{background:var(--card);color:var(--ink)}
+body.theme-dark .class-context-current strong{color:var(--ink)}
+.app-loading strong{color:var(--ink)}
+body.theme-dark .app-loading strong{color:var(--ink)}
+@media(max-width:760px){
+  .table-cards td.empty,.table-cards td[colspan]{display:block;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+  .table-cards tbody tr:has(> td.empty:only-child){border-style:dashed}
+  .table-cards .admin-table td:last-child{width:auto;min-width:0}
+  .table-wrap:has(.table-cards) .admin-table td:last-child{position:static;width:auto;min-width:0;background:transparent}
+}

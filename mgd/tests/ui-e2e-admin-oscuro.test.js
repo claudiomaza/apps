@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..');
+const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const qa=css.slice(css.indexOf('UI E2E 2027-01-01'));
+assert.ok(qa.length>0,'bloque UI E2E presente');
+// Registros de la escuela (admin) como tarjetas en mobile
+assert.match(html,/<table class="admin-table table-cards">[\s\S]{0,400}id="admin-records"/,'registros con table-cards');
+// Clase actual legible en oscuro
+assert.match(qa,/body\.theme-dark \.class-context-current\{background:var\(--card\);color:var\(--ink\)\}/,'clase actual oscuro');
+// Titulo de carga con color explicito en ambos temas
+assert.match(qa,/\.app-loading strong\{color:var\(--ink\)\}/,'loading strong color');
+assert.match(qa,/body\.theme-dark \.app-loading strong\{color:var\(--ink\)\}/,'loading strong oscuro');
+// Celdas vacias / colspan en tarjetas: ancho completo, sin colapso vertical
+assert.match(qa,/\.table-cards td\.empty,\.table-cards td\[colspan\]\{[^}]*width:100%/, 'empty full width');
+assert.match(qa,/\.table-cards td\.empty,\.table-cards td\[colspan\]\{[^}]*white-space:normal/, 'empty envuelve');
+// En tarjetas no va sticky ni ancho minimo de acciones
+assert.match(qa,/\.table-wrap:has\(\.table-cards\) \.admin-table td:last-child\{position:static/, 'acciones sin sticky en tarjetas');
+console.log('PASS: UI E2E admin movil + oscuro (registros, vacios, contraste)');
