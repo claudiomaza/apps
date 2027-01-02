@@ -45,9 +45,13 @@ assert.match(fotos,/\.step-number\{[^}]*border-radius:50%/,'step-number circulo'
 assert.match(fotos,/\.admin-step>summary>span:nth-child\(2\)\{display:flex;flex-direction:column/,'paso titulo/sub separado');
 const toastFin=css.slice(css.indexOf('Toast compacto final 2027-01-02'));
 assert.match(toastFin,/\.toast\{[^}]*max-height:120px!important/, 'toast final compacto');
-assert.match(html,/styles\.css\?v=20270102-carga1/, 'css cache-bust nuevo');
+assert.match(html,/styles\.css\?v=20270102-nocache1/, 'css cache-bust nuevo');
 const carga=css.slice(css.indexOf('Carga compacta 2027-01-02'));
 assert.match(carga,/body\.app-loading-active #app-loading\.app-loading\{[^}]*max-width:min\(360px/, 'carga compacta sin caja grande');
 assert.match(carga,/\.app-loading-skeletons\{display:none/, 'skeletons fuera de la carga');
 assert.doesNotMatch(css,/Appbar vertical 2027-01-02/, 'appbar vertical revertido por pedido de Claudio');
+assert.match(app,/mobile-primary-nav \\[data-tab\\][\\s\\S]*?syncHorizontalGroups\\(null\\)/, 'colapsa el panel horizontal al elegir opcion');
+const nocache=css.slice(css.indexOf('Sin cache total 2027-01-02'));
+assert.match(nocache,/#attendance-list tr>td[^}]*background:var\\(--card\\)/, 'asistencia/notas sin fondo blanco fijo');
+assert.match(nocache,/#sync-sidebar-label\\{[^}]*overflow:visible/, 'enviar a la planilla visible en vertical');
 console.log('PASS: UI E2E admin movil + oscuro (registros, vacios, contraste)');

@@ -742,3 +742,19 @@ body.app-loading-active .app-loading-copy{display:block!important;min-width:0}
 body.app-loading-active .app-loading-copy strong{font-size:.9rem!important;line-height:1.25!important;white-space:nowrap}
 body.app-loading-active .app-loading-copy small{display:block!important;font-size:.74rem!important;line-height:1.3!important;margin-top:2px!important;overflow-wrap:anywhere}
 body.app-loading-active .app-loading-skeletons{display:none!important}
+
+/* Sin cache total 2027-01-02: hasta cerrar los cambios, cada apertura baja lo publicado */
+html{--mgd-no-cache:1}
+
+/* Recuadro asistencia/notas 2027-01-02: sin fondo blanco fijo que se corta en oscuro */
+body #attendance-list tr>td,body #grade-entry-list tr>td{background:var(--card)!important;border-color:var(--line)!important;box-shadow:inset 0 -1px 0 var(--line)!important}
+body #attendance-list tr>td:not(:last-child),body #grade-entry-list tr>td:not(:last-child){border-right-color:var(--line)!important}
+body #attendance-list tr>td:first-child,body #grade-entry-list tr>td:first-child{border-left-color:var(--line)!important}
+body #attendance-list tr[data-status=present]>td,body #grade-entry-list tr[data-status=graded]>td{background:color-mix(in srgb,var(--card) 92%,var(--green) 8%)!important}
+body #attendance-list tr[data-status=absent]>td,body #grade-entry-list tr[data-status=absent]>td{background:color-mix(in srgb,var(--card) 92%,#d99a43 8%)!important}
+body #attendance-list tr:hover>td,body #grade-entry-list tr:hover>td{filter:none!important}
+
+/* Enviar a la planilla en vertical 2027-01-02: el label nunca queda tapado por el icono */
+body[data-mobile-nav="vertical"] .sidebar-sync-action{width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+body[data-mobile-nav="vertical"] .sidebar-sync-action .nav-icon{flex:0 0 19px}
+body[data-mobile-nav="vertical"] #sync-sidebar-label{flex:1 1 auto;min-width:0;white-space:normal!important;overflow:visible!important;text-overflow:initial!important;overflow-wrap:anywhere!important}
