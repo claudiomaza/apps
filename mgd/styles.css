@@ -650,3 +650,6 @@ body.theme-dark input,body.theme-dark select,body.theme-dark textarea{background
   .table-cards .admin-table td:last-child{width:auto;min-width:0}
   .table-wrap:has(.table-cards) .admin-table td:last-child{position:static;width:auto;min-width:0;background:transparent}
 }
+body.theme-dark .app-main .sync-help{background:var(--card);color:var(--muted)}
+body.theme-dark .app-main .sync-help strong{color:var(--ink)}
+body.theme-dark .privacy-note{background:var(--card);color:var(--muted)}

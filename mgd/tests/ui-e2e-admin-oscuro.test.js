@@ -20,4 +20,6 @@ assert.match(qa,/\.table-wrap:has\(\.table-cards\) \.admin-table td:last-child\{
 assert.match(qa,/body\.theme-dark h1,body\.theme-dark h2,body\.theme-dark h3\{color:var\(--ink\)\}/,'titulos oscuro');
 assert.match(qa,/body\.theme-dark \.helper\{background:var\(--card\);color:var\(--muted\)\}/,'helper oscuro sin fondo claro');
 assert.match(qa,/body\.theme-dark input,body\.theme-dark select,body\.theme-dark textarea\{[^}]*color:var\(--ink\)/,'inputs oscuro');
+assert.match(qa,/body\.theme-dark \.app-main \.sync-help\{background:var\(--card\)/, 'sync-help oscuro sin fondo claro');
+assert.match(qa,/body\.theme-dark \.privacy-note\{background:var\(--card\)/, 'privacy oscuro');
 console.log('PASS: UI E2E admin movil + oscuro (registros, vacios, contraste)');
