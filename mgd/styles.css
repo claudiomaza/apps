@@ -653,3 +653,26 @@ body.theme-dark input,body.theme-dark select,body.theme-dark textarea{background
 body.theme-dark .app-main .sync-help{background:var(--card);color:var(--muted)}
 body.theme-dark .app-main .sync-help strong{color:var(--ink)}
 body.theme-dark .privacy-note{background:var(--card);color:var(--muted)}
+
+/* UI sutil 2027-01-01 (fotos Claudio): toast liviano y barra vertical discreta */
+.toast{border:1px solid var(--line);border-radius:12px;background:var(--card)!important;color:var(--ink)!important;box-shadow:0 8px 24px #0002;font-size:.84rem;line-height:1.45;padding:11px 14px;max-height:min(32dvh,220px)}
+.toast[data-state=error]{border-color:#e5b4ae;background:#fdf0ee!important;color:#6e2a24!important}
+.toast[data-state=success]{background:var(--card)!important;color:var(--ink)!important}
+body.theme-dark .toast{background:var(--card)!important;color:var(--ink)!important}
+body.theme-dark .toast[data-state=error]{background:#3d2622!important;color:#f3c9c2!important;border-color:#6e443d}
+@media(max-width:850px){
+  .app-sidebar{background:var(--card);border-right:1px solid var(--line);box-shadow:0 0 0 1px #00000008,12px 0 32px #0002;width:min(300px,86vw);padding:14px 12px max(14px,env(safe-area-inset-bottom))}
+  body.theme-dark .app-sidebar{background:var(--card)}
+  .sidebar-brand-copy strong{color:var(--ink);font-size:.98rem;line-height:1.25}
+  .sidebar-nav{gap:2px}
+  .sidebar-group{padding-top:2px;border-top:0}
+  .sidebar-group>summary,.sidebar-link{border-radius:10px;min-height:44px;padding:.55rem .7rem;font-size:.82rem}
+  .sidebar-group>summary{color:var(--ink);font-weight:700}
+  .sidebar-link{color:var(--muted);padding-left:.7rem}
+  .sidebar-group>.sidebar-link{padding-left:2.2rem}
+  .sidebar-link:hover,.sidebar-group>summary:hover{background:transparent;color:var(--ink)}
+  .sidebar-link.active,.sidebar-group[open]>summary{background:var(--mint);color:var(--green)}
+  body[data-mobile-nav="vertical"] .desktop-tabs .sidebar-link{border:0;background:transparent;box-shadow:none}
+  .student-search input{background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:44px}
+  .sidebar-sync-action,.sync-sidebar-action{min-height:44px;border-radius:10px}
+}

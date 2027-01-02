@@ -22,4 +22,13 @@ assert.match(qa,/body\.theme-dark \.helper\{background:var\(--card\);color:var\(
 assert.match(qa,/body\.theme-dark input,body\.theme-dark select,body\.theme-dark textarea\{[^}]*color:var\(--ink\)/,'inputs oscuro');
 assert.match(qa,/body\.theme-dark \.app-main \.sync-help\{background:var\(--card\)/, 'sync-help oscuro sin fondo claro');
 assert.match(qa,/body\.theme-dark \.privacy-note\{background:var\(--card\)/, 'privacy oscuro');
+const sutil=css.slice(css.indexOf('UI sutil 2027-01-01'));
+assert.ok(sutil.length>0,'bloque UI sutil presente');
+assert.match(sutil,/\.toast\{[^}]*background:var\(--card\)!important/, 'toast sutil tarjeta');
+assert.match(sutil,/\.toast\[data-state=error\]\{[^}]*background:#fdf0ee/, 'toast error suave');
+const darkToast=sutil.slice(sutil.indexOf('body.theme-dark .toast{'));
+assert.match(darkToast,/body\.theme-dark \.toast\{background:var\(--card\)!important/, 'toast oscuro sutil');
+assert.match(sutil,/\.app-sidebar\{background:var\(--card\)/, 'barra vertical tarjeta');
+assert.match(sutil,/body\[data-mobile-nav=.vertical.\] \.desktop-tabs \.sidebar-link\{border:0;background:transparent/, 'links vertical sin pill');
+assert.match(sutil,/\.sidebar-link\.active[^}]*background:var\(--mint\)/, 'activo mint sutil');
 console.log('PASS: UI E2E admin movil + oscuro (registros, vacios, contraste)');
