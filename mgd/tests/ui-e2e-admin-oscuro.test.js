@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..');
 const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+const app=fs.readFileSync('mgd/app.js','utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const qa=css.slice(css.indexOf('UI E2E 2027-01-01'));
 assert.ok(qa.length>0,'bloque UI E2E presente');
