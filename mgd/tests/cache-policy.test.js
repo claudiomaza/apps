@@ -17,7 +17,7 @@ assert.match(html,/http-equiv="Cache-Control" content="no-store/,'document reque
 assert.match(config,/ASSET_CACHE_ENABLED:\s*false/,'asset cache defaults off in debugging');
 assert.match(config,/SERVICE_WORKER_ENABLED:\s*false/,'service worker defaults off in debugging');
 assert.match(html,/app\.js\?v=20261223-p29getone/,'app script cache key is fresh');
-assert.match(html,/styles\.css\?v=20261223-p29getone/,'stylesheet cache key is fresh');
+assert.match(html,/styles\.css\?v=20270102-uifotos1/,'stylesheet cache key is fresh');
 assert.match(html,/id="mobile-appbar"|class="mobile-appbar"/,'mobile header refreshes with its own layout updates');
 assert.match(html,/id="view-summary" class="tab-view summary-view"[\s\S]*id="sync-button"/,'only the role-independent Home view renders the sync panel');
 assert.equal((html.match(/id="sync-button"/g)||[]).length,1,'other tab panels do not repeat sync panel');
