@@ -45,8 +45,9 @@ assert.match(fotos,/\.step-number\{[^}]*border-radius:50%/,'step-number circulo'
 assert.match(fotos,/\.admin-step>summary>span:nth-child\(2\)\{display:flex;flex-direction:column/,'paso titulo/sub separado');
 const toastFin=css.slice(css.indexOf('Toast compacto final 2027-01-02'));
 assert.match(toastFin,/\.toast\{[^}]*max-height:120px!important/, 'toast final compacto');
-assert.match(html,/styles\.css\?v=20270102-uivert1/, 'css cache-bust nuevo');
-const vapp=css.slice(css.indexOf('Appbar vertical 2027-01-02'));
-assert.match(vapp,/body\[data-mobile-nav="vertical"\] \.mobile-appbar\{grid-template-columns:minmax\(0,1fr\) auto auto/, 'appbar vertical 1 fila');
-assert.match(vapp,/#mobile-class-route\{grid-column:auto;grid-row:1/, 'ruta en la misma fila vertical');
+assert.match(html,/styles\.css\?v=20270102-carga1/, 'css cache-bust nuevo');
+const carga=css.slice(css.indexOf('Carga compacta 2027-01-02'));
+assert.match(carga,/body\.app-loading-active #app-loading\.app-loading\{[^}]*max-width:min\(360px/, 'carga compacta sin caja grande');
+assert.match(carga,/\.app-loading-skeletons\{display:none/, 'skeletons fuera de la carga');
+assert.doesNotMatch(css,/Appbar vertical 2027-01-02/, 'appbar vertical revertido por pedido de Claudio');
 console.log('PASS: UI E2E admin movil + oscuro (registros, vacios, contraste)');

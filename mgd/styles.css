@@ -734,12 +734,11 @@ body.theme-dark .app-main .record-filters,body.theme-dark .app-main .summary-fil
 #app-loading{margin:16px auto 0!important}
 .app-loading{margin:16px auto 0!important;padding:14px 16px!important}
 
-/* Appbar vertical 2027-01-02: titulo y clase en una linea, perfil a la derecha */
-@media(max-width:850px){
-  body[data-mobile-nav="vertical"] .mobile-appbar{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-rows:auto!important;align-items:center;gap:8px}
-  body[data-mobile-nav="vertical"] .mobile-header-title{grid-column:1;grid-row:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  body[data-mobile-nav="vertical"] #mobile-class-route{grid-column:auto;grid-row:1;min-width:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
-  body[data-mobile-nav="vertical"] #sidebar-menu-button{grid-column:auto;grid-row:1;justify-self:auto}
-  body[data-mobile-nav="vertical"] .mobile-profile,body[data-mobile-nav="vertical"] #account-menu{grid-column:auto;grid-row:1}
-  .mobile-appbar .mobile-header-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-}
+/* Carga compacta 2027-01-02: solo titulo + estado, sin caja grande ni skeletons */
+body.app-loading-active #app-loading.app-loading{max-width:min(360px,calc(100vw - 28px))!important;margin:12px auto 0!important;padding:10px 12px!important;border-radius:12px!important;box-shadow:none!important;flex-direction:row!important;align-items:center!important;gap:10px!important}
+body.app-loading-active .app-loading-head{display:flex!important;align-items:center!important;gap:10px!important;min-width:0}
+body.app-loading-active .loading-mark{width:30px!important;height:30px!important;flex:0 0 30px!important;border-radius:10px!important}
+body.app-loading-active .app-loading-copy{display:block!important;min-width:0}
+body.app-loading-active .app-loading-copy strong{font-size:.9rem!important;line-height:1.25!important;white-space:nowrap}
+body.app-loading-active .app-loading-copy small{display:block!important;font-size:.74rem!important;line-height:1.3!important;margin-top:2px!important;overflow-wrap:anywhere}
+body.app-loading-active .app-loading-skeletons{display:none!important}
