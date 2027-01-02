@@ -53,6 +53,6 @@ assert.match(carga,/\.app-loading-skeletons\{display:none/, 'skeletons fuera de 
 assert.doesNotMatch(css,/Appbar vertical 2027-01-02/, 'appbar vertical revertido por pedido de Claudio');
 assert.match(app,/mobile-primary-nav \[data-tab\][\s\S]*?syncHorizontalGroups\(null\)/, 'colapsa el panel horizontal al elegir opcion');
 const nocache=css.slice(css.indexOf('Sin cache total 2027-01-02'));
-assert.match(nocache,/#attendance-list tr>td[^}]*background:var\\(--card\\)/, 'asistencia/notas sin fondo blanco fijo');
-assert.match(nocache,/#sync-sidebar-label\\{[^}]*overflow:visible/, 'enviar a la planilla visible en vertical');
+assert.match(nocache,/#attendance-list tr>td[^}]*background:var\(--card\)/, 'asistencia/notas sin fondo blanco fijo');
+assert.match(nocache,/#sync-sidebar-label\{[^}]*overflow:visible/, 'enviar a la planilla visible en vertical');
 console.log('PASS: UI E2E admin movil + oscuro (registros, vacios, contraste)');
