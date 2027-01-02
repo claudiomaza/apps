@@ -621,3 +621,16 @@ body[data-mobile-nav="horizontal"] .mobile-nav-group-tabs{display:flex;flex-wrap
   .table-wrap:has(.table-cards) .admin-table td:first-child{min-width:0!important}
   .table-wrap:has(.table-cards) tbody tr[hidden]{display:none!important}
 }
+
+/* UI QA 2027-01-01 (P1-P3): sin recortes verticales ni ellipsis mudo en mobile */
+.mobile-nav-item>span{height:auto;min-height:22px;line-height:1.15}
+.mobile-nav-item small{line-height:1.25;overflow-wrap:normal;word-break:normal}
+@media(max-width:850px){.mobile-bottom-nav .mobile-nav-item small{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;line-height:1.25;font-size:clamp(.55rem,2.6vw,.68rem)} .mobile-bottom-nav .mobile-nav-item{grid-template-rows:auto auto;min-height:58px}}
+.mobile-class-route,.mobile-profile strong,.account-trigger-copy strong{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
+.summary-grade-item strong{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
+.two-col,.grade-entry-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.two-col>*,.grade-entry-fields>*,.home-action>*,.class-context-menu>*{min-width:0}
+@media(max-width:560px){.summary-bar-row{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 34px} .summary-bar-row>span:first-child{overflow-wrap:anywhere}}
+.row-actions button,.admin-table td:last-child button{min-height:44px}
+.student-actions button{min-height:44px}
+.app-main>.panel{overflow:clip}
