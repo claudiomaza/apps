@@ -31,4 +31,16 @@ assert.match(darkToast,/body\.theme-dark \.toast\{background:var\(--card\)!impor
 assert.match(sutil,/\.app-sidebar\{background:var\(--card\)/, 'barra vertical tarjeta');
 assert.match(sutil,/body\[data-mobile-nav=.vertical.\] \.desktop-tabs \.sidebar-link\{border:0;background:transparent/, 'links vertical sin pill');
 assert.match(sutil,/\.sidebar-link\.active[^}]*background:var\(--mint\)/, 'activo mint sutil');
+const fotos=css.slice(css.indexOf('UI fotos 2027-01-02'));
+assert.ok(fotos.length>0,'bloque UI fotos presente');
+assert.match(fotos,/\.sync-pill\[hidden\]\{display:none!important\}/,'pill sync oculta antes del login');
+assert.match(fotos,/body\.app-loading-active #app-loading\{margin:14px auto 0\}/,'carga pegada al login');
+assert.match(fotos,/\.toast\{top:auto;bottom:/,'toast abajo liviano');
+assert.match(fotos,/#sync-refresh\{[^}]*white-space:nowrap/,'Actualizar sin corte de palabra');
+assert.match(fotos,/\.attendance-rows>tr>td[^}]*min-width:0!important/,'asistencia sin min-width que corta');
+assert.match(fotos,/\.trajectory-structure \.record-filters[^}]*grid-template-columns:minmax\(0,1fr\)/,'trayectoria 1 columna mobile');
+assert.match(fotos,/body\.theme-dark \.trajectory-structure[^}]*background:var\(--card\)/,'trayectoria oscura sin caja blanca');
+assert.match(fotos,/\.admin-step>summary\{display:flex/,'pasos admin flex');
+assert.match(fotos,/\.step-number\{[^}]*border-radius:50%/,'step-number circulo');
+assert.match(fotos,/\.admin-step>summary>span:nth-child\(2\)\{display:flex;flex-direction:column/,'paso titulo/sub separado');
 console.log('PASS: UI E2E admin movil + oscuro (registros, vacios, contraste)');
