@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..');
 const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
-const app=fs.readFileSync('mgd/app.js','utf8');
+const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const qa=css.slice(css.indexOf('UI E2E 2027-01-01'));
 assert.ok(qa.length>0,'bloque UI E2E presente');
@@ -51,7 +51,7 @@ const carga=css.slice(css.indexOf('Carga compacta 2027-01-02'));
 assert.match(carga,/body\.app-loading-active #app-loading\.app-loading\{[^}]*max-width:min\(360px/, 'carga compacta sin caja grande');
 assert.match(carga,/\.app-loading-skeletons\{display:none/, 'skeletons fuera de la carga');
 assert.doesNotMatch(css,/Appbar vertical 2027-01-02/, 'appbar vertical revertido por pedido de Claudio');
-assert.match(app,/mobile-primary-nav \\[data-tab\\][\\s\\S]*?syncHorizontalGroups\\(null\\)/, 'colapsa el panel horizontal al elegir opcion');
+assert.match(app,/mobile-primary-nav \[data-tab\][\s\S]*?syncHorizontalGroups\(null\)/, 'colapsa el panel horizontal al elegir opcion');
 const nocache=css.slice(css.indexOf('Sin cache total 2027-01-02'));
 assert.match(nocache,/#attendance-list tr>td[^}]*background:var\\(--card\\)/, 'asistencia/notas sin fondo blanco fijo');
 assert.match(nocache,/#sync-sidebar-label\\{[^}]*overflow:visible/, 'enviar a la planilla visible en vertical');
